@@ -1,5 +1,158 @@
 # TrustChain AI
 
-Self-auditing AI decision engine (SNH-AI-05).
+Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-Status: project setup in progress. Full documentation follows in the foundation PR.
+> Status: Phase 0 and Phase 1 (setup and research). No application code yet. Sections marked pending are filled in as phases complete.
+
+## Overview
+
+TrustChain AI is a self-auditing AI decision engine for the SNH hackathon (AI track, project ID SNH-AI-05). It records how each decision was reached, not just the result.
+
+## Problem statement
+
+AI systems produce answers, but it is hard to judge how trustworthy a specific decision is. The system must output an audit trail (evidence, justifications, uncertainty, conflicts, policy constraints, decision, outcome), compare predictions with actual outcomes and update future confidence.
+
+## Problem significance
+
+A decision that cannot be inspected cannot be corrected. Provenance and measured calibration make decisions reviewable.
+
+## Proposed solution
+
+Six components: Decision Engine, Evidence Graph, Confidence Mechanism, Audit Trail, Outcome Feedback, Error Attribution. Not implemented yet.
+
+## Features
+
+None implemented yet. Current status: Phase 0 and Phase 1 (setup and research). See `docs/PROJECT_ROADMAP.md`.
+
+## Architecture
+
+Pending. Filled in by the phase that implements it.
+
+## Decision workflow
+
+Pending. Filled in by the phase that implements it.
+
+## AI approach
+
+Pending. Filled in by the phase that implements it.
+
+## Evidence provenance
+
+Pending. Filled in by the phase that implements it.
+
+## Confidence mechanism
+
+Pending. Filled in by the phase that implements it.
+
+## Audit trail
+
+Pending. Filled in by the phase that implements it.
+
+## Outcome feedback
+
+Pending. Filled in by the phase that implements it.
+
+## Error attribution
+
+Pending. Filled in by the phase that implements it.
+
+## Technology stack
+
+Not yet chosen. Decided in Phase 2.
+
+## Models and providers
+
+None selected yet.
+
+## Datasets
+
+None selected yet.
+
+## Database architecture
+
+Pending. Filled in by the phase that implements it.
+
+## Installation
+
+Not applicable yet. No application code exists.
+
+## Environment configuration
+
+Pending. Filled in by the phase that implements it.
+
+## Running the application
+
+Pending. Filled in by the phase that implements it.
+
+## API overview
+
+Pending. Filled in by the phase that implements it.
+
+## Testing
+
+Phase gate script tests are added in Issue #3.
+
+## Evaluation metrics
+
+Pending. Filled in by the phase that implements it.
+
+## Benchmarks
+
+No measurements exist yet. Results will be labeled measured, estimated, simulated or expected.
+
+## Examples
+
+Pending. Filled in by the phase that implements it.
+
+## Screenshots and demo
+
+Pending. Filled in by the phase that implements it.
+
+## Directory structure
+
+```text
+AGENTS.md
+README.md
+CHANGELOG.md
+CONTRIBUTING.md
+.github/workflows/   (added in #3)
+docs/
+  PROJECT_ROADMAP.md
+  PROJECT_OVERVIEW.md
+  phases/             phase manifest and audit
+  project-management/ labels, milestones, workflows, gates
+```
+Other docs folders are created when they have content.
+
+## GitHub workflow
+
+Issues titled `[Phase X] ...`, labels and milestones per phase, native blocked-by links, feature branches, PRs that close Issues, phase gate checks. Details in `docs/project-management/`.
+
+## Contribution information
+
+Single-contributor project. See `CONTRIBUTING.md`.
+
+## Limitations
+
+Pending. Filled in by the phase that implements it.
+
+## Future improvements
+
+Pending. Filled in by the phase that implements it.
+
+## Project contributor
+
+Khushi Mehta ([@Khushimehta18](https://github.com/Khushimehta18)).
+
+## AI-assisted development disclosure
+
+### Development Tools and AI Assistance
+
+Claude Code was used as an AI-assisted development tool during this project. It supported activities such as technical research assistance, code implementation, debugging, documentation preparation and development workflow support.
+
+Implementation decisions, generated outputs, test results and deliverables were reviewed and verified by the project contributor.
+
+## References
+
+Research sources are recorded in `docs/research/research-references.md` as Phase 1 progresses.
+
