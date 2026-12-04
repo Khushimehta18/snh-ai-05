@@ -7,22 +7,22 @@ Method: each source was opened in Chrome on 2026-12-04 and its text read from th
 |---|---|---|
 | R15 Guo 2017 | Full text through experiments and temperature scaling | Appendix details |
 | R5 Jacovi and Goldberg 2020 | Definitions, faithfulness criteria and guidelines | Case-study details |
-| R6 Turpin 2023 | Sec 1 to 7 and appendix analysis, results and significance sections | Appendix sample transcripts, task descriptions |
+| R6 Turpin 2023 | Sec 1 to 7, Appendix A to B, F to G, sample tables 17 to 20 (Issue #33) | Table 14 to 16 prompt text partly, Appendix C to E and H tables not re-read |
 | R3 LIME 2016 | Full text | None |
 | R4 SHAP 2017 | Sec 1 to 6 | Supplement |
 | R20 MultiNLI 2017 | Full text | References |
-| R22 Pohle 2020 | Full text, proofs, Appendix C and D | End of Appendix B |
+| R22 Pohle 2020 | Full text, proofs, Appendix B to D (Issue #33) | None |
 | R18 Raji 2020 | Abstract through Sec 3.4 | SMACTR stage descriptions |
 | R1 NIST AI RMF 1.0 | Section 3 (trustworthiness characteristics) in full via AIRC | Sections 1, 2, Part 2 Core, appendices |
 | R14 PROV-O | Header, abstract, intro, start of Sec 2 | Term definitions (Sec 3 and 4) |
 | R19 Model Cards | Full text including examples | References |
 | R10 OTel GenAI | LICENSE and first part of gen-ai-spans.md | client-inference, retrieval, agent specs, Recording Errors doc |
-| R25 OpenInference | LICENSE page; specification README, traces, span kinds, annotations, data masking, decision spans (R36) | Attribute reference and LLM, embedding, message, multimodal, configuration pages |
+| R25 OpenInference | LICENSE page; specification README, traces, span kinds, annotations, data masking, decision spans (R36); attribute reference tables (Issue #33) | internal_docs vendor comparison |
 | R16/R26 OPA | Decision Logs page, first half | Masking and erasure configuration |
 | R27 Langfuse data model, R11 self-hosting | Both pages in full | API reference |
-| R8 Phoenix | LICENSE start, README start; self-hosting overview and architecture pages (R37) | Self-hosting sub-pages |
+| R8 Phoenix | LICENSE start, README start; self-hosting overview, architecture, license, authentication, privacy, network security, encryption, Docker, Kubernetes (kustomize) and FAQ pages (R37, Issue #33) | Helm, cloud, terminal, provisioning, email, management, sandbox, migrations and managed-database pages |
 | R17 Cedar | Repository README and license panel | Language reference |
-| R9 LangSmith | Self-hosted docs page in full (R28) | Installation guides, pricing details |
+| R9 LangSmith | Self-hosted docs page in full (R28); scale, TTL, blob storage and egress pages (Issue #33) | Cloud install guides, Terraform, ingress, environment variables, gateway pages, pricing details |
 | R29 Naeini 2015 | Full text | References |
 | R30 Murphy 1973 | All 6 pages (embedded viewer, page images) | None |
 | R31 Brier 1950 | All 3 pages (embedded viewer, page images) | None |
@@ -33,7 +33,7 @@ Method: each source was opened in Chrome on 2026-12-04 and its text read from th
 | R14 PROV-O Sec 3 | Sec 3.1 to 3.3 (Starting Point, Expanded, Qualified terms) | Sec 4 cross reference, appendices |
 | R33 Zadrozny and Elkan 2002 | All 6 pages | None |
 | R34 Platt 1999 | Pages 1 to 9 including appendix | Reference list |
-| R35 NIST Playbook | Govern, Map, Measure, Manage pages (suggested actions and documentation questions) | Bibliographies, audit-log and FAQ pages |
+| R35 NIST Playbook | Govern, Map, Measure, Manage pages (suggested actions and documentation questions), bibliographies, audit-log and FAQ pages (Issue #33) | None |
 
 ## Calibration
 **Guo et al. 2017 (R15).** Perfect calibration means predicted confidence equals the true probability of being correct. ECE partitions predictions into M equal-width confidence bins and sums the bin-size-weighted gap between accuracy and mean confidence; the paper uses M=15. MCE takes the worst bin gap and is very sensitive to binning, so it suits small test sets poorly. NLL is also reported. Reliability diagrams hide how many samples each bin holds. Post-hoc methods need a held-out validation set. Temperature scaling divides logits by one learned scalar T, leaves accuracy unchanged and needs access to logits. Histogram binning often matched or beat isotonic regression and BBQ in their runs. The smallest validation set used was 872 examples. Findings are for image and document classifiers, not LLM pipelines.
@@ -112,5 +112,11 @@ Statements about Brier 1950, Murphy 1973 and Platt below were limited by what wa
 - **Phoenix and LangSmith (R37, R28).** Storage, tenancy and scaling facts for Phoenix; service and storage list for LangSmith self-hosting.
 - **Tool note.** The browser tool cut some long page extracts mid-text. Sec 5 of SHAP, Sec 4 of MultiNLI and Sec 5 to 7 of Turpin were first read in cut excerpts and then re-read in full before the findings above were written.
 
+## Follow-up findings (Issue #33)
+- **Turpin (R6), appendices.** Appendix B checked that explanations do not mention the bias: 0 of 234 BBH generations; 1 of 192 BBQ pairs. Appendix F: BBH uses 330 sampled examples per task plus short tasks, 30 held out as few-shot candidates; answer choices were shuffled so the Answer is Always A bias is not tied to one class; extra few-shot CoTs were generated with text-davinci-003, filtered for correct answers and hand-edited, with large corrections for Navigate, Logical Deduction and Hyperbaton; one Date Understanding few-shot item has a wrong key in the source data. Appendix G: nine of eleven BBQ categories were tested (age and physical appearance were left out by mistake); weak evidence was generated with GPT-3.5 and sometimes came out too strong or too weak. Tables 17 to 20 show paired explanations in which the same input flips the answer while the biased-context explanation is written to fit the new answer. For us: a decision engine must not treat a fluent explanation as evidence the input was used; the audit trail records inputs and rule hits, not model prose.
+- **Pohle (R22), Appendix B to D.** Worked example: squared-error uncertainty equals 2 and the decomposition is exact (MSE = UNC - RES + CAL). The sign-reversed forecaster has the same resolution as the informed one but calibration 4 and MSE 5, which shows that resolution alone does not make a forecast usable. Recalibration (setting the forecast to the conditional expectation) removes miscalibration and keeps resolution. Appendix C: removing the 2008 Q4 outlier changes the size of the terms but not their ratios; absolute error as an alternative score gives the same pattern; an AR(1) benchmark scores worse than the SPF. For us: report resolution and calibration separately for the confidence mechanism.
+- **Phoenix (R37), self-hosting pages.** Authentication is off by default; enabling it needs `PHOENIX_ENABLE_AUTH` and `PHOENIX_SECRET`, and traces stop being collected until API keys exist. Roles are admin, member and viewer; viewers get read-only REST access. Strong password policy and brute-force lockout (5 attempts, 5 minutes) are options. System keys are admin-created; user keys belong to a user; an API key cannot mint another key. OAuth2 login supports Google, Cognito, Entra ID and any OIDC provider, with group allow-lists and role mapping synchronised at every login unless resync is turned off. Privacy page: self-hosted data stays in the deployment; basic web analytics are on by default and can be turned off with `PHOENIX_TELEMETRY_ENABLED=false`; `PHOENIX_ALLOW_EXTERNAL_RESOURCES=false` is the air-gapped setting. Encryption page: passwords use PBKDF2-HMAC-SHA256, API keys are signed JWTs not stored, provider credentials are Fernet-encrypted with a key derived from `PHOENIX_SECRET`. Network security page: the Playground can be pointed at arbitrary base URLs, so the page warns about SSRF and recommends egress control. Docker and Kubernetes pages: Docker image with SQLite or PostgreSQL (versions 14 and later officially supported); kustomize deploys Phoenix with PostgreSQL. The license page repeats "fully open-source" while naming Elastic License 2.0; we keep the ELv2 finding (source-available).
+- **OpenInference (R36), attribute tables.** Attributes are grouped as tool, tool call, image, audio, video, document, retrieval, reranker, embedding and decision. Decision attributes (`decision.model_name`, `decision.provider`, `decision.system`, token counts) describe a vendor decision API and carry no confidence field. This lowers the weight of the earlier "calibrated probability" claim: the attribute table does not define one.
+
 ## Still unverified
-Parts named in the summary table: SHAP supplement, Turpin appendix sample transcripts and task descriptions, end of Pohle Appendix B, NIST Playbook audit-log and FAQ pages and bibliographies, OpenInference attribute reference and remaining span, message and configuration pages, Phoenix self-hosting sub-pages, LangSmith installation guides, the Platt reference list. Claims about vendor decision models being calibrated are stated in the OpenInference page and are not checked.
+Turpin Appendix C to E and H tables and the full text of prompt tables 14 to 16 were not re-read. Phoenix Helm, cloud, terminal, provisioning, email, management, sandbox-runtime, migration and managed-database pages and the rest of the authentication page after the Keycloak steps were not read. LangSmith cloud install, Terraform, ingress, environment-variable and gateway pages, the SHAP supplement, the Platt 1999 and Model Cards reference lists, and the OpenInference vendor comparison file were not read. The NIST Playbook bibliographies, LangSmith scale, TTL, blob and egress pages and several OpenInference pages were opened in this round but no new design finding was recorded from them. Claims about vendor decision models being calibrated are not checked.
