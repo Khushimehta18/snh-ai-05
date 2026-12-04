@@ -3,16 +3,17 @@
   "phases": {
     "0": {
       "name": "Discovery",
-      "status": "in_progress",
+      "status": "complete",
       "depends_on": [],
       "milestone": 1,
       "required_issues": [
         1,
         2,
         3,
-        4
+        4,
+        17
       ],
-      "completion_record": null
+      "completion_record": "docs/phases/phase-0-completion.md"
     },
     "1": {
       "name": "Research",
