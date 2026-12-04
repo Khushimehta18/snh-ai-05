@@ -34,3 +34,6 @@ The deterministic parts (audit chain, conflict and missing-information checks, r
 
 ## Next
 Phase 3 (Foundation, a mandatory gate) may start only after this PR is merged and the live gate verification passes. Phase 3 has no Issues yet.
+
+## Addendum (Issue #64, Phase 3)
+These open items were checked in Phase 3: free-tier limits and the Gemini terms were read, the backend was run over a socket with the dev proxy, the `httpx2` change was observed and pinned, and a second latency session was run. Details and remaining gaps are in the Phase 3 addendum of `docs/feasibility/spike-results.md`.
