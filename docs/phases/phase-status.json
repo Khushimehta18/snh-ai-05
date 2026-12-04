@@ -1,0 +1,137 @@
+{
+  "_note": "Documented state only. GitHub state is authoritative; the gate must verify against the API.",
+  "phases": {
+    "0": {
+      "name": "Discovery",
+      "status": "in_progress",
+      "depends_on": [],
+      "milestone": 1,
+      "required_issues": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "completion_record": null
+    },
+    "1": {
+      "name": "Research",
+      "status": "in_progress",
+      "depends_on": [
+        0
+      ],
+      "milestone": 2,
+      "required_issues": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "completion_record": null
+    },
+    "2": {
+      "name": "Feasibility",
+      "status": "not_started",
+      "depends_on": [
+        1
+      ],
+      "milestone": 3,
+      "required_issues": [],
+      "completion_record": null
+    },
+    "3": {
+      "name": "Foundation",
+      "status": "not_started",
+      "depends_on": [
+        2
+      ],
+      "milestone": 4,
+      "required_issues": [],
+      "completion_record": null
+    },
+    "4": {
+      "name": "Evidence",
+      "status": "not_started",
+      "depends_on": [
+        3
+      ],
+      "milestone": 5,
+      "required_issues": [],
+      "completion_record": null
+    },
+    "5": {
+      "name": "Decision Engine",
+      "status": "not_started",
+      "depends_on": [
+        4
+      ],
+      "milestone": 6,
+      "required_issues": [],
+      "completion_record": null
+    },
+    "6": {
+      "name": "Confidence",
+      "status": "not_started",
+      "depends_on": [
+        5
+      ],
+      "milestone": 7,
+      "required_issues": [],
+      "completion_record": null
+    },
+    "7": {
+      "name": "Audit Trail",
+      "status": "not_started",
+      "depends_on": [
+        6
+      ],
+      "milestone": 8,
+      "required_issues": [],
+      "completion_record": null
+    },
+    "8": {
+      "name": "Feedback",
+      "status": "not_started",
+      "depends_on": [
+        7
+      ],
+      "milestone": 9,
+      "required_issues": [],
+      "completion_record": null
+    },
+    "9": {
+      "name": "Frontend",
+      "status": "not_started",
+      "depends_on": [
+        8
+      ],
+      "milestone": 10,
+      "required_issues": [],
+      "completion_record": null
+    },
+    "10": {
+      "name": "Validation",
+      "status": "not_started",
+      "depends_on": [
+        9
+      ],
+      "milestone": 11,
+      "required_issues": [],
+      "completion_record": null
+    },
+    "11": {
+      "name": "Submission",
+      "status": "not_started",
+      "depends_on": [
+        10
+      ],
+      "milestone": 12,
+      "required_issues": [],
+      "completion_record": null
+    }
+  }
+}
