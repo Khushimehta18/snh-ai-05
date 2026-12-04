@@ -13,3 +13,4 @@ All notable changes are recorded here.
 - Follow-up research (Issue #27): Naeini 2015, Murphy 1973 abstract, NIST Core, PROV-O Starting Point terms, SMACTR stages, OTel Recording Errors, R2 metadata; sources R29 to R32.
 - Remaining partly read sources read to the end (Issue #31): LIME, SHAP, Turpin, MultiNLI, Pohle, Model Cards, Naeini, NIST Playbook, OpenInference specification, Phoenix and LangSmith architecture; sources R35 to R37; MultiNLI negation finding restored with numbers.
 - Primary-source reading (Issue #29): Brier 1950, Murphy 1973, Zadrozny and Elkan 2002, Platt 1999 read in full; NIST Core tables, PROV-O Sec 3.2 and 3.3, SMACTR stages, OTel Recording Errors completed; sources R33 and R34.
+- Appendices and vendor pages read (Issue #33): Turpin Appendix A to B, F to G, Pohle Appendix B to D, Phoenix self-hosting pages, OpenInference attribute tables; remaining unread parts named in reading-notes.
