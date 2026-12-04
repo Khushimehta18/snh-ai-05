@@ -10,3 +10,4 @@ All notable changes are recorded here.
 - Phase 1 research documents (explainable AI, observability, provenance, conflicts, calibration, feedback, policy engines, existing solutions).
 - Phase 1 completion record.
 - Phase 2 research deepening (Issue #25): reading notes from full-text reading, corrected MultiNLI figures, confirmed licenses (Phoenix ELv2; OTel GenAI and OpenInference Apache-2.0), expanded calibration and explainability findings, sources R25 to R28.
+- Follow-up research (Issue #27): Naeini 2015, Murphy 1973 abstract, NIST Core, PROV-O Starting Point terms, SMACTR stages, OTel Recording Errors, R2 metadata; sources R29 to R32.
