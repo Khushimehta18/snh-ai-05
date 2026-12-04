@@ -70,7 +70,16 @@
         2
       ],
       "milestone": 4,
-      "required_issues": [],
+      "required_issues": [
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66
+      ],
       "completion_record": null
     },
     "4": {
