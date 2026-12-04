@@ -33,3 +33,4 @@ All notable changes are recorded here.
 - Added the React frontend skeleton with a backend health page, tests and pinned dependencies (Issue #62).
 - Added ruff, mypy, a local check script and CI steps for the backend and frontend (Issue #63).
 - Closed the open Phase 2 verification items: live server, httpx2 pin, Gemini limits and terms, second latency session (Issue #64).
+- Documented setup, configuration, running and testing; fixed 404 and 405 responses to use the common error shape (Issue #65).
