@@ -44,7 +44,8 @@
       "milestone": 3,
       "required_issues": [
         25,
-        27
+        27,
+        29
       ],
       "completion_record": null
     },
