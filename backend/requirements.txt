@@ -1,0 +1,9 @@
+# Pinned from spike 1 (docs/feasibility/spike-results.md), Python 3.14.8.
+fastapi==0.165.1
+starlette==1.10.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+uvicorn==0.55.0
+httpx==0.29.0
+# opentelemetry-api 1.46.0 crashed FastAPI 0.165.1 in the test client (spike 1); keep below 1.46.
+opentelemetry-api==1.45.3
