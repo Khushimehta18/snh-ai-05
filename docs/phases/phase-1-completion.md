@@ -44,3 +44,5 @@ Issue #39 then read most of the remaining LangSmith self-hosting pages (up to th
 Issue #41 then read Kroll (Outlining Traceability) and Cobbe, Lee and Singh (Reviewable Automated Decision-Making) in full, apart from their reference lists. No earlier claim was contradicted. Unread parts are listed at the end of `docs/research/reading-notes.md`.
 
 Issue #43 then read the remaining text of every LangSmith page that had been cut off, the two gateway pages and two unopened pages. Only visible text was read; collapsed accordions and inactive tabs are listed as unread in `docs/research/reading-notes.md`. No earlier claim was contradicted.
+
+Issue #45 then read the full Platt 1999 PDF supplied by the contributor and the collapsed accordions and inactive tabs on the LangSmith pages read in Issues #39 to #43. No earlier claim was contradicted. Unread parts are listed at the end of `docs/research/reading-notes.md`.
