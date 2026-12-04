@@ -7,23 +7,23 @@ Method: each source was opened in Chrome on 2026-12-04 and its text read from th
 |---|---|---|
 | R15 Guo 2017 | Full text through experiments and temperature scaling | Appendix details |
 | R5 Jacovi and Goldberg 2020 | Definitions, faithfulness criteria and guidelines | Case-study details |
-| R6 Turpin 2023 | Abstract through start of Sec 5 (bias experiments, error analysis) | Later sections |
-| R3 LIME 2016 | Through Sec 5.1 | Later experiments and user studies |
-| R4 SHAP 2017 | Abstract through Deep SHAP (Sec 4) | Sec 5 experiments, conclusion, supplement |
-| R20 MultiNLI 2017 | Abstract through Sec 3 baselines | Sec 4 discussion and analysis |
-| R22 Pohle 2020 | Abstract, introduction, start of Sec 2 | Formal definitions, theorems, applications, appendix |
+| R6 Turpin 2023 | Sec 1 to 7 and appendix analysis, results and significance sections | Appendix sample transcripts, task descriptions |
+| R3 LIME 2016 | Full text | None |
+| R4 SHAP 2017 | Sec 1 to 6 | Supplement |
+| R20 MultiNLI 2017 | Full text | References |
+| R22 Pohle 2020 | Full text, proofs, Appendix C and D | End of Appendix B |
 | R18 Raji 2020 | Abstract through Sec 3.4 | SMACTR stage descriptions |
 | R1 NIST AI RMF 1.0 | Section 3 (trustworthiness characteristics) in full via AIRC | Sections 1, 2, Part 2 Core, appendices |
 | R14 PROV-O | Header, abstract, intro, start of Sec 2 | Term definitions (Sec 3 and 4) |
-| R19 Model Cards | Abstract, Sec 1, Sec 2 start, section list through Evaluation Data | Remaining card sections, example cards |
+| R19 Model Cards | Full text including examples | References |
 | R10 OTel GenAI | LICENSE and first part of gen-ai-spans.md | client-inference, retrieval, agent specs, Recording Errors doc |
-| R25 OpenInference | LICENSE page | Specification |
+| R25 OpenInference | LICENSE page; specification README, traces, span kinds, annotations, data masking, decision spans (R36) | Attribute reference and LLM, embedding, message, multimodal, configuration pages |
 | R16/R26 OPA | Decision Logs page, first half | Masking and erasure configuration |
 | R27 Langfuse data model, R11 self-hosting | Both pages in full | API reference |
-| R8 Phoenix | LICENSE start, README start | Architecture docs |
+| R8 Phoenix | LICENSE start, README start; self-hosting overview and architecture pages (R37) | Self-hosting sub-pages |
 | R17 Cedar | Repository README and license panel | Language reference |
-| R9 LangSmith | Self-hosted docs page start | Pricing details |
-| R29 Naeini 2015 | Abstract, intro, ECE and MCE definition, related-work descriptions of Platt, histogram and isotonic methods | BBQ method details, experiments |
+| R9 LangSmith | Self-hosted docs page in full (R28) | Installation guides, pricing details |
+| R29 Naeini 2015 | Full text | References |
 | R30 Murphy 1973 | All 6 pages (embedded viewer, page images) | None |
 | R31 Brier 1950 | All 3 pages (embedded viewer, page images) | None |
 | R32 OTel Recording Errors | Full document | None |
@@ -33,6 +33,7 @@ Method: each source was opened in Chrome on 2026-12-04 and its text read from th
 | R14 PROV-O Sec 3 | Sec 3.1 to 3.3 (Starting Point, Expanded, Qualified terms) | Sec 4 cross reference, appendices |
 | R33 Zadrozny and Elkan 2002 | All 6 pages | None |
 | R34 Platt 1999 | Pages 1 to 9 including appendix | Reference list |
+| R35 NIST Playbook | Govern, Map, Measure, Manage pages (suggested actions and documentation questions) | Bibliographies, audit-log and FAQ pages |
 
 ## Calibration
 **Guo et al. 2017 (R15).** Perfect calibration means predicted confidence equals the true probability of being correct. ECE partitions predictions into M equal-width confidence bins and sums the bin-size-weighted gap between accuracy and mean confidence; the paper uses M=15. MCE takes the worst bin gap and is very sensitive to binning, so it suits small test sets poorly. NLL is also reported. Reliability diagrams hide how many samples each bin holds. Post-hoc methods need a held-out validation set. Temperature scaling divides logits by one learned scalar T, leaves accuracy unchanged and needs access to logits. Histogram binning often matched or beat isotonic regression and BBQ in their runs. The smallest validation set used was 872 examples. Findings are for image and document classifiers, not LLM pipelines.
@@ -98,5 +99,18 @@ Statements about Brier 1950, Murphy 1973 and Platt below were limited by what wa
 - **SMACTR (R18).** Scoping (clarify objective, begin risk analysis, minimal system interaction), Mapping (stakeholder map as accountability record, FMEA starts), Artifact Collection (design checklist, datasheets and model cards, retroactive documentation can be enforced), Testing (adversarial, non-statistical tailored inputs; ethical risk chart ranks by likelihood and severity), Reflection (FMEA with designer versus user mental models, remediation plan with thresholds, design history file, summary report).
 - **OTel Recording Errors (R32).** Operation-duration metric includes `error.type` only on failure; one metric for success and failure; span and metric agree; exceptions recorded once as a log record and not when handled.
 
+## Follow-up findings (Issue #31)
+- **LIME (R3).** Local sparse linear surrogate fitted on weighted perturbations; local fidelity only; recall of gold features above 90 percent on interpretable classifiers; simulated trust F1 above 90 for LIME against 45 to 58 for the greedy baseline on the sentiment sets; husky and wolf study: trusting the bad model fell from 10 of 27 to 3 of 27 after explanations. Limitations stated by the authors: weak interpretable representations, non-linear neighbourhoods, cost on images (about 10 minutes per Inception prediction).
+- **SHAP (R4).** Kernel SHAP more sample-efficient than LIME and Shapley sampling on decision trees; Mechanical Turk comparisons (30 and 52 people) favour SHAP on two toy settings; MNIST masking comparison with DeepLIFT; conclusion lists faster model-specific estimators and interaction effects as next steps.
+- **Turpin (R6).** Appendix B: bias mentioned in 0 of 234 BBH and 1 of 192 BBQ explanations. Appendix C: 73 percent of sampled flipped answers had explanations rewritten to support the biased answer, 15 percent of them error-free, convincingness 4.0 to 2.0. Table 8: GPT-3.5 zero-shot CoT accuracy on bias-contradicting items fell from 59.6 to 23.3. Sec 6: a biased prompt can change a decision with no trace in the explanation; limitation: necessary but not sufficient test, small input changes only, GPT-3.5 and Claude 1.0.
+- **MultiNLI (R20).** Sec 4.3: negation in 31 percent of dev pairs (SNLI 5 percent), contradiction most frequent there (48 percent), baselines slightly better on negation; baselines about 15 percent lower than on SNLI; coreference ambiguity affects labels (Sec 4.1). This restores, with numbers, a claim that Issue #27 had removed as unverified.
+- **Pohle (R22).** Murphy decomposition for any proper scoring rule; calibration-resolution principle; kernel-regression estimation; inference unsolved; SPF and Bank of England applications (sample sizes 57 and 81 for the BoE evaluation).
+- **Model Cards (R19).** Nine sections, example cards, authors' caveat that cards depend on their creators and are one tool among several.
+- **Naeini (R29).** ECE and MCE definitions with K=10, BBQ, simulated and 30-dataset results.
+- **NIST Playbook (R35).** Suggested actions read in full; findings listed in `existing-solutions.md` and `ai-observability.md`.
+- **OpenInference (R36).** Immutable spans, feedback as linked carrier spans, constant redaction placeholder, DECISION span kind (vendor claims about calibration not verified).
+- **Phoenix and LangSmith (R37, R28).** Storage, tenancy and scaling facts for Phoenix; service and storage list for LangSmith self-hosting.
+- **Tool note.** The browser tool cut some long page extracts mid-text. Sec 5 of SHAP, Sec 4 of MultiNLI and Sec 5 to 7 of Turpin were first read in cut excerpts and then re-read in full before the findings above were written.
+
 ## Still unverified
-Parts named as not read in the summary table above and in `research-references.md` (NIST Playbook, SHAP Sec 5, LIME after Sec 5.1, Turpin after the start of Sec 5, MultiNLI Sec 4, Pohle after the start of Sec 2, Model Cards after the section list, Naeini experiments, OpenInference specification, Phoenix and LangSmith architecture).
+Parts named in the summary table: SHAP supplement, Turpin appendix sample transcripts and task descriptions, end of Pohle Appendix B, NIST Playbook audit-log and FAQ pages and bibliographies, OpenInference attribute reference and remaining span, message and configuration pages, Phoenix self-hosting sub-pages, LangSmith installation guides, the Platt reference list. Claims about vendor decision models being calibrated are stated in the OpenInference page and are not checked.
