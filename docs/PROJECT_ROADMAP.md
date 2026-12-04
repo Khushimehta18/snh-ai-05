@@ -2,7 +2,7 @@
 
 Documented state. GitHub is authoritative (`gh issue list`, milestones, `docs/phases/phase-status.json`). Last updated 2026-12-04.
 
-Current phase: 2 (feasibility), not started. Phases 0 and 1 are complete. Phase 2 needs the contributor's review before architecture work.
+Current phase: 2 (feasibility), in progress. Phases 0 and 1 are complete. The first Phase 2 Issue (#25) deepens Phase 1 research with full-text reading. Architecture work still needs the contributor's review of those findings.
 
 | Phase | Milestone | Status | Issues | PRs | Blocked by |
 |---|---|---|---|---|---|

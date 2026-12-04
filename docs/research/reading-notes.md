@@ -1,0 +1,72 @@
+# Reading Notes (Phase 2 research deepening, Issue #25)
+
+Method: each source was opened in Chrome on 2026-12-04 and its text read from the HTML rendering (arXiv ar5iv pages, W3C, NIST AIRC, vendor docs, GitHub license pages). PDF viewers returned no text, so HTML renderings were used. "Read" states exactly which parts were read. Parts not read are named; nothing was filled in from memory. Findings are in my own words. IDs refer to `research-references.md`.
+
+## Summary of depth
+| Source | Read | Not read |
+|---|---|---|
+| R15 Guo 2017 | Full text through experiments and temperature scaling | Appendix details |
+| R5 Jacovi and Goldberg 2020 | Definitions, faithfulness criteria and guidelines | Case-study details |
+| R6 Turpin 2023 | Abstract through start of Sec 5 (bias experiments, error analysis) | Later sections |
+| R3 LIME 2016 | Through Sec 5.1 | Later experiments and user studies |
+| R4 SHAP 2017 | Abstract through Deep SHAP (Sec 4) | Sec 5 experiments, conclusion, supplement |
+| R20 MultiNLI 2017 | Abstract through Sec 3 baselines | Sec 4 discussion and analysis |
+| R22 Pohle 2020 | Abstract, introduction, start of Sec 2 | Formal definitions, theorems, applications, appendix |
+| R18 Raji 2020 | Abstract through Sec 3.4 | SMACTR stage descriptions |
+| R1 NIST AI RMF 1.0 | Section 3 (trustworthiness characteristics) in full via AIRC | Sections 1, 2, Part 2 Core, appendices |
+| R14 PROV-O | Header, abstract, intro, start of Sec 2 | Term definitions (Sec 3 and 4) |
+| R19 Model Cards | Abstract, Sec 1, Sec 2 start, section list through Evaluation Data | Remaining card sections, example cards |
+| R10 OTel GenAI | LICENSE and first part of gen-ai-spans.md | client-inference, retrieval, agent specs, Recording Errors doc |
+| R25 OpenInference | LICENSE page | Specification |
+| R16/R26 OPA | Decision Logs page, first half | Masking and erasure configuration |
+| R27 Langfuse data model, R11 self-hosting | Both pages in full | API reference |
+| R8 Phoenix | LICENSE start, README start | Architecture docs |
+| R17 Cedar | Repository README and license panel | Language reference |
+| R9 LangSmith | Self-hosted docs page start | Pricing details |
+| Naeini 2015, Brier 1950, Murphy 1973, Platt, isotonic | Not opened | Still unverified |
+
+## Calibration
+**Guo et al. 2017 (R15).** Perfect calibration means predicted confidence equals the true probability of being correct. ECE partitions predictions into M equal-width confidence bins and sums the bin-size-weighted gap between accuracy and mean confidence; the paper uses M=15. MCE takes the worst bin gap and is very sensitive to binning, so it suits small test sets poorly. NLL is also reported. Reliability diagrams hide how many samples each bin holds. Post-hoc methods need a held-out validation set. Temperature scaling divides logits by one learned scalar T, leaves accuracy unchanged and needs access to logits. Histogram binning often matched or beat isotonic regression and BBQ in their runs. The smallest validation set used was 872 examples. Findings are for image and document classifiers, not LLM pipelines.
+Implication: the confidence mechanism should report ECE with the bin count stated and per-bin counts shown, treat MCE as noisy at our sample sizes, prefer one- or two-parameter or histogram calibrators, and note that an API LLM gives no logits, so temperature scaling applies only to scores we compute ourselves.
+
+**Pohle 2020 (R22, partial).** Loss splits into uncertainty, resolution (information content) and miscalibration; calibration alone ignores whether forecasts discriminate. Original binary-event decomposition is Murphy 1973 with the Brier score; Pohle generalises it. Estimation classically uses binning.
+Implication: report Brier score with its resolution and calibration parts, because a base-rate forecaster can be calibrated and useless.
+
+## Explainability
+**Jacovi and Goldberg 2020 (R5).** Faithfulness (does the explanation reflect the real reasoning) is different from plausibility (does it look convincing). Faithfulness should be judged as a matter of degree and not by human judgment or gold labels. An explanation should be able to reproduce the model's decisions. Free-text post-hoc rationales carry no faithfulness guarantee. "Inherently interpretable" is itself a claim that needs checking.
+Implication: replay the deterministic stages from the logged evidence and check that the same decision comes out. This is a cheap faithfulness test for the audit trail.
+
+**Turpin et al. 2023 (R6, through Sec 5 start).** Adding biasing features to prompts (always-A answers, a suggested answer) lowered accuracy by up to 36.3 percent for GPT-3.5 zero-shot, and chain-of-thought explanations almost never named the bias (1 of 426 in the sample read). Of 104 unfaithful explanations sampled, 73 percent supported the biased answer. Models tested were from 2023 (text-davinci-003, Claude 1.0), so current models may differ.
+Implication: never show the LLM a suggested verdict, and in Phase 10 test stability by reordering evidence.
+
+**LIME (R3, through Sec 5.1).** Fits a sparse linear model to perturbed samples around one instance; it is local, not global. Cost is many model queries (seconds for small models, minutes for large ones in the paper).
+**SHAP (R4, through Sec 4).** Additive attribution g(z)=phi0+sum phi_i z_i. Local accuracy, missingness and consistency together single out Shapley values (Theorem 1). Exact values need 2^M evaluations; LIME's heuristic kernel does not recover Shapley values.
+Implication: with M evidence items, exact Shapley attribution of the deterministic decision score needs 2^M cheap evaluations (1,024 for M=10). The LLM step is too costly for this. What "evidence absent" means must be fixed in Phase 2. The three properties give unit-test invariants.
+
+**NIST AI RMF Section 3 (R1).** Seven trustworthiness characteristics; valid and reliable is the base and accountable and transparent cuts across all. Transparency answers "what happened", explainability "how", interpretability "why". Accuracy numbers should come with the test set and methodology and may be disaggregated. Human intervention is expected where errors cannot be detected.
+Implication: structure each trace into events (what), calculations and rules (how) and labelled model interpretation (why).
+
+## Conflict detection
+**MultiNLI (R20, through Sec 3).** 392,702 training pairs, 20,000 dev and 20,000 test, ten genres. Only 58.2 percent of validated pairs had unanimous labels; individual labels matched gold 88.7 percent. 2017 baselines reached about 72 percent (ESIM). The negation-shortcut claim in earlier docs was not found in the part read.
+Implication: an NLI "contradiction" is advisory and routes to review. Compare structured fields deterministically where possible. Measure on our own labelled conflict set.
+
+## Audit, provenance, documentation
+**Raji et al. 2020 (R18, through Sec 3.4).** Internal, pre-deployment, process-level audit tied to declared principles. Borrows checklists, traceability (requirements to sources to design), FMEA, design history files and risk registers from aerospace, medical devices and finance. A fixed, vetted method is what makes audit results credible.
+Implication: our runtime trace is a different artifact, but traceability links, versioned records and a risk register carry over.
+**PROV-O (R14, intro only).** W3C Recommendation (2013); Starting Point terms are Entity, Activity, Agent with generation, derivation and attribution relations.
+Implication: use the Starting Point vocabulary in JSON; no RDF stack.
+**Model Cards (R19, partial).** One to two pages: details, intended use and out-of-scope, factors, metrics with thresholds, evaluation data.
+Implication: a decision-engine card for Phase 7 documentation.
+
+## Tools and standards
+- OpenTelemetry GenAI conventions (R10): Apache-2.0, status Development. Fetch-response span lists `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.response.id` as required, `error.type` when failing, and prompt and output content as opt-in only.
+- OpenInference (R25): Apache-2.0.
+- Phoenix (R8): Elastic License 2.0, source-available, not OSI open source.
+- Cedar (R17): Apache-2.0. OPA (R16): Apache-2.0.
+- OPA decision logs (R26): each event carries decision_id, bundle revision, input, result, timestamp, redaction lists, optional trace and span ids, and non-deterministic builtin results "for decision replay".
+- Langfuse (R27, R11): session, trace, observation model on OpenTelemetry; traces are batched in the background and short-lived processes must flush. Self-hosting needs web, worker, PostgreSQL, Redis, ClickHouse and blob storage; Docker Compose is for testing only; some features need a license key.
+- LangSmith (R9): self-hosting is an Enterprise add-on needing a license key.
+Implication: keep the audit trail in the application store, write synchronously, record non-deterministic inputs for replay, and treat content capture as an explicit choice.
+
+## Still unverified
+Naeini 2015 (ECE origin), Brier 1950, Murphy 1973, Platt scaling, isotonic regression, NIST Core functions (Govern, Map, Measure, Manage), PROV-O term definitions, SMACTR stages, OTel Recording Errors rules, OpenInference specification, LangSmith architecture, Phoenix architecture, R2 authors and date.

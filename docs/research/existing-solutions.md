@@ -24,14 +24,14 @@ Recommendation for Phase 2 review: implement policy rules as versioned, typed fu
 
 | Source | Type | License or terms | What it offers | Gap against TrustChain AI |
 |---|---|---|---|---|
-| NIST AI RMF 1.0 (NIST AI 100-1) [R1] | Framework document | Not verified | Vocabulary for transparency, explainability, interpretability; auditability goals | No implementation, no data model |
-| Raji et al., internal algorithmic auditing framework [R18] | Paper and templates | Not verified | Lifecycle audit stages that yield documents forming an audit report | Process framework, not a runtime decision trace |
-| Mitchell et al., Model Cards [R19] | Paper | Not verified | Documentation format for model reporting | Describes models, not individual decisions |
+| NIST AI RMF 1.0 (NIST AI 100-1) [R1] | Framework document | Not checked (NIST publication) | Vocabulary for transparency, explainability, interpretability; auditability goals | No implementation, no data model |
+| Raji et al., internal algorithmic auditing framework [R18] | Paper | Not checked | Internal pre-deployment audit process; traceability, FMEA and design-history practices borrowed from other industries [R18] | Process framework, not a runtime decision trace |
+| Mitchell et al., Model Cards [R19] | Paper | Not checked | Documentation format for model reporting | Describes models, not individual decisions |
 | Langfuse [R7] | Open-source platform | MIT (outside `ee/`) | Tracing, evaluation, datasets | No evidence graph, policy or outcome attribution (see ai-observability.md) |
 | Arize Phoenix [R8] | Source-available platform | Elastic License 2.0 | Tracing, experiments, evaluation | Same |
-| OpenTelemetry GenAI conventions [R10] | Specification | Not verified | Naming for GenAI spans and metrics | No decision-level fields |
+| OpenTelemetry GenAI conventions [R10] | Specification | Apache-2.0 | Naming for GenAI spans and metrics (status Development) | No decision-level fields |
 
-Model Cards (R19) was read only at title and metadata level. Licensing for papers and the NIST document was not checked.
+R19 was read in part (abstract, Sec 1, section list). R1 Section 3 and R18 through Sec 3.4 were read in full text. Paper licenses were not checked.
 
 ### Gap analysis
 | Mandatory component | Covered by existing work? | Our contribution |

@@ -37,12 +37,14 @@
     },
     "2": {
       "name": "Feasibility",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         1
       ],
       "milestone": 3,
-      "required_issues": [],
+      "required_issues": [
+        25
+      ],
       "completion_record": null
     },
     "3": {

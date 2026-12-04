@@ -28,14 +28,14 @@ BS = \frac{1}{N}\sum_{i=1}^{N}(p_i - y_i)^2
 \[
 ECE = \sum_{b=1}^{B}\frac{|S_b|}{N}\,\bigl|\operatorname{acc}(S_b)-\operatorname{conf}(S_b)\bigr|
 \]
-- Predictions are grouped into `B` bins by confidence; `S_b` is bin `b`, `acc` the fraction correct in it, `conf` the mean predicted confidence. ECE is used as the primary calibration metric by Guo et al. [R15]; they attribute it to Naeini et al. (2015), which was not read here.
-- Limitation: with few outcomes most bins hold only a handful of items, so ECE is noisy and depends on bin choice. Always report per-bin counts.
+- Predictions are grouped into `B` bins by confidence; `S_b` is bin `b`, `acc` the fraction correct in it, `conf` the mean predicted confidence. ECE is used as the primary calibration metric by Guo et al. [R15]; they attribute it to Naeini et al. (2015), which was not opened. The paper uses equal-width bins with `B=15`.
+- Limitation: with few outcomes most bins hold only a handful of items, so ECE is noisy and depends on bin choice. Always report per-bin counts. Guo et al. note that reliability diagrams hide bin counts and that the worst-bin variant (MCE) is very sensitive to binning; their smallest validation set had 872 examples, far above what we will have. [R15]
 
 ### Accuracy, precision, recall, F1
 Reported for the decision labels (APPROVE, REJECT, NEEDS_REVIEW) against actual outcomes. Standard definitions; NEEDS_REVIEW abstentions are reported separately as an abstention rate so they do not inflate accuracy.
 
 ## Recalibration methods
-- Temperature scaling divides model logits by one learned parameter before the softmax. Guo et al. report it is often effective for calibrating modern neural networks. [R15] It needs logits, and whether the chosen LLM provider exposes them was not checked, so it may be unavailable.
+- Temperature scaling divides model logits by one learned parameter before the softmax. Guo et al. report it is often effective for calibrating modern neural networks. [R15] It needs logits and leaves accuracy unchanged. Whether the chosen LLM provider exposes them was not checked, so it may be unavailable. In their runs histogram binning often matched or beat isotonic regression and BBQ, and all post-hoc methods need held-out data. [R15, image and document classifiers, not LLM pipelines] Pohle's Murphy decomposition (uncertainty, resolution, miscalibration) shows why calibration alone is insufficient; a base-rate forecaster is calibrated but has no resolution. [R22, read through the start of Sec 2]
 - Bayesian updating of a rate (design proposal): treat the probability that a decision type is correct as `Beta(\alpha, \beta)`. After `k` correct outcomes in `n` decisions the posterior is `Beta(\alpha+k, \beta+n-k)`, with mean
 \[
 \hat p = \frac{\alpha + k}{\alpha + \beta + n}
