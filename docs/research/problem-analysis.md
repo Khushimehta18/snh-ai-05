@@ -17,7 +17,7 @@ The engine must emit a decision together with its evidence, provenance, conflict
 The table is a proposal derived from the project requirements.
 
 ## Natural language inference for contradictory claims
-NLI classifies a sentence pair as entailment, contradiction or neutral. MultiNLI (Williams, Nangia, Bowman) is a dataset of about 433k examples across ten genres of written and spoken English, built for developing and evaluating sentence understanding models. [R20] A search summary (primary paper not checked) reports that contradiction examples in NLI corpora over-represent negation, which models can exploit as a shortcut. Consequence: a model verdict of "contradiction" is stored as a model interpretation with its score, and high-impact conflicts need either a deterministic confirmation or human review. This is a design decision, not a finding from R20.
+NLI classifies a sentence pair as entailment, contradiction or neutral. MultiNLI (Williams, Nangia, Bowman) has 392,702 training, 20,000 development and 20,000 test pairs across ten genres. Only 58.2 percent of validated pairs had unanimous labels and individual labels matched the gold label 88.7 percent of the time; 2017 baselines reached about 72 percent. [R20, read through Sec 3] The earlier claim that contradiction examples over-represent negation was not found in the part read and is removed; it remains unverified. Consequence: a model verdict of "contradiction" is stored as a model interpretation with its score, and high-impact conflicts need either a deterministic confirmation or human review. This is a design decision, not a finding from R20.
 
 ## Approach for the MVP
 1. Extract claims into structured fields where possible so most conflicts become deterministic comparisons.
