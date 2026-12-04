@@ -6,7 +6,7 @@ Current phase: 0 (discovery) with Phase 1 (research) opened in parallel at the c
 
 | Phase | Milestone | Status | Issues | PRs | Blocked by |
 |---|---|---|---|---|---|
-| 0 Discovery | #1 | in progress | #1, #2, #3, #4 | #13 (docs, closes #1 and #2) | none |
+| 0 Discovery | #1 | in progress | #1, #2, #3 closed; #4 open | #13, #14 merged; ruleset docs PR open | none |
 | 1 Research | #2 | in progress | #5 to #12 | none yet | #2 |
 | 2 Feasibility | #3 | not started | none yet | | Phase 1 |
 | 3 Foundation (gate) | #4 | not started | none yet | | Phase 2 |
