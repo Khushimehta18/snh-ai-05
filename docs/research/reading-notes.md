@@ -24,13 +24,15 @@ Method: each source was opened in Chrome on 2026-12-04 and its text read from th
 | R17 Cedar | Repository README and license panel | Language reference |
 | R9 LangSmith | Self-hosted docs page start | Pricing details |
 | R29 Naeini 2015 | Abstract, intro, ECE and MCE definition, related-work descriptions of Platt, histogram and isotonic methods | BBQ method details, experiments |
-| R30 Murphy 1973 | Abstract only (full text is PDF) | Article body |
-| R31 Brier 1950 | Journal page only: no abstract and no readable text | Entire article |
-| R32 OTel Recording Errors | First half (what is an error, errors on spans) | Metrics and exceptions sections |
+| R30 Murphy 1973 | All 6 pages (embedded viewer, page images) | None |
+| R31 Brier 1950 | All 3 pages (embedded viewer, page images) | None |
+| R32 OTel Recording Errors | Full document | None |
 | R2 Nannini et al. | arXiv abstract page (authors, date) | Body |
-| R1 NIST Core (Sec 5) | Prose of Govern, Map, Measure, Manage | Most subcategory tables |
-| R18 SMACTR | Sec 4 stage and artifact headings; Testing stage and design history file / summary report text | Other artifact bodies |
-| R14 PROV-O Sec 3.1 | Starting Point terms in full | Expanded and Qualified terms |
+| R1 NIST Core (Sec 5) | Prose and all four subcategory tables | None |
+| R18 SMACTR | All of Sec 4 (stage and artifact text) | Sec 5 skimmed |
+| R14 PROV-O Sec 3 | Sec 3.1 to 3.3 (Starting Point, Expanded, Qualified terms) | Sec 4 cross reference, appendices |
+| R33 Zadrozny and Elkan 2002 | All 6 pages | None |
+| R34 Platt 1999 | Pages 1 to 9 including appendix | Reference list |
 
 ## Calibration
 **Guo et al. 2017 (R15).** Perfect calibration means predicted confidence equals the true probability of being correct. ECE partitions predictions into M equal-width confidence bins and sums the bin-size-weighted gap between accuracy and mean confidence; the paper uses M=15. MCE takes the worst bin gap and is very sensitive to binning, so it suits small test sets poorly. NLL is also reported. Reliability diagrams hide how many samples each bin holds. Post-hoc methods need a held-out validation set. Temperature scaling divides logits by one learned scalar T, leaves accuracy unchanged and needs access to logits. Histogram binning often matched or beat isotonic regression and BBQ in their runs. The smallest validation set used was 872 examples. Findings are for image and document classifiers, not LLM pipelines.
@@ -76,6 +78,7 @@ Implication: a decision-engine card for Phase 7 documentation.
 Implication: keep the audit trail in the application store, write synchronously, record non-deterministic inputs for replay, and treat content capture as an explicit choice.
 
 ## Follow-up findings (Issue #27)
+Statements about Brier 1950, Murphy 1973 and Platt below were limited by what was readable then; Issue #29 below supersedes them.
 - **Naeini 2015 (R29).** ECE and MCE are computed over the sorted predictions split into K fixed bins (K=10 in their experiments), comparing the true fraction of positives with the mean predicted probability, weighted by bin share for ECE and taking the worst bin for MCE. Related work describes Platt scaling (sigmoid fitted by maximum likelihood; the fixed form rarely fits), histogram binning (needs a bin count; fixed boundaries) and isotonic regression (monotone mapping, usually pool adjacent violators, like binning with data-driven boundaries). These are Naeini's descriptions of Platt 1999 and Zadrozny and Elkan 2002, which were not opened.
 - **Murphy 1973 (R30).** The abstract states a three-term partition of the Brier score: uncertainty, reliability and a new resolution measure that differs from the earlier partition's resolution term. Body not readable.
 - **Brier 1950 (R31).** The journal page has no abstract and no readable text, so the claim that the original score was twice the modern binary form stays unverified. A first bot check on this publisher was completed by the user, not by me.
@@ -85,5 +88,15 @@ Implication: keep the audit trail in the application store, write synchronously,
 - **OTel Recording Errors (R32).** Failure means an exception or an error return; handled retries are not recorded. On failure SHOULD set status Error and `error.type`, optional description without sensitive detail; status stays unset on success.
 - **R2.** Nannini, Balayn, Smith; submitted 20 April 2023.
 
+## Follow-up findings (Issue #29)
+- **Brier 1950 (R31).** Score `P = (1/n) sum_i sum_j (f_ij - E_ij)^2` over all classes, range 0 (perfect) to 2 (worst), so for two classes it is twice the single-probability binary form. Best constant forecast is the observed class frequencies with score `1 - sum p_j^2`. Verified from the primary text.
+- **Murphy 1973 (R30).** Uncertainty plus reliability minus resolution; forecasts grouped by distinct value; resolution is how far group outcome frequencies differ from the overall frequency. Worked example 0.480 + 0.136 - 0.330 = 0.286. Reliability is shared with the earlier partition; resolution is not linearly related to the earlier one.
+- **Platt 1999 (R34).** Sigmoid `1/(1+exp(A f + B))` fitted by maximum likelihood; fit data must be unbiased (hold-out about 30 percent or 3-fold cross-validation); soft targets `(N+ +1)/(N+ +2)` and `1/(N- +2)` prevent overfitting on separable data; a 0.5 probability threshold can beat the raw zero threshold under skewed priors; SVM plus sigmoid was comparable to a regularized-likelihood kernel machine. Table numbers were read from screenshots and are not reused.
+- **Zadrozny and Elkan 2002 (R33).** Binning needs a cross-validated bin count and has arbitrary edges; isotonic regression via pair-adjacent-violators is monotone and collapses to the base rate for uninformative scores; sigmoid and isotonic clearly reduce mean squared error for naive Bayes, isotonic slightly better and slightly overfit; both beat 5 to 50 fixed bins; mean squared error is the Brier score and splits into calibration and refinement; multiclass is handled by reducing to binary problems.
+- **NIST Core tables (R1).** Measure 2.1 documents test sets, metrics and tools; 2.13 evaluates the metrics themselves; 3.3 brings user feedback and appeals into evaluation; Manage 2.4 supports superseding or disengaging a system; 4.1 and 4.3 cover appeal, override, incident tracking and communication.
+- **PROV-O Sec 3.2 and 3.3 (R14).** Expanded: Person, Organization, SoftwareAgent, Collection, Bundle, Plan, wasInfluencedBy, wasQuotedFrom, wasRevisionOf, hadPrimarySource, atLocation. Qualified: intermediate influence classes carrying extra attributes (Usage, Generation, Association, Derivation, Delegation and others).
+- **SMACTR (R18).** Scoping (clarify objective, begin risk analysis, minimal system interaction), Mapping (stakeholder map as accountability record, FMEA starts), Artifact Collection (design checklist, datasheets and model cards, retroactive documentation can be enforced), Testing (adversarial, non-statistical tailored inputs; ethical risk chart ranks by likelihood and severity), Reflection (FMEA with designer versus user mental models, remediation plan with thresholds, design history file, summary report).
+- **OTel Recording Errors (R32).** Operation-duration metric includes `error.type` only on failure; one metric for success and failure; span and metric agree; exceptions recorded once as a log record and not when handled.
+
 ## Still unverified
-Brier 1950 (no readable text), Murphy 1973 body, Platt 1999 and Zadrozny and Elkan 2002 primary texts, NIST Core subcategory tables, PROV-O Expanded and Qualified terms, SMACTR artifact bodies except Testing and Reflection, OTel error sections on metrics and exceptions, OpenInference specification, Phoenix and LangSmith architecture.
+Parts named as not read in the summary table above and in `research-references.md` (NIST Playbook, SHAP Sec 5, LIME after Sec 5.1, Turpin after the start of Sec 5, MultiNLI Sec 4, Pohle after the start of Sec 2, Model Cards after the section list, Naeini experiments, OpenInference specification, Phoenix and LangSmith architecture).
