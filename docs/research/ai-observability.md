@@ -10,8 +10,8 @@ Should the audit trail be built on an existing observability platform, or built 
 | | Langfuse | Arize Phoenix | LangSmith | OpenTelemetry GenAI conventions |
 |---|---|---|---|---|
 | Purpose | LLM tracing, evaluation, prompt management, datasets | AI observability, experimentation, evaluation | LLM observability and evaluation platform (LangChain) | Vendor-neutral naming for GenAI spans, metrics and events |
-| License | MIT for code outside `ee/` directories; `ee/` directories under a separate license [R7] | Elastic License 2.0: may not offer the software to third parties as a hosted or managed service [R8] | Commercial SaaS; self-hosted only on the Enterprise plan with unpublished price [R9] | Open specification (license not verified) [R10] |
-| Architecture | Self-hostable; ClickHouse stores high-volume trace data (per Langfuse docs, not independently checked) [R11] | Built on OpenTelemetry; auto-instrumentation from the separate OpenInference project (license not verified) [R12] | Cloud, hybrid, or fully self-managed per the pricing page [R9] | Spec only, no backend [R10] |
+| License | MIT for code outside `ee/` directories; `ee/` directories under a separate license [R7] | Elastic License 2.0: may not offer the software to third parties as a hosted or managed service [R8] | Commercial SaaS; self-hosted only on the Enterprise plan with unpublished price [R9] | Open specification, Apache-2.0 (verified) [R10] |
+| Architecture | Self-hostable; needs web, worker, PostgreSQL, Redis, ClickHouse and blob storage; Docker Compose is for testing only; some features need a license key [R11] | Built on OpenTelemetry; auto-instrumentation from the separate OpenInference project (Apache-2.0, verified) [R25, R12] | Self-hosting is an Enterprise add-on needing a license key [R9, R28] | Spec only, no backend [R10] |
 | Limitations | Enterprise features (for example audit logging, SCIM, retention) need a commercial license when self-hosted [R11] | Source-available rather than permissive | Self-hosting needs an enterprise agreement | Marked Development status, not stable; GenAI conventions moved to their own repository [R10, R13] |
 | Integration effort | Run a ClickHouse-based stack plus SDK calls | Python package plus instrumentation | SDK plus account | Emit spans with an OTel SDK; needs a collector or backend |
 | Suitability | Possible optional sink | Possible optional sink; license limits future hosting | Poor fit: cost and no free self-host | Possible export format for traces |
@@ -26,5 +26,11 @@ Operating a ClickHouse stack or an extra service also adds setup risk with a dea
 2. Name span-like fields after the OpenTelemetry GenAI attributes where they fit (model, operation, token counts) so an export is possible later. Treat the conventions as unstable.
 3. Do not integrate Langfuse, Phoenix or LangSmith in the MVP. Revisit Langfuse as an optional trace viewer if time allows.
 
+## Added from full reading (Issue #25)
+- Langfuse data model: session, trace, observation, built on OpenTelemetry; traces are batched in the background and short-lived processes must call flush or lose data [R27]. Our decision runs are short-lived, so the audit trail writes synchronously.
+- OPA decision logs record decision_id, bundle revision, input, result, timestamp, masked and erased field lists and non-deterministic builtin results "for decision replay" [R26]. We copy this shape: decision id, ruleset and model versions, input hash, result, redaction list and recorded non-deterministic inputs.
+- OTel GenAI: prompt and output content are opt-in attributes [R10]; storing raw content is an explicit choice for us.
+- Phoenix is Elastic License 2.0 (source-available, not OSI open source) [R8].
+
 ## Not verified
-OpenTelemetry and OpenInference licenses, LangSmith architecture details beyond hosting options, Phoenix architecture beyond OpenTelemetry basis, exact OTel error-status rules. Third-party price estimates for LangSmith self-hosting were found but are unofficial and are not used.
+OTel Recording Errors rules, OpenInference specification, Phoenix architecture beyond its README, LangSmith architecture beyond the self-hosted page start. Third-party LangSmith price estimates are unofficial and not used.
