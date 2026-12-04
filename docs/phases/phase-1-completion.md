@@ -28,3 +28,5 @@ The limit above (abstract-level reading) was addressed in Phase 2 Issue #25. Cor
 - Explainability: replay test for faithfulness, Turpin bias figures, LIME cost, exact Shapley cost for small evidence sets, NIST what/how/why split.
 - Langfuse self-hosting weight, OPA decision-log fields and OTel opt-in content capture added.
 Follow-up Issue #27 then read Naeini 2015, the Murphy 1973 abstract, NIST Core prose, PROV-O Starting Point terms, SMACTR stages, OTel Recording Errors and R2 metadata. Brier 1950 has no readable text online, and Platt and isotonic regression are known only through Naeini's descriptions. Remaining gaps are listed at the end of `docs/research/reading-notes.md`.
+
+Issue #29 then read Brier 1950, Murphy 1973, Zadrozny and Elkan 2002 and Platt 1999 in full (PDFs opened by the contributor in the shared browser tab where a bot check blocked access), plus the NIST Core tables, PROV-O Expanded and Qualified terms, SMACTR stage bodies and the full OpenTelemetry Recording Errors page. The Brier scale claim is now verified: his score ranges 0 to 2.
