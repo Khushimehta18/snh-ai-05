@@ -2,7 +2,7 @@
 and drafts explanations; it never decides. Output is always validated against a schema."""
 import hashlib
 from dataclasses import dataclass, field
-from typing import Protocol, TypeVar
+from typing import Generic, Protocol, TypeVar
 
 from pydantic import BaseModel
 
@@ -33,15 +33,15 @@ class ProviderMeta:
 
 
 @dataclass(frozen=True)
-class LLMResult:
-    output: BaseModel
+class LLMResult(Generic[T]):
+    output: T
     meta: ProviderMeta = field(compare=False)
 
 
 class LLMProvider(Protocol):
     name: str
 
-    def extract(self, task: str, prompt_version: str, text: str, schema: type[T]) -> LLMResult: ...
+    def extract(self, task: str, prompt_version: str, text: str, schema: type[T]) -> LLMResult[T]: ...
 
 
 def fixture_key(task: str, prompt_version: str, text: str) -> str:
