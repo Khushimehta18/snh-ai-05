@@ -1,0 +1,19 @@
+# Research References
+
+All entries were accessed on 2026-12-04. "Read" says how much was actually read. Claims listed are only what the entry was used to support.
+
+| ID | Title | Author / organization | Date | URL | Read | Claims supported |
+|---|---|---|---|---|---|---|
+| R1 | NIST AI RMF 1.0 (NIST AI 100-1) | NIST | 2023 | https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf | search extracts | Definitions of transparency, explainability, interpretability; explainable systems are easier to audit |
+| R2 | Explainability in AI Policies: A Critical Review of Communications, Reports, Regulations, and Standards in the EU, US, and UK | authors not recorded | arXiv 2304.11218 (date not recorded) | https://arxiv.org/pdf/2304.11218 | search extract | Critique that the NIST framework gives only a coarse overview of explainability |
+| R3 | "Why Should I Trust You?": Explaining the Predictions of Any Classifier | Ribeiro, Singh, Guestrin | 2016-02-16 | https://arxiv.org/abs/1602.04938 | title and metadata | LIME explains predictions of any classifier |
+| R4 | A Unified Approach to Interpreting Model Predictions | Lundberg, Lee | 2017-05-22 | https://arxiv.org/abs/1705.07874 | title and metadata | SHAP, a unified attribution framework |
+| R5 | Towards Faithfully Interpretable NLP Systems: How should we define and evaluate faithfulness? | Jacovi, Goldberg | 2020-04-07 (ACL 2020) | https://arxiv.org/abs/2004.03685 | abstract | Faithfulness should be separated from other criteria and treated as graded |
+| R6 | Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting | Turpin, Michael, Perez, Bowman | 2023-05-07 | https://arxiv.org/abs/2305.04388 | title and metadata | Chain-of-thought explanations can be unfaithful |
+| R7 | Langfuse LICENSE | Langfuse / ClickHouse, Inc. | accessed 2026-12-04 | https://github.com/langfuse/langfuse/blob/main/LICENSE | full file | MIT outside `ee/` directories |
+| R8 | Phoenix LICENSE | Arize AI | accessed 2026-12-04 | https://github.com/Arize-ai/phoenix/blob/main/LICENSE | most of file | Elastic License 2.0, no hosted or managed service use |
+| R9 | LangSmith pricing | LangChain | accessed 2026-12-04 | https://www.langchain.com/pricing?product=langsmith | search extract | Self-hosted only on Enterprise plan, custom pricing |
+| R10 | OpenTelemetry GenAI Semantic Conventions repository | OpenTelemetry | accessed 2026-12-04 | https://github.com/open-telemetry/semantic-conventions-genai | README | Conventions for GenAI spans, metrics, events live in this repository |
+| R11 | Langfuse self-hosting documentation | Langfuse | accessed 2026-12-04 | https://langfuse.com/self-hosting | search extract | Self-hosting options; ClickHouse-based architecture; enterprise-licensed features |
+| R12 | arize-phoenix on PyPI | Arize AI | accessed 2026-12-04 | https://pypi.org/project/arize-phoenix/ | search extract | Built on OpenTelemetry; OpenInference instrumentation; evals as separate package |
+| R13 | Moved: Generative AI semantic conventions | OpenTelemetry | accessed 2026-12-04 | https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/ | full page | GenAI conventions moved out of the main semantic conventions repository |
