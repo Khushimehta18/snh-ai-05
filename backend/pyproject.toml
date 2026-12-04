@@ -3,3 +3,18 @@ name = "trustchain-backend"
 version = "0.0.0"
 description = "TrustChain AI backend (Phase 3 foundation)"
 requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# A module-level TypeVar T is shared by the protocol and all providers; PEP 695 syntax would split it.
+ignore = ["UP046", "UP047"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["backend/app", "backend/tests"]
