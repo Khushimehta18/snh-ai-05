@@ -29,3 +29,4 @@ All notable changes are recorded here.
 - Opened the Phase 3 Foundation Issues #59 to #66.
 - Added the backend skeleton: health endpoint, validated settings, structured logging, error convention, pinned dependencies (Issue #59).
 - Added SQLite connection helper, ordered migration runner and append-only guard (Issue #60).
+- Added the provider-agnostic LLM interface with recorded and Gemini providers, retry, timeout and fallback (Issue #61).

@@ -57,6 +57,8 @@ class AppTests(unittest.TestCase):
         self.assertEqual((r.status_code, r.json()["error"]["code"]), (418, "teapot"))
 
     def test_unhandled_error_hides_detail(self) -> None:
+        logging.disable(logging.CRITICAL)  # the handler logs the traceback on purpose; keep test output readable
+        self.addCleanup(logging.disable, logging.NOTSET)
         r = self.client.get("/crash")
         self.assertEqual(r.status_code, 500)
         self.assertNotIn("secret detail", r.text)
