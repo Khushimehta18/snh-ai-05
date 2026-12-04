@@ -31,3 +31,4 @@ All notable changes are recorded here.
 - Added SQLite connection helper, ordered migration runner and append-only guard (Issue #60).
 - Added the provider-agnostic LLM interface with recorded and Gemini providers, retry, timeout and fallback (Issue #61).
 - Added the React frontend skeleton with a backend health page, tests and pinned dependencies (Issue #62).
+- Added ruff, mypy, a local check script and CI steps for the backend and frontend (Issue #63).

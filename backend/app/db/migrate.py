@@ -7,7 +7,10 @@ from backend.app.db.connection import MIGRATIONS_DIR, DatabaseError
 
 def apply_migrations(db: sqlite3.Connection, directory: Path = MIGRATIONS_DIR) -> list[str]:
     """Return the names of migrations applied by this call, in order."""
-    db.execute("CREATE TABLE IF NOT EXISTS schema_version (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)")
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS schema_version "
+        "(name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+    )
     done = {row[0] for row in db.execute("SELECT name FROM schema_version")}
     files = sorted(directory.glob("[0-9][0-9][0-9][0-9]_*.sql"))
     names = [f.name for f in files]

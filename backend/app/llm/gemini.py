@@ -2,7 +2,8 @@
 timeout and a bounded retry with backoff. The key comes from settings, never from code."""
 import logging
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -32,7 +33,7 @@ class GeminiProvider:
             client = genai.Client(api_key=api_key, http_options={"timeout": int(timeout_seconds * 1000)})
         self._client, self._model, self._max, self._sleep = client, model, max_attempts, sleep
 
-    def extract(self, task: str, prompt_version: str, text: str, schema: type[T]) -> LLMResult:
+    def extract(self, task: str, prompt_version: str, text: str, schema: type[T]) -> LLMResult[T]:
         prompt = get_prompt(prompt_version) + text
         last: Exception | None = None
         for attempt in range(1, self._max + 1):
