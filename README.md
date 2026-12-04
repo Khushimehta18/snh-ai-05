@@ -90,7 +90,7 @@ Pending. Filled in by the phase that implements it.
 
 ## Testing
 
-Phase gate script tests are added in Issue #3.
+Phase gate tests: `python3 -I -m unittest discover -s tests`. Results in `docs/testing/phase-gate-tests.md`.
 
 ## Evaluation metrics
 

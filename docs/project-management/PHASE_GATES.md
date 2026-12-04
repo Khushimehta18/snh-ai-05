@@ -27,4 +27,6 @@ flowchart TD
     G -- no --> F
     G -- yes --> H[pass]
 ```
-Any unverifiable condition fails. Status: workflows are not yet implemented, so gating is not enforced. Required status checks on `main` are configured in Issue #4 only after the workflows exist.
+Any unverifiable condition fails. Implementation: `scripts/phase_gate.py` run by `.github/workflows/phase-gate.yml` (job `phase-gate`), with CI in job `ci`. The workflow uses `pull_request_target` and checks out `main`, so a PR cannot change its own gate; the manifest is read from `main`. Predecessor phases (transitively) must be marked complete in the manifest and each required Issue must be closed as completed with a merged PR referencing it. The gate waits up to 15 minutes for `ci`. Test results: `docs/testing/phase-gate-tests.md`.
+
+Status: gating is NOT enforced until required status checks are configured on `main` (Issue #4).
