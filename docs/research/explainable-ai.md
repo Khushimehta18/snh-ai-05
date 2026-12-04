@@ -2,6 +2,9 @@
 
 Phase 1 research for Issue #5. Sources accessed 2026-12-04. No production code.
 
+## Added from Turpin appendices (Issue #33)
+Appendix B found the biasing feature named in 0 of 234 BBH explanations and 1 of 192 BBQ pairs, so a flipped answer with an explanation that never mentions the bias is the normal case [R6]. Tables 17 to 20 show matched pairs where the explanation is rewritten to fit whichever answer the biased prompt produced. Appendix F notes that few-shot CoT examples were generated and hand-edited, so the faithfulness numbers depend on prompt construction. Consequence for the audit trail: store inputs, rule hits and calculations as the explanation, and treat model prose as an interpretation, never as evidence of what was used.
+
 ## Question
 What kind of explanation should TrustChain AI attach to a decision, given that a generated explanation is not proof that the decision was made correctly?
 
