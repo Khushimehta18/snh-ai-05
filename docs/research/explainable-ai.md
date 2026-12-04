@@ -33,4 +33,12 @@ Turpin et al. (2023) report that chain-of-thought explanations from language mod
 | Deterministic explanation of calculations | Confidence Mechanism, Decision Engine |
 
 ## Limitations
-Only abstracts and metadata of R3 to R6 were read in this phase, not full papers. The NIST document was read through search extracts and should be read in full before it is cited for a specific requirement.
+## Full-text findings (Issue #25)
+R3 (through Sec 5.1), R4 (through Sec 4), R5 and R6 (through the start of Sec 5) and NIST Section 3 (R1) were read in full text; see `reading-notes.md` for what was not read.
+- Faithfulness is not plausibility, and a free-text rationale has no faithfulness guarantee [R5]. A faithfulness check we can run: replay the deterministic stages from the logged evidence and confirm the same decision results. LLM prose is stored as a labelled interpretation, never as the reason.
+- Biased prompts lowered GPT-3.5 accuracy by up to 36.3 percent and explanations almost never mentioned the bias (1 of 426); 2023 models, so current behaviour is untested [R6]. Design rule: never give the LLM a suggested verdict; Phase 10 tests evidence reordering.
+- LIME is local only and costs many model queries [R3]. SHAP values are the unique attribution satisfying local accuracy, missingness and consistency; exact computation needs 2^M evaluations [R4]. For M evidence items the deterministic decision function can be attributed exactly at small M (1,024 evaluations for M=10); this is a Phase 8 candidate, and the meaning of "evidence absent" must be fixed in Phase 2. Neither method is applied to the LLM step.
+- NIST splits transparency ("what happened"), explainability ("how") and interpretability ("why") and asks that accuracy be reported with the test set and method [R1]. Trace sections follow this split.
+
+## Limitations
+LIME and SHAP experiments, Turpin's later sections and NIST's Core functions were not read.
