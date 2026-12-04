@@ -18,3 +18,4 @@ All notable changes are recorded here.
 - SHAP supplement and Platt 1999 reference list read (Issue #37); remaining unread parts named in reading-notes.
 - Read remaining LangSmith pages, NIST Playbook reference lists and Turpin prompt tables (Issue #39); unread parts named in reading-notes.
 - Read Kroll and Cobbe, Lee and Singh in full (Issue #41); reference lists and arXiv licences not checked.
+- Read the cut-off tails of the LangSmith pages (Issue #43); collapsed and tabbed content still unread.
