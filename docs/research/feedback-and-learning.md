@@ -35,3 +35,8 @@ Attribution method: replay the deterministic stages of the stored trace with cor
 
 ## Component mapping
 Outcome Feedback, Error Attribution (primary); Confidence Mechanism (recalibration); Audit Trail (replay inputs).
+
+## Added from full reading (Issue #31)
+- OpenInference writes later feedback as a new record linked to the original span instead of editing it, because ended spans are immutable; feedback has a name, optional score, label and explanation, and a judge kind of human, LLM or code [R36]. Our outcome record follows this: append-only, linked to the decision id, with the source of the label (human or code) stored.
+- NIST Playbook suggests measuring how often a system's output is overridden and feeding that back, and maintaining a database of reported errors, near-misses and incidents with date, count, severity and response [R35, Measure 4.2 and Manage 4.3].
+- Pohle shows why outcome-based evaluation needs both a calibration term and an information term, and that significance testing for those terms is unresolved [R22]; see `confidence-calibration.md`.
