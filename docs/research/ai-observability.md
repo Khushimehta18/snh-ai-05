@@ -32,5 +32,7 @@ Operating a ClickHouse stack or an extra service also adds setup risk with a dea
 - OTel GenAI: prompt and output content are opt-in attributes [R10]; storing raw content is an explicit choice for us.
 - Phoenix is Elastic License 2.0 (source-available, not OSI open source) [R8].
 
+- OTel Recording Errors (Development status): an operation fails if it throws or returns an error; errors that are retried or handled should not be recorded. On failure instrumentation SHOULD set span status Error and `error.type`, may add a status description without sensitive details, and leaves status unset on success [R32]. The metrics and exception sections were not read. Our trace records failed model calls with `error.type` and does not log handled retries as failures.
+
 ## Not verified
-OTel Recording Errors rules, OpenInference specification, Phoenix architecture beyond its README, LangSmith architecture beyond the self-hosted page start. Third-party LangSmith price estimates are unofficial and not used.
+OpenInference specification, Phoenix architecture beyond its README, LangSmith architecture beyond the self-hosted page start. Third-party LangSmith price estimates are unofficial and not used.
