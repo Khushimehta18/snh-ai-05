@@ -8,7 +8,7 @@ TrustChain AI is a self-auditing AI decision engine (problem statement SNH-AI-05
 Mandatory components: Decision Engine, Evidence Graph, Confidence Mechanism, Audit Trail, Outcome Feedback, Error Attribution. Every feature must map to at least one.
 
 ## Technology stack
-Not yet chosen. Decided in Phase 2 and recorded in `docs/feasibility/technology-decisions.md`. Do not add dependencies before then.
+Chosen in Phase 2, recorded in `docs/feasibility/technology-decisions.md`: Python with FastAPI and Pydantic, SQLite, a provider-agnostic LLM interface (recorded responses, Gemini free tier primary live provider), React frontend, `unittest`. Add dependencies only as that file allows, in Phase 3 or later.
 
 ## Repository structure
 See the Directory structure section of `README.md`. Docs live in `docs/`; the phase manifest is `docs/phases/phase-status.json`; the roadmap is `docs/PROJECT_ROADMAP.md`.
