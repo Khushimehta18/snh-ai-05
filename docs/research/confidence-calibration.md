@@ -2,6 +2,9 @@
 
 Phase 1 research for Issue #9. Sources accessed 2026-12-04.
 
+## Added from Pohle Appendix B (Issue #33)
+In the worked example the sign-reversed forecaster keeps the informed forecaster's resolution (1) but has calibration 4 and squared error 5, and the unconditional forecaster has no resolution; recalibrating a noisy forecaster to its conditional expectation removes the miscalibration term and leaves resolution unchanged [R22]. Consequence: the confidence mechanism should report calibration and resolution separately, and recalibration can fix the first but not the second.
+
 ## Question
 How can TrustChain AI report a confidence that can be checked against actual outcomes, with very little outcome data?
 
