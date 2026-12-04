@@ -11,7 +11,7 @@ class FallbackProvider:
     def __init__(self, primary: LLMProvider, fallback: LLMProvider) -> None:
         self._primary, self._fallback, self.name = primary, fallback, primary.name
 
-    def extract(self, task: str, prompt_version: str, text: str, schema: type[T]) -> LLMResult:
+    def extract(self, task: str, prompt_version: str, text: str, schema: type[T]) -> LLMResult[T]:
         try:
             return self._primary.extract(task, prompt_version, text, schema)
         except TransientLLMError as exc:
