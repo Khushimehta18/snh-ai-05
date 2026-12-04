@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0, 1 and 2 complete (setup, research, feasibility). Phase 3 (foundation) in progress: backend, database, LLM interface and frontend skeletons exist and are tested; there is no decision, evidence, confidence or audit logic yet. Sections marked pending are filled in as phases complete.
+> Status: Phases 0 to 3 complete (setup, research, feasibility, foundation). Phase 4 (evidence engine) not started. Backend, database, LLM interface and frontend skeletons exist and are tested; there is no decision, evidence, confidence or audit logic yet. Sections marked pending are filled in as phases complete.
 
 ## Overview
 
