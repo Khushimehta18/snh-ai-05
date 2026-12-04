@@ -58,7 +58,7 @@ Pending. Filled in by the phase that implements it.
 
 ## Technology stack
 
-Not yet chosen. Decided in Phase 2.
+Chosen in Phase 2 (see `docs/feasibility/technology-decisions.md`): Python with FastAPI and Pydantic, SQLite, a provider-agnostic LLM interface with Gemini free tier as the primary live provider and recorded responses for tests, and a React frontend. Nothing is installed yet; dependencies arrive in Phase 3.
 
 ## Models and providers
 
