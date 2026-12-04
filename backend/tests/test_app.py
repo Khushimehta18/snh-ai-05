@@ -2,6 +2,7 @@ import io
 import logging
 import unittest
 import warnings
+from typing import Any
 
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field, ValidationError
@@ -14,7 +15,7 @@ from backend.app.main import create_app
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 
-def make(**kw) -> Settings:
+def make(**kw: Any) -> Settings:
     return Settings(_env_file=None, **kw)
 
 
@@ -27,15 +28,15 @@ class AppTests(unittest.TestCase):
         self.app = create_app(make())
 
         @self.app.post("/echo")
-        def echo(b: Body) -> dict:
+        def echo(b: Body) -> dict[str, Any]:
             return b.model_dump()
 
         @self.app.get("/boom")
-        def boom() -> dict:
+        def boom() -> dict[str, Any]:
             raise AppError("teapot", "I am a teapot", 418)
 
         @self.app.get("/crash")
-        def crash() -> dict:
+        def crash() -> dict[str, Any]:
             raise RuntimeError("secret detail")
 
         self.client = TestClient(self.app, raise_server_exceptions=False)
@@ -84,7 +85,9 @@ class ConfigTests(unittest.TestCase):
         self.assertNotIn("sk-test-12345", str(s.model_dump()))
         configure_logging("INFO")
         stream = io.StringIO()
-        logging.getLogger().handlers[0].stream = stream
+        handler = logging.getLogger().handlers[0]
+        assert isinstance(handler, logging.StreamHandler)
+        handler.setStream(stream)
         logging.getLogger("t").info("settings %s", s)
         self.assertNotIn("sk-test-12345", stream.getvalue())
 
