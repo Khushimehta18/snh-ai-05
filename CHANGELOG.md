@@ -20,3 +20,4 @@ All notable changes are recorded here.
 - Read Kroll and Cobbe, Lee and Singh in full (Issue #41); reference lists and arXiv licences not checked.
 - Read the cut-off tails of the LangSmith pages (Issue #43); collapsed and tabbed content still unread.
 - Read the full Platt 1999 PDF and hidden LangSmith tabs and accordions (Issue #45).
+- Added MVP scope and requirements for the loan demo (Issue #47).
