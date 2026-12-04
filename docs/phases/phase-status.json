@@ -37,7 +37,7 @@
     },
     "2": {
       "name": "Feasibility",
-      "status": "in_progress",
+      "status": "complete",
       "depends_on": [
         1
       ],
@@ -61,7 +61,7 @@
         55,
         56
       ],
-      "completion_record": null
+      "completion_record": "docs/phases/phase-2-completion.md"
     },
     "3": {
       "name": "Foundation",
