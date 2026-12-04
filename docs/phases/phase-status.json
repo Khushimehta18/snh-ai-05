@@ -65,7 +65,7 @@
     },
     "3": {
       "name": "Foundation",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         2
       ],
