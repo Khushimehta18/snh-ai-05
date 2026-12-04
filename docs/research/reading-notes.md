@@ -23,7 +23,14 @@ Method: each source was opened in Chrome on 2026-12-04 and its text read from th
 | R8 Phoenix | LICENSE start, README start | Architecture docs |
 | R17 Cedar | Repository README and license panel | Language reference |
 | R9 LangSmith | Self-hosted docs page start | Pricing details |
-| Naeini 2015, Brier 1950, Murphy 1973, Platt, isotonic | Not opened | Still unverified |
+| R29 Naeini 2015 | Abstract, intro, ECE and MCE definition, related-work descriptions of Platt, histogram and isotonic methods | BBQ method details, experiments |
+| R30 Murphy 1973 | Abstract only (full text is PDF) | Article body |
+| R31 Brier 1950 | Journal page only: no abstract and no readable text | Entire article |
+| R32 OTel Recording Errors | First half (what is an error, errors on spans) | Metrics and exceptions sections |
+| R2 Nannini et al. | arXiv abstract page (authors, date) | Body |
+| R1 NIST Core (Sec 5) | Prose of Govern, Map, Measure, Manage | Most subcategory tables |
+| R18 SMACTR | Sec 4 stage and artifact headings; Testing stage and design history file / summary report text | Other artifact bodies |
+| R14 PROV-O Sec 3.1 | Starting Point terms in full | Expanded and Qualified terms |
 
 ## Calibration
 **Guo et al. 2017 (R15).** Perfect calibration means predicted confidence equals the true probability of being correct. ECE partitions predictions into M equal-width confidence bins and sums the bin-size-weighted gap between accuracy and mean confidence; the paper uses M=15. MCE takes the worst bin gap and is very sensitive to binning, so it suits small test sets poorly. NLL is also reported. Reliability diagrams hide how many samples each bin holds. Post-hoc methods need a held-out validation set. Temperature scaling divides logits by one learned scalar T, leaves accuracy unchanged and needs access to logits. Histogram binning often matched or beat isotonic regression and BBQ in their runs. The smallest validation set used was 872 examples. Findings are for image and document classifiers, not LLM pipelines.
@@ -68,5 +75,15 @@ Implication: a decision-engine card for Phase 7 documentation.
 - LangSmith (R9): self-hosting is an Enterprise add-on needing a license key.
 Implication: keep the audit trail in the application store, write synchronously, record non-deterministic inputs for replay, and treat content capture as an explicit choice.
 
+## Follow-up findings (Issue #27)
+- **Naeini 2015 (R29).** ECE and MCE are computed over the sorted predictions split into K fixed bins (K=10 in their experiments), comparing the true fraction of positives with the mean predicted probability, weighted by bin share for ECE and taking the worst bin for MCE. Related work describes Platt scaling (sigmoid fitted by maximum likelihood; the fixed form rarely fits), histogram binning (needs a bin count; fixed boundaries) and isotonic regression (monotone mapping, usually pool adjacent violators, like binning with data-driven boundaries). These are Naeini's descriptions of Platt 1999 and Zadrozny and Elkan 2002, which were not opened.
+- **Murphy 1973 (R30).** The abstract states a three-term partition of the Brier score: uncertainty, reliability and a new resolution measure that differs from the earlier partition's resolution term. Body not readable.
+- **Brier 1950 (R31).** The journal page has no abstract and no readable text, so the claim that the original score was twice the modern binary form stays unverified. A first bot check on this publisher was completed by the user, not by me.
+- **NIST Core (R1, Sec 5).** Four functions: Govern (cross-cutting culture, processes and documentation), Map (context and risk framing), Measure (quantitative and qualitative testing with uncertainty measures, benchmarks, documented results, independent review), Manage (prioritized risk response, monitoring, incident plans). Actions are not a checklist. Implication: store the test method, uncertainty and results next to every reported metric.
+- **PROV-O Sec 3.1 (R14).** Entity, Activity (startedAtTime, endedAtTime), Agent; wasGeneratedBy, used, wasInformedBy, wasDerivedFrom, wasAssociatedWith, wasAttributedTo, actedOnBehalfOf.
+- **SMACTR (R18).** Five stages: Scoping, Mapping, Artifact Collection, Testing, Reflection. Artifacts: ethical review of use case, social impact assessment, stakeholder map, ethnographic field study, design checklist, datasheets and model cards, adversarial testing, ethical risk analysis chart, FMEA, remediation plan, algorithmic design history file, audit summary report. Testing is driven by the FMEA risk ranking. The design history file is meant to let auditors reconstruct key decisions and events. Implication: our versioned decision record plays the design-history role per decision.
+- **OTel Recording Errors (R32).** Failure means an exception or an error return; handled retries are not recorded. On failure SHOULD set status Error and `error.type`, optional description without sensitive detail; status stays unset on success.
+- **R2.** Nannini, Balayn, Smith; submitted 20 April 2023.
+
 ## Still unverified
-Naeini 2015 (ECE origin), Brier 1950, Murphy 1973, Platt scaling, isotonic regression, NIST Core functions (Govern, Map, Measure, Manage), PROV-O term definitions, SMACTR stages, OTel Recording Errors rules, OpenInference specification, LangSmith architecture, Phoenix architecture, R2 authors and date.
+Brier 1950 (no readable text), Murphy 1973 body, Platt 1999 and Zadrozny and Elkan 2002 primary texts, NIST Core subcategory tables, PROV-O Expanded and Qualified terms, SMACTR artifact bodies except Testing and Reflection, OTel error sections on metrics and exceptions, OpenInference specification, Phoenix and LangSmith architecture.
