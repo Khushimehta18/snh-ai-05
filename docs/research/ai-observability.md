@@ -58,5 +58,8 @@ Operating a ClickHouse stack or an extra service also adds setup risk with a dea
 ## Added from page tails (Issue #43)
 - LangSmith [R28, R9]: Engine and the gateways add vendor-hosted or beta services and more egress; a custom CA bundle can silently break migrations; changing the API key salt invalidates all keys. Weight for us: confirms that a self-hosted viewer brings an operations and security surface we do not want for the MVP. Nothing adopted.
 
+## Added from hidden page content (Issue #45)
+- LangSmith blob storage [R28]: one supported store (Neon) accepts lifecycle rules but does not run them, so data outlives the TTL set in LangSmith unless a separate cleanup job runs. Weight for us: a retention rule is only a claim until deletion is checked, so our audit trail should record each deletion. Nothing adopted.
+
 ## Not verified
-Collapsed and tabbed parts of the LangSmith pages (listed in reading-notes); the vendor "12x faster" SmithDB claim and vendor FIPS and signing claims. Third-party LangSmith price estimates are unofficial and not used.
+Tab examples of the LLM gateway page and hidden tabs on pages read in earlier rounds; the vendor "12x faster" SmithDB claim and vendor FIPS and signing claims. Third-party LangSmith price estimates are unofficial and not used.
