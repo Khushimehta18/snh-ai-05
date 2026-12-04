@@ -26,4 +26,4 @@ Current phase: 2 (feasibility), not started. Phases 0 and 1 are complete. Phase 
 AGENTS.md, README, project-management docs, manifest and Phase 0 audit exist. Research docs exist under docs/research/. Feasibility and architecture docs are pending.
 
 ## Risks and outstanding work
-See `docs/phases/phase-0-audit.md`. Outstanding: Phase 2 feasibility and architecture (#5 to #12).
+See `docs/phases/phase-0-audit.md`. Outstanding: Phase 2 feasibility and architecture.
