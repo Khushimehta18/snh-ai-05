@@ -22,3 +22,4 @@ All notable changes are recorded here.
 - Read the full Platt 1999 PDF and hidden LangSmith tabs and accordions (Issue #45).
 - Added MVP scope and requirements for the loan demo (Issue #47).
 - Chose the technology stack and recorded decisions, including Gemini free tier as primary LLM provider (Issue #49).
+- Recorded feasibility risks and a schedule check against the 2026-12-06 deadline (Issue #51).
