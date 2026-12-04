@@ -38,3 +38,5 @@ Issue #33 then read the Turpin appendices (A, B, F, G and sample tables 17 to 20
 Issue #35 then read the remaining Phoenix self-hosting pages (deployment, provisioning, email, management, sandbox, migrations, managed-database and the LDAP part of authentication), the LangSmith cloud, Terraform, scale, TTL, blob storage, egress, dependency, ingress, environment-variable and gateway pages, Turpin Appendix C to E and H, the Model Cards reference list, the OpenInference vendor comparison and the NIST Playbook audit log and FAQ. No earlier claim was contradicted. Unread parts are listed at the end of `docs/research/reading-notes.md`.
 
 Issue #37 then read the SHAP supplement (four files supplied by the contributor) and the Platt 1999 reference list. No earlier claim was contradicted. Unread parts are listed at the end of `docs/research/reading-notes.md`.
+
+Issue #39 then read most of the remaining LangSmith self-hosting pages (up to the cut-offs named in reading-notes), the NIST Playbook reference lists and Turpin prompt tables 14 to 17. No earlier claim was contradicted. Unread parts are listed at the end of `docs/research/reading-notes.md`.

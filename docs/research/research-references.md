@@ -42,4 +42,4 @@ All entries were accessed on 2026-12-04. "Read" says how much was actually read.
 | R37 | Phoenix self-hosting and architecture docs | Arize AI | accessed 2026-12-05 | https://arize.com/docs/phoenix/self-hosting/architecture | architecture, license, authentication (including LDAP), privacy, network security, encryption, Docker, Kubernetes (kustomize and Helm), terminal, CloudFormation, Railway, Render, Cloud Run, Azure, provisioning, email, management, sandbox, migrations, Aurora, Azure managed identity, FAQ pages | SQLite or PostgreSQL storage, single-tenant, horizontal scaling |
 
 ## Not opened
-LangSmith UI customization, playground settings, GKE Vertex identity, telemetry metrics, run-rule metrics, mirroring, FIPS, usage, Insights, Engine, Fleet, Agent Server, auth proxy and external datastore pages; the right edge of the Platt reference list. See `reading-notes.md`.
+Second halves of the long LangSmith pages (named in `reading-notes.md`), `hybrid-legacy`, `script-generate-clickhouse-stats`, and the right edge of the Platt reference list. The NIST Playbook reference lists were read as lists only. See `reading-notes.md`.
