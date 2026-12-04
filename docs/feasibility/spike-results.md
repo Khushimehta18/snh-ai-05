@@ -61,3 +61,46 @@ Method: outputs of spike 6 saved as fixtures keyed by task, prompt version and t
 
 ## What these spikes do not show
 No real data, no real loan rules, no accuracy of any model on real evidence, no load or concurrency, no frontend build, no live HTTP server, and no calibration quality on real outcomes. They show the chosen stack runs, where it broke, and which assumptions were wrong.
+
+## Phase 3 addendum (Issue #64, 2026-12-05)
+Environment: same machine and Python 3.14.8 as above, now with the repository `.venv`, backend skeleton (Issues #59 to #61) and frontend skeleton (#62). All data synthetic.
+
+### Live backend over a socket (measured)
+`uvicorn backend.app.main:app --factory --port 8000` answered `GET /health` with 200 and `{"status":"ok","llm_provider":"recorded"}`, and an unknown path with 404. A Vite dev server for `frontend/` (started by the contributor, not by this run) forwarded `/health` to the backend and served the page titled "TrustChain AI"; the backend log shows the proxied request. Not tested: browser rendering of the React page, or any call other than `/health`.
+
+### `httpx2` (measured)
+`google-genai` 3.7.0 requires `httpx2` 2.18.0. Once installed, Starlette's test client uses it (log lines changed from `httpx` to `httpx2`) and the earlier deprecation warning disappeared. It is now pinned in `backend/requirements.txt`. A fresh `.venv` from the pinned requirements passes all backend tests.
+
+### Gemini free tier: limits (read from the AI Studio limits page for the project that owns the key)
+The page showed tier Free and no billing banner. Format is requests per minute, input tokens per minute, requests per day.
+| Model | RPM | TPM | RPD |
+|---|---|---|---|
+| gemini-3.5-flash-lite | 15 | 250K | 500 |
+| gemini-3.1-flash-lite | 15 | 250K | 500 |
+| gemini-3.8-flash | 5 | 250K | 20 |
+| gemini-2.5-flash-lite | 10 | 250K | 20 |
+Models shown with 0 limits on the free tier include gemini-3.1-pro and the Gemini 4 Neon, Carbon and Argon entries. The same project's page showed peaks from this work: 9 and 10 requests per minute on the two Lite models (limit 15) and 33, 16 and 5 requests in total on the 3.5 Lite, 3.1 Lite and 3.8 Flash models, which matches the calls made. Consequence: 3.8 Flash allows only 20 requests a day, so it is unsuitable as the primary model; the two Lite models are.
+
+### Gemini terms (read in full, effective 23 March 2026)
+- Unpaid (free) quota: submitted content and responses are used to improve Google products and human reviewers may read them, with the data disconnected from the account first; the terms say not to submit sensitive, confidential or personal information.
+- Paid services do not use content to improve products. A Gemini API call counts as paid only when the project is linked to an active billing account.
+- Users must be 18 or older, in an available region, and the services are for professional or business purposes, not consumer use.
+- Applications made available to users in the EEA, Switzerland or the UK may use only paid services.
+- The services must not be used in clinical practice or for medical advice, and the disclaimer says not to rely on them for medical, legal, financial or other professional advice.
+- Consequence for us: a demo on synthetic data is within the terms; a real deployment to those regions would need the paid tier, and the model must not be what gives financial advice, which the design already ensures (rules decide; the model only extracts and drafts).
+
+### Gemini free tier: latency and failures (measured, two sessions about six minutes apart, not a long-run estimate)
+Method: `GeminiProvider` with retries off (`max_attempts=1`), 30 s timeout, 2 s pause between calls, 10 calls per model per session, one synthetic payslip, schema-validated output.
+| Session | Model | Correct | Errors | Latency median (min to max) |
+|---|---|---|---|---|
+| 1 (02:01 IST) | gemini-3.5-flash-lite | 10 of 10 | 0 | 2.28 s (1.00 to 4.72) |
+| 1 | gemini-3.1-flash-lite | 10 of 10 | 0 | 1.37 s (1.02 to 11.12) |
+| 2 (02:07 IST) | gemini-3.5-flash-lite | 9 of 10 | 1 server error | 1.13 s (0.62 to 5.38) |
+| 2 | gemini-3.1-flash-lite | 10 of 10 | 0 | 1.39 s (0.91 to 2.65) |
+Across 40 calls, 1 transient server error and no wrong answers. Together with the earlier spike (503, 504 and a hang on 3.8 Flash), failures are intermittent. This supports the retry and fallback design but says nothing about other times of day.
+
+### Noticed, not evaluated
+The AI Studio docs landing page lists a "Gemini Decision 1" model described as giving calibrated yes or no and rubric score decisions. It was not tested. Our design keeps decisions and confidence deterministic, so it is not a candidate for the decision itself; whether it could serve as an extra, labelled model signal is a question for Phase 6.
+
+### Still unread or untested
+The React page was not rendered in a browser; the frontend build and tests were run only from the command line. Provider behaviour over longer periods and other times of day. Free-tier limits can change without notice.
