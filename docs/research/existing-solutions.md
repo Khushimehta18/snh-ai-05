@@ -31,7 +31,7 @@ Recommendation for Phase 2 review: implement policy rules as versioned, typed fu
 | Arize Phoenix [R8] | Source-available platform | Elastic License 2.0 | Tracing, experiments, evaluation | Same |
 | OpenTelemetry GenAI conventions [R10] | Specification | Apache-2.0 | Naming for GenAI spans and metrics (status Development) | No decision-level fields |
 
-R19 was read in part (abstract, Sec 1, section list). R1 Section 3 and R18 through Sec 3.4 were read in full text. Paper licenses were not checked.
+R19, R1 (including the Core tables) and R18 were read in full text. Paper licenses were not checked.
 
 ### Gap analysis
 | Mandatory component | Covered by existing work? | Our contribution |
@@ -46,3 +46,7 @@ The "not found" entries mean not found in the sources reviewed here, not that no
 
 ## Component mapping
 Decision Engine (policy rules), Audit Trail (policy results), plus positioning for all six components.
+
+## Added from full reading (Issue #31)
+- The NIST AI RMF Playbook [R35] is voluntary and says it is not a checklist; its suggested actions for Govern, Map, Measure and Manage were read in full. Relevant suggestions: document metrics that were considered but not used and risks that are not measured with a reason (Measure 1.1); keep audit logs and override statistics (Measure 2.8); compare against simpler models and a human baseline (Measure 3.1); feed appeals and feedback into evaluation (Measure 3.3); keep an inventory with questions such as when a model was last refreshed (Govern 1.6); preserve predictions and explanations when decommissioning (Govern 1.7); document go and no-go decisions by accountable parties (Measure 2.8). None of these claims that a product implements them; they are practices we can cite for design choices.
+- Model Cards [R19] document a model, not a decision; they list out-of-scope use and decision thresholds, which we reuse as fields.
