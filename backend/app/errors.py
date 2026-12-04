@@ -1,5 +1,6 @@
 """Error convention: every error response is {"error": {"code", "message", "details"}}."""
 import logging
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,7 +17,7 @@ class AppError(Exception):
         self.code, self.message, self.status_code = code, message, status_code
 
 
-def _body(code: str, message: str, details: object = None) -> dict:
+def _body(code: str, message: str, details: object = None) -> dict[str, Any]:
     return {"error": {"code": code, "message": message, "details": details}}
 
 
