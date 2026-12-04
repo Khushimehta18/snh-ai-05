@@ -94,3 +94,8 @@ class ConfigTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeliberateFailure(unittest.TestCase):
+    def test_ci_must_fail(self) -> None:
+        self.assertEqual(1, 2)
