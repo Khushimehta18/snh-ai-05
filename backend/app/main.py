@@ -14,7 +14,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_error_handlers(app)
 
     @app.get("/health")
-    def health() -> dict:
+    def health() -> dict[str, str]:
         return {"status": "ok", "llm_provider": settings.llm_provider}
 
     return app
