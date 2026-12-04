@@ -8,7 +8,7 @@ Current phase: 3 (foundation), not started. Phases 0, 1 and 2 are complete. Phas
 |---|---|---|---|---|---|
 | 0 Discovery | #1 | complete (verified 2026-12-04) | #1, #2, #3, #4, #17 | #13, #14, #15, #18 | none |
 | 1 Research | #2 | complete (verified 2026-12-04) | #5 to #12, #23 | #19, #20, #21, #22, #24 | #2 |
-| 2 Feasibility | #3 | complete (verified 2026-12-05) | #25 to #56 (odd numbers to #55, then #56) | #26 to #57 | Phase 1 |
+| 2 Feasibility | #3 | complete (verified 2026-12-05) | #25 to #45 (odd), #47, #49, #51, #53, #55, #56 | #26 to #46 (even), #48, #50, #52, #54, #57 and this PR | Phase 1 |
 | 3 Foundation (gate) | #4 | not started | none yet | | Phase 2 |
 | 4 Evidence | #5 | not started | none yet | | Phase 3 |
 | 5 Decision Engine | #6 | not started | none yet | | Phase 4 |

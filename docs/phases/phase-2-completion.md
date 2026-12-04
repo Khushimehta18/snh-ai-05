@@ -5,7 +5,7 @@ Verified 2026-12-05 against live GitHub state (Issues, merged PRs and checks lis
 ## Issues and deliverables
 | Issue | State | Merged PR | Deliverable |
 |---|---|---|---|
-| #25 to #45 (odd numbers) Full-text research deepening, ten rounds | closed, completed | #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46 | `docs/research/reading-notes.md` and updates to the research documents |
+| #25 to #45 (odd numbers) Full-text research deepening, eleven rounds | closed, completed | #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46 | `docs/research/reading-notes.md` and updates to the research documents |
 | #47 MVP scope and requirements | closed, completed | #48 | `docs/feasibility/requirements.md` |
 | #49 Technology stack and decisions | closed, completed | #50 | `docs/feasibility/technology-options.md`, `technology-decisions.md`, stack lines in AGENTS.md and README |
 | #51 Feasibility risks and schedule check | closed, completed | #52 | `docs/feasibility/risks.md` |
