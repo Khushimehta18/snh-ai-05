@@ -27,4 +27,4 @@ The limit above (abstract-level reading) was addressed in Phase 2 Issue #25. Cor
 - Calibration: ECE binning (M=15), MCE sensitivity, validation set sizes, histogram binning results and the calibration-resolution point were added from the primary text.
 - Explainability: replay test for faithfulness, Turpin bias figures, LIME cost, exact Shapley cost for small evidence sets, NIST what/how/why split.
 - Langfuse self-hosting weight, OPA decision-log fields and OTel opt-in content capture added.
-Still unverified: Naeini 2015, Brier 1950, Murphy 1973, Platt, isotonic regression, NIST Core functions, PROV-O term definitions, SMACTR stages, OTel Recording Errors, R2 authors and date.
+Follow-up Issue #27 then read Naeini 2015, the Murphy 1973 abstract, NIST Core prose, PROV-O Starting Point terms, SMACTR stages, OTel Recording Errors and R2 metadata. Brier 1950 has no readable text online, and Platt and isotonic regression are known only through Naeini's descriptions. Remaining gaps are listed at the end of `docs/research/reading-notes.md`.

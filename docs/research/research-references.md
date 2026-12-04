@@ -4,8 +4,8 @@ All entries were accessed on 2026-12-04. "Read" says how much was actually read.
 
 | ID | Title | Author / organization | Date | URL | Read | Claims supported |
 |---|---|---|---|---|---|---|
-| R1 | NIST AI RMF 1.0 (NIST AI 100-1) | NIST | 2023 | https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf | Section 3 in full (AIRC HTML); other sections not read | Definitions of transparency, explainability, interpretability; explainable systems are easier to audit |
-| R2 | Explainability in AI Policies: A Critical Review of Communications, Reports, Regulations, and Standards in the EU, US, and UK | authors not recorded | arXiv 2304.11218 (date not recorded) | https://arxiv.org/pdf/2304.11218 | search extract | Critique that the NIST framework gives only a coarse overview of explainability |
+| R1 | NIST AI RMF 1.0 (NIST AI 100-1) | NIST | 2023 | https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf | Sections 3 and 5 prose in full (AIRC HTML); Core subcategory tables mostly not read | Definitions of transparency, explainability, interpretability; explainable systems are easier to audit |
+| R2 | Explainability in AI Policies: A Critical Review of Communications, Reports, Regulations, and Standards in the EU, US, and UK | Nannini, Balayn, Smith | 2023-04-20 (arXiv 2304.11218) | https://arxiv.org/abs/2304.11218 | abstract page | Critique that the NIST framework gives only a coarse overview of explainability |
 | R3 | "Why Should I Trust You?": Explaining the Predictions of Any Classifier | Ribeiro, Singh, Guestrin | 2016-02-16 | https://arxiv.org/abs/1602.04938 | full text through Sec 5.1 | LIME explains predictions of any classifier |
 | R4 | A Unified Approach to Interpreting Model Predictions | Lundberg, Lee | 2017-05-22 | https://arxiv.org/abs/1705.07874 | text through Sec 4 (Deep SHAP); experiments not read | SHAP, a unified attribution framework |
 | R5 | Towards Faithfully Interpretable NLP Systems: How should we define and evaluate faithfulness? | Jacovi, Goldberg | 2020-04-07 (ACL 2020) | https://arxiv.org/abs/2004.03685 | full text (definitions, criteria, guidelines) | Faithfulness should be separated from other criteria and treated as graded |
@@ -31,6 +31,10 @@ All entries were accessed on 2026-12-04. "Read" says how much was actually read.
 | R26 | OPA Decision Logs | Open Policy Agent | accessed 2026-12-04 | https://www.openpolicyagent.org/docs/management-decision-logs | first half | Decision event fields: decision_id, bundle revision, input, result, redaction lists, replay data |
 | R27 | Langfuse observability data model | Langfuse | accessed 2026-12-04 | https://langfuse.com/docs/observability/data-model | full page | Session, trace, observation; OpenTelemetry based; background batching and flush |
 | R28 | LangSmith self-hosted docs | LangChain | accessed 2026-12-04 | https://docs.langchain.com/langsmith/self-hosted | first part | Self-hosting is an Enterprise add-on with a license key |
+| R29 | Obtaining Well Calibrated Probabilities Using Bayesian Binning | Naeini, Cooper, Hauskrecht | AAAI 2015 | https://pmc.ncbi.nlm.nih.gov/articles/PMC4410090/ | abstract, intro, ECE and MCE definition, related-work descriptions of Platt, histogram and isotonic methods | ECE and MCE (K=10 bins); BBQ; limits of Platt, histogram binning and isotonic regression |
+| R30 | A New Vector Partition of the Probability Score | Murphy | 1973-06-01, J. Applied Meteorology 12(4) | https://journals.ametsoc.org/view/journals/apme/12/4/1520-0450_1973_012_0595_anvpot_2_0_co_2.xml | abstract only | Three-term partition: uncertainty, reliability, resolution |
+| R31 | Verification of Forecasts Expressed in Terms of Probability | Brier | Monthly Weather Review 78(1), 1950 | https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml | journal page only (no abstract, no readable text) | Not used for any claim |
+| R32 | Recording errors (semantic conventions) | OpenTelemetry | accessed 2026-12-04 | https://github.com/open-telemetry/semantic-conventions/blob/main/docs/general/recording-errors.md | first half | Span status and error.type rules |
 
 ## Not opened
-Naeini et al. 2015, Brier 1950, Murphy 1973, Platt scaling and isotonic regression sources, NIST Core functions, R2 authors and date. See `reading-notes.md`.
+Platt 1999 and Zadrozny and Elkan 2002 (described only through R29), Brier 1950 full text, Murphy 1973 body, NIST Core subcategory tables, PROV-O Expanded and Qualified terms, SMACTR stage bodies beyond Testing and Reflection. See `reading-notes.md`.

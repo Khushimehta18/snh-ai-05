@@ -41,4 +41,4 @@ R3 (through Sec 5.1), R4 (through Sec 4), R5 and R6 (through the start of Sec 5)
 - NIST splits transparency ("what happened"), explainability ("how") and interpretability ("why") and asks that accuracy be reported with the test set and method [R1]. Trace sections follow this split.
 
 ## Limitations
-LIME and SHAP experiments, Turpin's later sections and NIST's Core functions were not read.
+LIME and SHAP experiments and Turpin's later sections were not read. NIST Core (Sec 5) prose for Govern, Map, Measure and Manage was read; Measure expects traceable, documented testing, which supports storing evaluation method with every reported metric [R1].

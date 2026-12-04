@@ -24,8 +24,8 @@ Recommendation for Phase 2 review: implement policy rules as versioned, typed fu
 
 | Source | Type | License or terms | What it offers | Gap against TrustChain AI |
 |---|---|---|---|---|
-| NIST AI RMF 1.0 (NIST AI 100-1) [R1] | Framework document | Not checked (NIST publication) | Vocabulary for transparency, explainability, interpretability; auditability goals | No implementation, no data model |
-| Raji et al., internal algorithmic auditing framework [R18] | Paper | Not checked | Internal pre-deployment audit process; traceability, FMEA and design-history practices borrowed from other industries [R18] | Process framework, not a runtime decision trace |
+| NIST AI RMF 1.0 (NIST AI 100-1) [R1] | Framework document | Not checked (NIST publication) | Vocabulary for transparency, explainability, interpretability; Core functions Govern, Map, Measure, Manage: Measure asks for documented, repeatable testing with uncertainty measures and traceable results, Manage for risk response plans and monitoring [R1, Sec 5] | No implementation, no data model |
+| Raji et al., internal algorithmic auditing framework [R18] | Paper | Not checked | SMACTR: five stages (Scoping, Mapping, Artifact Collection, Testing, Reflection), each with named artifacts (for example ethical review, stakeholder map, design checklist, datasheets and model cards, FMEA, remediation plan, design history file, audit summary report); the design history file is meant to let auditors reconstruct key decisions [R18, Sec 4 headings and the testing and reflection stages read] | Process framework, not a runtime decision trace |
 | Mitchell et al., Model Cards [R19] | Paper | Not checked | Documentation format for model reporting | Describes models, not individual decisions |
 | Langfuse [R7] | Open-source platform | MIT (outside `ee/`) | Tracing, evaluation, datasets | No evidence graph, policy or outcome attribution (see ai-observability.md) |
 | Arize Phoenix [R8] | Source-available platform | Elastic License 2.0 | Tracing, experiments, evaluation | Same |
