@@ -1,8 +1,8 @@
 name: phase-gate
-# pull_request_target runs this workflow and script from main, so a PR cannot edit its own gate.
-# The PR's code is never checked out or executed here.
+# The script is checked out from main, not from the PR branch. pull_request_target was tried first
+# and failed at startup on this repository (see docs/testing/phase-gate-tests.md).
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened, labeled, unlabeled, milestoned, demilestoned]
 permissions:
   contents: read
