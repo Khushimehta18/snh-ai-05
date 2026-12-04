@@ -7,7 +7,7 @@ Current phase: 1 (research). Phase 0 is complete.
 | Phase | Milestone | Status | Issues | PRs | Blocked by |
 |---|---|---|---|---|---|
 | 0 Discovery | #1 | complete (verified 2026-12-04) | #1, #2, #3, #4, #17 | #13, #14, #15, #18 | none |
-| 1 Research | #2 | in progress | #5 to #12 | none yet | #2 |
+| 1 Research | #2 | in progress | #5 to #12 | research/xai-and-observability in review | #2 |
 | 2 Feasibility | #3 | not started | none yet | | Phase 1 |
 | 3 Foundation (gate) | #4 | not started | none yet | | Phase 2 |
 | 4 Evidence | #5 | not started | none yet | | Phase 3 |
