@@ -19,11 +19,7 @@ These tests run `scripts/phase_gate.py` against a mocked GitHub API (`tests/test
 | extra | API error while verifying a predecessor | test_11 | fail closed | pass |
 | extra | Label script: add, replace, unknown phase | Labels class | deterministic labels only | pass |
 
-## Not yet verified
-- Live behavior is covered below under "Live findings".
-- Detecting merged PRs through the issue timeline `cross-referenced` event. It will first be exercised against real data when PR #13 is merged and a later PR runs the gate.
-- Required status checks on `main` are not configured until Issue #4 is done.
-
 ## Live findings (2026-12-04)
 - The first version used `pull_request_target`. Every run ended in `startup_failure` with no jobs and no error message, including a scratch PR (#16, closed). The same YAML with the `pull_request` trigger started and ran the script, which exited 1 with `PR body has no 'Closes #N' reference` as designed. The cause of the startup failure was not determined; the workflow now uses `pull_request`.
 - The gate was therefore not enforced between the merge of #14 and this fix, and it could not pass while the ruleset required it. The fix is delivered in the same PR as the ruleset record so that its own `phase-gate` run satisfies the requirement without bypassing the ruleset.
+- Timeline detection of merged PRs was checked live: Issues #1 to #4 each showed merged PR references (#13, #14, #15), and the predecessor check for a Phase 1 PR returned no errors.
