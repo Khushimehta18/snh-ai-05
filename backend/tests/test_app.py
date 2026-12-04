@@ -53,6 +53,12 @@ class AppTests(unittest.TestCase):
         self.assertEqual(err["code"], "validation_error")
         self.assertEqual(err["details"][0]["loc"], ["body", "amount"])
 
+    def test_unknown_route_and_wrong_method_use_error_shape(self) -> None:
+        for r, status in ((self.client.get("/nope"), 404), (self.client.post("/health"), 405)):
+            self.assertEqual(r.status_code, status)
+            self.assertEqual(r.json()["error"]["code"], "http_error")
+            self.assertNotIn("detail", r.json())
+
     def test_app_error_uses_its_code_and_status(self) -> None:
         r = self.client.get("/boom")
         self.assertEqual((r.status_code, r.json()["error"]["code"]), (418, "teapot"))

@@ -11,7 +11,9 @@ Mandatory components: Decision Engine, Evidence Graph, Confidence Mechanism, Aud
 Chosen in Phase 2, recorded in `docs/feasibility/technology-decisions.md`: Python with FastAPI and Pydantic, SQLite, a provider-agnostic LLM interface (recorded responses, Gemini free tier primary live provider), React frontend, `unittest`. Add dependencies only as that file allows, in Phase 3 or later.
 
 ## Repository structure
-See the Directory structure section of `README.md`. Docs live in `docs/`; the phase manifest is `docs/phases/phase-status.json`; the roadmap is `docs/PROJECT_ROADMAP.md`.
+See the Directory structure section of `README.md`. Backend code is in `backend/app/` (tests in `backend/tests/`), the frontend in `frontend/`, helper scripts in `scripts/`. Docs live in `docs/`; the phase manifest is `docs/phases/phase-status.json`; the roadmap is `docs/PROJECT_ROADMAP.md`.
+
+Development environment: the Python virtual environment is `.venv` in the repository root and frontend dependencies are in `frontend/node_modules`; both are git-ignored and created in the project, not in temporary folders. Run `./scripts/check.sh` before every PR; it mirrors CI.
 
 ## Single-contributor policy
 Khushi Mehta (GitHub `Khushimehta18`) is the only human contributor. All Issues are assigned to her. Do not invent contributors, reviewers or roles. Claude Code is a tool, not a team member.
