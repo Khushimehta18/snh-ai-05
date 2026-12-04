@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0 and 1 complete (setup and research). Phase 2 (feasibility) not started. No application code yet. Sections marked pending are filled in as phases complete.
+> Status: Phases 0, 1 and 2 complete (setup, research, feasibility). Phase 3 (foundation) not started. No application code yet. Sections marked pending are filled in as phases complete.
 
 ## Overview
 

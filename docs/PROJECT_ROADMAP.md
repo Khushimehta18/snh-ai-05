@@ -2,13 +2,13 @@
 
 Documented state. GitHub is authoritative (`gh issue list`, milestones, `docs/phases/phase-status.json`). Last updated 2026-12-04.
 
-Current phase: 2 (feasibility), in progress. Phases 0 and 1 are complete. The first Phase 2 Issue (#25) deepens Phase 1 research with full-text reading. Architecture work still needs the contributor's review of those findings.
+Current phase: 3 (foundation), not started. Phases 0, 1 and 2 are complete. Phase 3 is the mandatory gate and has no Issues yet.
 
 | Phase | Milestone | Status | Issues | PRs | Blocked by |
 |---|---|---|---|---|---|
 | 0 Discovery | #1 | complete (verified 2026-12-04) | #1, #2, #3, #4, #17 | #13, #14, #15, #18 | none |
 | 1 Research | #2 | complete (verified 2026-12-04) | #5 to #12, #23 | #19, #20, #21, #22, #24 | #2 |
-| 2 Feasibility | #3 | not started | none yet | | Phase 1 |
+| 2 Feasibility | #3 | complete (verified 2026-12-05) | #25 to #45 (odd), #47, #49, #51, #53, #55, #56 | #26 to #46 (even), #48, #50, #52, #54, #57 and this PR | Phase 1 |
 | 3 Foundation (gate) | #4 | not started | none yet | | Phase 2 |
 | 4 Evidence | #5 | not started | none yet | | Phase 3 |
 | 5 Decision Engine | #6 | not started | none yet | | Phase 4 |
@@ -23,7 +23,7 @@ Current phase: 2 (feasibility), in progress. Phases 0 and 1 are complete. The fi
 17 unit tests for the gate and label scripts pass locally (`docs/testing/phase-gate-tests.md`). Gate verified live on #15.
 
 ## Documentation status
-AGENTS.md, README, project-management docs, manifest and Phase 0 audit exist. Research docs exist under docs/research/. Feasibility and architecture docs are pending.
+AGENTS.md, README, project-management docs, manifest and Phase 0 audit exist. Research docs exist under docs/research/. Feasibility docs exist under docs/feasibility/. Architecture docs are pending.
 
 ## Risks and outstanding work
-See `docs/phases/phase-0-audit.md`. Outstanding: Phase 2 feasibility and architecture.
+See `docs/phases/phase-0-audit.md`. Outstanding: Phase 3 foundation and the open items in `docs/phases/phase-2-completion.md`.
