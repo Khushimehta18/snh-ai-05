@@ -27,7 +27,7 @@ flowchart TD
     G -- no --> F
     G -- yes --> H[pass]
 ```
-Any unverifiable condition fails. Implementation: `scripts/phase_gate.py` run by `.github/workflows/phase-gate.yml` (job `phase-gate`), with CI in job `ci`. The workflow uses `pull_request_target` and checks out `main`, so a PR cannot change its own gate; the manifest is read from `main`. Predecessor phases (transitively) must be marked complete in the manifest and each required Issue must be closed as completed with a merged PR referencing it. The gate waits up to 15 minutes for `ci`. Test results: `docs/testing/phase-gate-tests.md`.
+Any unverifiable condition fails. Implementation: `scripts/phase_gate.py` run by `.github/workflows/phase-gate.yml` (job `phase-gate`), with CI in job `ci`. The workflow uses the `pull_request` trigger, runs the script checked out from `main`, and reads the manifest from `main` through the API. A PR that edits the gate workflow file itself could change its own gate; with a single contributor this is accepted and documented as a limitation. Predecessor phases (transitively) must be marked complete in the manifest and each required Issue must be closed as completed with a merged PR referencing it. The gate waits up to 15 minutes for `ci`. Test results: `docs/testing/phase-gate-tests.md`.
 
 ## Ruleset on `main`
 Ruleset `protect-main` (id 28768531, enforcement active, no bypass actors) was created on 2026-12-04 and read back with `gh api repos/Khushimehta18/snh-ai-05/rules/branches/main`. Rules: block deletion, block non-fast-forward (force push), require a pull request, require status checks `ci` and `phase-gate`. Required approvals are 0 because there is a single contributor and no second eligible reviewer. The definition is stored in `main-ruleset.json`.

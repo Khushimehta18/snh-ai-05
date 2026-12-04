@@ -26,4 +26,4 @@ No tests exist yet.
 AGENTS.md, README, project-management docs, manifest and Phase 0 audit exist. Research, feasibility, architecture docs are pending.
 
 ## Risks and outstanding work
-See `docs/phases/phase-0-audit.md`. Outstanding: gate workflows (#3), main ruleset (#4), Phase 1 research (#5 to #12). Phase 3 gate is not enforced until #3 and #4 are done.
+See `docs/phases/phase-0-audit.md`. Outstanding: Phase 0 completion record, Phase 1 research (#5 to #12).
