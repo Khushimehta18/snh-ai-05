@@ -19,3 +19,12 @@ Checks: `ci` and `phase-gate` passed on #19 to #22. Gate predecessor verificatio
 Limits of the research (details in each document): many sources were read at abstract or search-extract level only, and several license or detail facts are marked "not verified". No models, datasets or costs were evaluated; those belong to Phase 2. No numbers in these documents are measurements.
 
 Phase 2 (feasibility and architecture) is not started. The architecture direction must be reviewed by the contributor before major implementation.
+
+## Addendum: full-text deepening (Issue #25)
+The limit above (abstract-level reading) was addressed in Phase 2 Issue #25. Core sources were re-read in full text in a browser; exact depth per source is in `docs/research/reading-notes.md`. Corrections made:
+- MultiNLI: replaced the approximate size with exact split sizes and agreement figures; the negation-shortcut claim was not found in the part read and was removed as unverified.
+- Phoenix license confirmed as Elastic License 2.0; OTel GenAI conventions and OpenInference confirmed Apache-2.0.
+- Calibration: ECE binning (M=15), MCE sensitivity, validation set sizes, histogram binning results and the calibration-resolution point were added from the primary text.
+- Explainability: replay test for faithfulness, Turpin bias figures, LIME cost, exact Shapley cost for small evidence sets, NIST what/how/why split.
+- Langfuse self-hosting weight, OPA decision-log fields and OTel opt-in content capture added.
+Still unverified: Naeini 2015, Brier 1950, Murphy 1973, Platt, isotonic regression, NIST Core functions, PROV-O term definitions, SMACTR stages, OTel Recording Errors, R2 authors and date.
