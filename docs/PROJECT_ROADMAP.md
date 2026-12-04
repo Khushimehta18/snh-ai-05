@@ -2,11 +2,11 @@
 
 Documented state. GitHub is authoritative (`gh issue list`, milestones, `docs/phases/phase-status.json`). Last updated 2026-12-04.
 
-Current phase: 0 (discovery) with Phase 1 (research) opened in parallel at the contributor's request.
+Current phase: 1 (research). Phase 0 is complete.
 
 | Phase | Milestone | Status | Issues | PRs | Blocked by |
 |---|---|---|---|---|---|
-| 0 Discovery | #1 | in progress | #1, #2, #3 closed; #4 open | #13, #14 merged; ruleset docs PR open | none |
+| 0 Discovery | #1 | complete (verified 2026-12-04) | #1, #2, #3, #4, #17 | #13, #14, #15, #18 | none |
 | 1 Research | #2 | in progress | #5 to #12 | none yet | #2 |
 | 2 Feasibility | #3 | not started | none yet | | Phase 1 |
 | 3 Foundation (gate) | #4 | not started | none yet | | Phase 2 |
@@ -20,10 +20,10 @@ Current phase: 0 (discovery) with Phase 1 (research) opened in parallel at the c
 | 11 Submission | #12 | not started | none yet | | Phase 10 |
 
 ## Test results
-No tests exist yet.
+17 unit tests for the gate and label scripts pass locally (`docs/testing/phase-gate-tests.md`). Gate verified live on #15.
 
 ## Documentation status
 AGENTS.md, README, project-management docs, manifest and Phase 0 audit exist. Research, feasibility, architecture docs are pending.
 
 ## Risks and outstanding work
-See `docs/phases/phase-0-audit.md`. Outstanding: Phase 0 completion record, Phase 1 research (#5 to #12).
+See `docs/phases/phase-0-audit.md`. Outstanding: Phase 1 research (#5 to #12).
