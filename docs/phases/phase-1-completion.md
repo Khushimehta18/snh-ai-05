@@ -40,3 +40,5 @@ Issue #35 then read the remaining Phoenix self-hosting pages (deployment, provis
 Issue #37 then read the SHAP supplement (four files supplied by the contributor) and the Platt 1999 reference list. No earlier claim was contradicted. Unread parts are listed at the end of `docs/research/reading-notes.md`.
 
 Issue #39 then read most of the remaining LangSmith self-hosting pages (up to the cut-offs named in reading-notes), the NIST Playbook reference lists and Turpin prompt tables 14 to 17. No earlier claim was contradicted. Unread parts are listed at the end of `docs/research/reading-notes.md`.
+
+Issue #41 then read Kroll (Outlining Traceability) and Cobbe, Lee and Singh (Reviewable Automated Decision-Making) in full, apart from their reference lists. No earlier claim was contradicted. Unread parts are listed at the end of `docs/research/reading-notes.md`.

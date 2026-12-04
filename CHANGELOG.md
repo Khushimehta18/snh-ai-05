@@ -17,3 +17,4 @@ All notable changes are recorded here.
 - Phoenix, LangSmith and appendix pages read (Issue #35): remaining Phoenix self-hosting pages, LangSmith cloud and operations pages, Turpin Appendix C to E and H, Model Cards references, OpenInference vendor comparison, NIST Playbook audit log and FAQ; unread parts named in reading-notes.
 - SHAP supplement and Platt 1999 reference list read (Issue #37); remaining unread parts named in reading-notes.
 - Read remaining LangSmith pages, NIST Playbook reference lists and Turpin prompt tables (Issue #39); unread parts named in reading-notes.
+- Read Kroll and Cobbe, Lee and Singh in full (Issue #41); reference lists and arXiv licences not checked.
