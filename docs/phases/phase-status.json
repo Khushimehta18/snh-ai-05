@@ -17,7 +17,7 @@
     },
     "1": {
       "name": "Research",
-      "status": "in_progress",
+      "status": "complete",
       "depends_on": [
         0
       ],
@@ -30,9 +30,10 @@
         9,
         10,
         11,
-        12
+        12,
+        23
       ],
-      "completion_record": null
+      "completion_record": "docs/phases/phase-1-completion.md"
     },
     "2": {
       "name": "Feasibility",
