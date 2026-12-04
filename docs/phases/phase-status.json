@@ -65,7 +65,7 @@
     },
     "3": {
       "name": "Foundation",
-      "status": "in_progress",
+      "status": "complete",
       "depends_on": [
         2
       ],
@@ -80,7 +80,7 @@
         65,
         66
       ],
-      "completion_record": null
+      "completion_record": "docs/phases/phase-3-completion.md"
     },
     "4": {
       "name": "Evidence",
