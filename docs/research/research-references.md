@@ -44,4 +44,4 @@ All entries were accessed on 2026-12-04. "Read" says how much was actually read.
 | R39 | Reviewable Automated Decision-Making: A Framework for Accountable Algorithmic Systems | Cobbe, Lee, Singh | 2021-02-10 (arXiv 2102.04201, FAccT 2021) | https://arxiv.org/abs/2102.04201 | full text Sec 1 to 6, ar5iv HTML; reference list not opened | reviewability stages, targeted record-keeping, limits of explanations |
 
 ## Not opened
-Second halves of the long LangSmith pages (named in `reading-notes.md`), `hybrid-legacy`, `script-generate-clickhouse-stats`, and the right edge of the Platt reference list. The NIST Playbook reference lists were read as lists only; of the works they cite, only R38 and R39 were opened. See `reading-notes.md`.
+Content inside collapsed accordions and inactive tabs of the LangSmith pages, and the right edge of the Platt reference list. The NIST Playbook reference lists were read as lists only; of the works they cite, only R38 and R39 were opened. See `reading-notes.md`.
