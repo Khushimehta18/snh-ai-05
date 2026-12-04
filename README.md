@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0, 1 and 2 complete (setup, research, feasibility). Phase 3 (foundation) not started. No application code yet. Sections marked pending are filled in as phases complete.
+> Status: Phases 0, 1 and 2 complete (setup, research, feasibility). Phase 3 (foundation) in progress: backend, database, LLM interface and frontend skeletons exist and are tested; there is no decision, evidence, confidence or audit logic yet. Sections marked pending are filled in as phases complete.
 
 ## Overview
 
@@ -58,11 +58,19 @@ Pending. Filled in by the phase that implements it.
 
 ## Technology stack
 
-Chosen in Phase 2 (see `docs/feasibility/technology-decisions.md`): Python with FastAPI and Pydantic, SQLite, a provider-agnostic LLM interface with Gemini free tier as the primary live provider and recorded responses for tests, and a React frontend. Nothing is installed yet; dependencies arrive in Phase 3.
+Chosen in Phase 2 (see `docs/feasibility/technology-decisions.md`) and implemented as skeletons in Phase 3:
+- Backend: Python 3.14, FastAPI, Pydantic, `unittest`, ruff and mypy (versions pinned in `backend/requirements.txt` and `backend/requirements-dev.txt`).
+- Database: SQLite through the standard library.
+- LLM: a provider-agnostic interface with a recorded provider and a Gemini provider.
+- Frontend: React, TypeScript and Vite in `frontend/`, tested with Vitest.
 
 ## Models and providers
 
-None selected yet.
+The LLM is used only to extract fields from text and to draft explanations; it never makes the decision. Providers live in `backend/app/llm/`:
+- `recorded` (default): returns stored outputs, needs no key and no network. Tests use it.
+- `gemini`: Google Gemini through the free tier, with a 30 second timeout, up to three attempts with backoff, and fallback to recorded output when the service stays unavailable. Choose it with `LLM_PROVIDER=gemini` and a key in `GEMINI_API_KEY`.
+
+Only synthetic data may be sent to the free tier: its terms allow Google to use submitted content to improve its products. Limits and measurements are in `docs/feasibility/spike-results.md`.
 
 ## Datasets
 
@@ -70,27 +78,61 @@ None selected yet.
 
 ## Database architecture
 
-Pending. Filled in by the phase that implements it.
+SQLite, opened through `backend/app/db/connection.py`. Ordered SQL migrations in `backend/app/db/migrations/` are applied once each and recorded in a `schema_version` table by `backend/app/db/migrate.py`. Only a smoke table exists. A helper can make a table append-only with triggers; tamper evidence through a hash chain comes in Phase 7. The application does not open a database yet.
 
 ## Installation
 
-Not applicable yet. No application code exists.
+Needs Python 3.12 or newer (developed on 3.14), Node.js and npm (developed on Node 26 and npm 11). From the repository root:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements-dev.txt
+(cd frontend && npm ci)
+cp -n .env.example .env   # optional: only needed to run with the Gemini provider
+```
 
 ## Environment configuration
 
-Pending. Filled in by the phase that implements it.
+Read from environment variables or a git-ignored `.env`. Names and defaults (see `.env.example`):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `GEMINI_API_KEY` | empty | Key for the Gemini provider. Never commit it. |
+| `LLM_PROVIDER` | `recorded` | `recorded` or `gemini` |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | Gemini model name |
+| `LLM_TIMEOUT_SECONDS` | `30` | Per-call timeout for the Gemini provider |
+| `DATABASE_PATH` | `trustchain.db` | SQLite file (not used by the app yet) |
+| `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
 
 ## Running the application
 
-Pending. Filled in by the phase that implements it.
+Backend (from the repository root):
+
+```bash
+.venv/bin/uvicorn backend.app.main:app --factory --port 8000
+```
+
+Frontend, in a second terminal:
+
+```bash
+cd frontend && npm run dev
+```
+
+The frontend dev server proxies `/health` to the backend on port 8000 and shows its status.
 
 ## API overview
 
-Pending. Filled in by the phase that implements it.
+Only `GET /health` exists; it returns `{"status": "ok", "llm_provider": "..."}`. Every error response has the shape `{"error": {"code": "...", "message": "...", "details": ...}}`; validation failures return 422 with `code` `validation_error`, and unexpected failures return a generic 500.
 
 ## Testing
 
-Phase gate tests: `python3 -I -m unittest discover -s tests`. Results in `docs/testing/phase-gate-tests.md`.
+One command runs everything in the same order as CI (needs the installation steps above):
+
+```bash
+./scripts/check.sh
+```
+
+It runs the manifest check, the 17 phase gate tests, ruff, mypy, the backend tests, and the frontend lint, build and tests. Pieces can be run alone: `python3 -I -m unittest discover -s tests` (gate scripts), `.venv/bin/python -W ignore -m unittest discover -s backend/tests -t .` (backend), `cd frontend && npm test` (frontend). Results and coverage notes are in `docs/testing/`.
 
 ## Evaluation metrics
 
@@ -111,18 +153,27 @@ Pending. Filled in by the phase that implements it.
 ## Directory structure
 
 ```text
-AGENTS.md
-README.md
-CHANGELOG.md
-CONTRIBUTING.md
-.github/workflows/   (added in #3)
+AGENTS.md  README.md  CHANGELOG.md  CONTRIBUTING.md  .env.example
+.github/workflows/     ci, phase-gate and label workflows
+backend/
+  app/                 FastAPI app: main, config, logging_setup, errors
+    db/                SQLite connection, migration runner, migrations/
+    llm/               provider interface, recorded and Gemini providers, fallback, prompts
+  tests/               backend tests and recorded fixtures
+  requirements.txt     pinned runtime dependencies
+  requirements-dev.txt pinned lint and type tools
+  pyproject.toml       ruff and mypy settings
+frontend/              React, TypeScript, Vite app and tests
+scripts/               check.sh, phase gate and label scripts
+tests/                 phase gate script tests
 docs/
-  PROJECT_ROADMAP.md
-  PROJECT_OVERVIEW.md
-  phases/             phase manifest and audit
-  project-management/ labels, milestones, workflows, gates
+  PROJECT_ROADMAP.md  PROJECT_OVERVIEW.md
+  phases/              phase manifest, audit and completion records
+  project-management/  labels, milestones, workflows, gates
+  research/            Phase 1 and 2 research notes and references
+  feasibility/         requirements, decisions, risks, spikes and results
+  testing/             test notes and results
 ```
-Other docs folders are created when they have content.
 
 ## GitHub workflow
 
