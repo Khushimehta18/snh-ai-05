@@ -12,6 +12,49 @@ Added in Issue #77 (migration `backend/app/db/migrations/0002_evidence.sql`, typ
 | `interpretation` | fields a model extracted, provider, model, prompt version, `fell_back` | model output kept apart from evidence; never counts as verified evidence |
 | `edge` | relation `supports`, `contradicts`, `duplicates` or `derived_from` between two evidence rows, creator, time | append-only; no self edge; both ends must belong to the edge's application (checked by a trigger) |
 
+## Diagram
+```mermaid
+erDiagram
+    application ||--o{ evidence : has
+    source ||--o{ evidence : "supplied by"
+    evidence ||--|{ evidence_status_event : "history of"
+    evidence ||--o{ interpretation : "read by a model"
+    application ||--o{ edge : contains
+    evidence ||--o{ edge : "from"
+    evidence ||--o{ edge : "to"
+    evidence {
+        int id
+        text doc_type
+        json content
+        text free_text
+        text content_hash
+        text source_timestamp
+        text retrieved_at
+        bool injection_flag
+    }
+    evidence_status_event {
+        text status "raw, verified or rejected"
+        text reason
+        text actor
+    }
+    interpretation {
+        json fields
+        text provider
+        text model
+        text prompt_version
+        bool fell_back
+    }
+    edge {
+        text relation "supports, contradicts, duplicates, derived_from"
+        text created_by
+    }
+    source {
+        real reliability
+        text reliability_basis
+    }
+```
+The diagram shows the tables in migration `0002`; it was written from that file.
+
 ## Rules enforced by the database
 Valid JSON content, 64-character hash, known status and relation values, reliability in range with a non-empty basis, foreign keys on, no UPDATE or DELETE on the append-only tables. The triggers in the migration have the same effect as `make_append_only`; a test checks the helper still behaves the same. As noted in `docs/feasibility/spike-results.md`, someone with file access can drop triggers, so this is not tamper evidence; the hash chain (Phase 7) is.
 

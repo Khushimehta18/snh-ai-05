@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0 to 3 complete (setup, research, feasibility, foundation). Phase 4 (evidence engine) not started. Backend, database, LLM interface and frontend skeletons exist and are tested; there is no decision, evidence, confidence or audit logic yet. Sections marked pending are filled in as phases complete.
+> Status: Phases 0 to 3 complete (setup, research, feasibility, foundation). Phase 4 (evidence engine) is built and awaiting its completion record. Evidence ingestion, verification, the injection flag, model extraction as interpretations and the evidence graph exist and are tested on synthetic data. There is no decision, confidence, audit-chain or feedback logic yet. Sections marked pending are filled in as phases complete.
 
 ## Overview
 
@@ -22,11 +22,32 @@ Six components: Decision Engine, Evidence Graph, Confidence Mechanism, Audit Tra
 
 ## Features
 
-None implemented yet. Current status: Phase 0 and Phase 1 (setup and research). See `docs/PROJECT_ROADMAP.md`.
+Implemented (Phase 4, Evidence Graph component, synthetic data only):
+- Submit an application with documents; each is stored as raw evidence with source, content hash and timestamps.
+- Deterministic verification into verified or rejected, with reason and actor, history kept.
+- Evidence text treated as untrusted data; a phrase-list injection flag (it misses rewording).
+- Model field extraction stored as interpretations apart from evidence, with provider, model and prompt version.
+- Edges between evidence and a graph read endpoint.
+- Seeded synthetic data generator with planted problems, and a measured evaluation.
+
+Not implemented yet: decisions, policy rules, confidence, conflict and missing-document detection (Phase 6), audit trail, outcome feedback, error attribution, decision UI.
 
 ## Architecture
 
-Pending. Filled in by the phase that implements it.
+Evidence flow as built in Phase 4:
+
+```mermaid
+flowchart LR
+    C[Client] -->|POST /applications| I[Ingestion: validate, hash, flag]
+    I --> R[(SQLite: raw evidence, append-only)]
+    R --> V[Verify: deterministic rules]
+    V -->|status events| R
+    R --> X[Extract: LLM reads wrapped text]
+    X -->|interpretations| R
+    R --> G[GET graph: evidence, status, edges]
+```
+
+The model is only used in the Extract step and never decides anything. Other components (decision engine, confidence, audit trail, feedback, attribution) are not built yet. Table design: `docs/evidence/data-model.md`.
 
 ## Decision workflow
 
@@ -165,7 +186,11 @@ No measurements exist yet. Results will be labeled measured, estimated, simulate
 
 ## Examples
 
-Pending. Filled in by the phase that implements it.
+Each command below was run against a local server (`.venv/bin/uvicorn backend.app.main:app --factory --port 8000`) on 2026-12-05.
+
+- Submit, then verify, then read the graph, using the `curl` example in API overview: the submission returned `201` with `created: true` and a 64 character hash, `POST /applications/1/verify` returned `verified` with reason "schema, required fields, timestamp and hash checks passed", and `GET /applications/1/graph` showed one verified payslip with reliability 0.7 and no edges.
+- Rewrite the synthetic fixture: `.venv/bin/python -m backend.app.evidence.generator` (output identical to the committed file).
+- Rebuild the evaluation report from recorded answers, no network: `PYTHONPATH=. .venv/bin/python scripts/evaluate_evidence.py` (output identical to the committed report). Add `--live` to call Gemini again; this needs `GEMINI_API_KEY` in `.env` and sends synthetic text only.
 
 ## Screenshots and demo
 
@@ -187,7 +212,7 @@ backend/
   requirements-dev.txt pinned lint and type tools
   pyproject.toml       ruff and mypy settings
 frontend/              React, TypeScript, Vite app and tests
-scripts/               check.sh, phase gate and label scripts
+scripts/               check.sh, phase gate and label scripts, record_extractions.py, evaluate_evidence.py
 tests/                 phase gate script tests
 docs/
   PROJECT_ROADMAP.md  PROJECT_OVERVIEW.md
@@ -196,7 +221,7 @@ docs/
   research/            Phase 1 and 2 research notes and references
   feasibility/         requirements, decisions, risks, spikes and results
   evidence/            evidence data model, PROV mapping, synthetic data notes
-  testing/             test notes and results
+  testing/             test notes and results, generated evidence evaluation
 ```
 
 ## GitHub workflow
