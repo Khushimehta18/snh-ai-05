@@ -93,6 +93,8 @@ The LLM is used only to extract fields from text and to draft explanations; it n
 
 The extraction step (`backend/app/evidence/extract.py`, prompt `extract-evidence-v1`) stores model answers as interpretations apart from evidence; see `docs/evidence/extraction.md`. Recorded answers for the core scenarios were captured from `gemini-3.5-flash-lite` with `scripts/record_extractions.py`.
 
+The explanation step (`backend/app/decision/explain.py`, prompt `explain-decision-v1`) drafts two or three sentences about a stored decision from structured decision facts only, never evidence text. The answer is schema-validated and stored apart from the decision (table `decision_explanation`) with provider, model and prompt version; a failure is stored as an error and the decision is untouched. Recorded answers for the core scenarios were captured from `gemini-3.5-flash-lite` with `scripts/record_explanations.py` (3 distinct decision texts, because S1, S2 and S4 share the same facts). It is not yet exposed through the API; see `docs/decision/explanation.md`.
+
 Only synthetic data may be sent to the free tier: its terms allow Google to use submitted content to improve its products. Limits and measurements are in `docs/feasibility/spike-results.md`.
 
 ## Datasets
@@ -208,7 +210,7 @@ backend/
     llm/               provider interface, recorded and Gemini providers, fallback, prompts
     api/               HTTP routes (applications and evidence)
     evidence/          typed records, repository, reliability table, synthetic data generator
-    decision/          typed records, input assembly, pipeline, repository
+    decision/          typed records, input assembly, pipeline, repository, explanation
     policy/            versioned rule configuration and rule registry
   tests/               backend tests and recorded fixtures
   requirements.txt     pinned runtime dependencies
