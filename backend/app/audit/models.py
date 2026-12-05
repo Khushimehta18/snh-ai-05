@@ -21,6 +21,9 @@ class Stage(StrEnum):
     DECISION = "decision"
     MODEL_CALL = "model_call"
     READ = "read"
+    OUTCOME = "outcome"  # migration 0008 (Issue #166)
+    ATTRIBUTION = "attribution"
+    RECALIBRATION = "recalibration"
 
 
 class NewAuditEvent(BaseModel):

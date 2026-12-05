@@ -25,3 +25,14 @@ Evidence free text, document content (only content hashes), the text sent to a m
 - Only runs made through `run_decision` and the two model-call paths are recorded; evidence submission and verification are not audit events (their own tables are append-only and carry hashes).
 - Extraction and explanation are not exposed by the API, so their events appear only when those functions are used.
 - Concurrent writers are not tested; a race fails on the unique constraints and does not fork the chain.
+
+## Feedback stages (Issue #166, migration `0008`)
+`audit_event.stage` is a CHECK, which SQLite cannot alter, so migration `0008` rebuilds the table with three more stages: `outcome`, `attribution` and `recalibration`. Rows are copied unchanged (ids, sequences, payloads and all three hashes); no hash depends on the table, so the chain verifies the same before and after. A test applies `0008` to a database that already holds decisions and a read event and compares every event field and the chain result. Builders are in `backend/app/audit/feedback_events.py`; they are written by the ingestion Issues (#167 to #170), not by this one.
+
+| Stage | Holds |
+|---|---|
+| `outcome` | outcome id, observed result, reporter, simulated flag, SHA-256 of the note (never the note), decision label, whether the decision was correct, the outcome id it replaces |
+| `attribution` | attribution id, outcome id, primary and secondary cause, method version, hash of the evidence JSON |
+| `recalibration` | outcome id, bucket, bucket counts before and after, calibrator version |
+
+None of them holds free text, model text or reasoning. Limit: the rebuild is one transaction inside the migration runner; a crash mid-migration rolls back (tested by SQLite semantics, not by a crash test here).
