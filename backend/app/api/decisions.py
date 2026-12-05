@@ -54,7 +54,9 @@ def make_decision(application_id: int, request: Request, body: DecisionIn | None
     try:
         with session(_db_path(request)) as db:
             _require_application(db, application_id)
-            stored = run_decision(db, application_id, config, finding_policy, state.confidence, state.calibrator, as_of)
+            stored = run_decision(
+                db, application_id, config, finding_policy, state.confidence, state.calibrator, as_of, state.anchor_path
+            )
             return DecisionOut(**stored.model_dump(), confidence=get_confidence(db, stored.id))
     except DatabaseError as exc:
         raise AppError("storage_error", f"could not store the decision: {exc}", 500) from exc
