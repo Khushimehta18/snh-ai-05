@@ -1,0 +1,23 @@
+{
+ "137a834634dc5d5373a850b6c0e8a7624af7bcbe114e26e65e163377be18d7ee": {
+  "doc": "S1_APPROVE",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "summary": "The loan application has been approved because all rules passed, including the loan-to-income and minimum income requirements. There are no missing documents."
+  }
+ },
+ "7c2c3f161c7952d29131b34d79c853dcac44e7db3a9f5c60f4646f111e7e3963": {
+  "doc": "S5_APPROVE",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "summary": "The loan application has been approved based on rules-v1 because all rules successfully passed. Specifically, all required documents were verified, the loan-to-income ratio of 0.42 is within the 0.5 limit, and the stated income of 60,000 exceeds the 30,000 minimum. There are no missing documents."
+  }
+ },
+ "7c5902b0bddd7f9f784f14692f1fc43fe267243feddde61c81dcb0fcc9aa20a3": {
+  "doc": "S3_REFER",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "summary": "The lending decision for this application is a referral under rules-v1. The decision was triggered because of missing verified documents, specifically the bank statement. No other criteria failed, as both the loan-to-income and minimum income requirements passed."
+  }
+ }
+}

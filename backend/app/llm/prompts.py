@@ -15,6 +15,12 @@ PROMPTS: dict[str, str] = {
         "employer named in the document, or null. period is the month and year the document covers, or null. "
         "Return only the schema fields.\n\n"
     ),
+    "explain-decision-v1": (
+        "You explain a lending decision that was already made by fixed rules. You are given only the decision facts "
+        "below. Do not change, doubt or second-guess the decision, and do not add facts that are not listed. Write "
+        "two or three plain sentences for the applicant's case worker: the decision, the reason, and what is "
+        "missing if anything. Return only the schema field summary.\n\nDECISION FACTS:\n"
+    ),
 }
 
 
