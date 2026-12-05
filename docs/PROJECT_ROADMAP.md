@@ -2,7 +2,7 @@
 
 Documented state. GitHub is authoritative (`gh issue list`, milestones, `docs/phases/phase-status.json`). Last updated 2026-12-04.
 
-Current phase: 4 (evidence engine), in progress. Phases 0 to 3 are complete. Its Issues are #77 to #87.
+Current phase: 5 (decision engine), not started. Phases 0 to 4 are complete. Phase 5 has no Issues yet.
 
 | Phase | Milestone | Status | Issues | PRs | Blocked by |
 |---|---|---|---|---|---|
@@ -10,7 +10,7 @@ Current phase: 4 (evidence engine), in progress. Phases 0 to 3 are complete. Its
 | 1 Research | #2 | complete (verified 2026-12-04) | #5 to #12, #23 | #19, #20, #21, #22, #24 | #2 |
 | 2 Feasibility | #3 | complete (verified 2026-12-05) | #25 to #45 (odd), #47, #49, #51, #53, #55, #56 | #26 to #46 (even), #48, #50, #52, #54, #57 and this PR | Phase 1 |
 | 3 Foundation (gate) | #4 | complete (verified 2026-12-05) | #59 to #66 | #68, #69, #70, #71, #73, #74, #75 and this PR | Phase 2 |
-| 4 Evidence | #5 | in progress | #77 to #87 | | Phase 3 |
+| 4 Evidence | #5 | complete (verified 2026-12-05) | #77 to #87 | #88 to #97 and this PR | Phase 3 |
 | 5 Decision Engine | #6 | not started | none yet | | Phase 4 |
 | 6 Confidence | #7 | not started | none yet | | Phase 5 |
 | 7 Audit Trail | #8 | not started | none yet | | Phase 6 |
