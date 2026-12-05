@@ -92,6 +92,9 @@ class EvidenceRecord(NewEvidence):
     id: int
     retrieved_at: str
     status: Status
+    source_name: str
+    reliability: float
+    reliability_basis: str
 
 
 class InterpretationRecord(NewInterpretation):
