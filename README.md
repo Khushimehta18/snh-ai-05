@@ -51,7 +51,7 @@ The model is only used in the Extract step and never decides anything. Other com
 
 ## Decision workflow
 
-A decision is made in three steps (Phase 5, partly built): assemble the input from verified evidence, evaluate the versioned rules, apply a fixed precedence. Missing required evidence gives REFER, a failed hard rule gives REJECT, otherwise APPROVE; every rule result is kept. The pipeline in `backend/app/decision/pipeline.py` is a pure function and the model is not involved. It is not yet reachable through the API or stored (Issue #103). Details: `docs/decision/pipeline.md`; thresholds are proposals pending review (`docs/decision/policy-rules.md`).
+A decision is made in three steps (Phase 5, partly built): assemble the input from verified evidence, evaluate the versioned rules, apply a fixed precedence. Missing required evidence gives REFER, a failed hard rule gives REJECT, otherwise APPROVE; every rule result is kept. The pipeline in `backend/app/decision/pipeline.py` is a pure function and the model is not involved. Over the API: `POST /applications/{id}/decision` (optional `as_of` date) stores a decision with its rule results, `GET /applications/{id}/decision` returns the latest and `GET /applications/{id}/decisions` the history. Use it after `POST /applications` and `POST /applications/{id}/verify`; unverified evidence counts as missing, so the result is REFER. Details: `docs/decision/pipeline.md`; thresholds are proposals pending review (`docs/decision/policy-rules.md`).
 
 ## AI approach
 
@@ -124,6 +124,7 @@ Read from environment variables or a git-ignored `.env`. Names and defaults (see
 | `LLM_PROVIDER` | `recorded` | `recorded` or `gemini` |
 | `LLM_MODEL` | `gemini-3.5-flash-lite` | Gemini model name |
 | `LLM_TIMEOUT_SECONDS` | `30` | Per-call timeout for the Gemini provider |
+| `POLICY_CONFIG_PATH` | empty | Path to a policy rules JSON file; empty uses the packaged `rules_v1.json`. A bad file stops startup |
 | `DATABASE_PATH` | `trustchain.db` | SQLite file; created and migrated at startup (git-ignored `*.db`) |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
 
@@ -207,7 +208,7 @@ backend/
     llm/               provider interface, recorded and Gemini providers, fallback, prompts
     api/               HTTP routes (applications and evidence)
     evidence/          typed records, repository, reliability table, synthetic data generator
-    decision/          typed records, input assembly, decision pipeline
+    decision/          typed records, input assembly, pipeline, repository
     policy/            versioned rule configuration and rule registry
   tests/               backend tests and recorded fixtures
   requirements.txt     pinned runtime dependencies
