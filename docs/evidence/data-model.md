@@ -40,5 +40,10 @@ The mapping is documented so a PROV export stays possible later; no export exist
 ## Verification (Issue #82)
 `backend/app/evidence/verify.py` moves evidence from `raw` to `verified` or `rejected` by deterministic rules, and appends a status event with the reason and actor `system:verify-v1`. Rules: supported document type (payslip, bank statement, identity document); payslips and bank statements need a positive numeric `income`; the source time is a valid ISO 8601 date, not after the receipt time and not before 2000-01-01 (a judgment); the stored hash matches the content. All failures are listed in the reason. Free text is never read, so text cannot influence the result, and documents are never compared with each other: conflicts, stale documents and missing documents are valid evidence and are Phase 6 findings. A second run changes nothing. `POST /applications/{id}/verify` runs it for an application. Evidence reads now include the source name, reliability and the basis for it.
 
+## Graph API (Issue #84)
+- `POST /applications/{id}/edges` stores an edge (`from_evidence_id`, `to_evidence_id`, `relation`, `created_by`). Rejected with 422 `validation_error` for a self edge, an unknown relation or extra fields; 422 `invalid_edge` when either evidence item does not exist or belongs to another application; 409 `edge_exists` for the same triple; 404 for an unknown application. The database repeats these rules (check constraint, unique key, application trigger) as a backstop.
+- `GET /applications/{id}/graph` returns the application, every evidence item with its current status, source reliability and basis, stored interpretations, and all edges.
+- Nothing in Phase 4 creates `supports`, `contradicts` or `derived_from` edges by itself. Later phases decide which edges exist (Phase 6 detects conflicts); this API only stores and serves them, so the edge written in the demo is a hand-made example, not a detection.
+
 ## Not in this Issue
-Extraction (#83) and the edge routes (#84). Conflict, staleness and missing-field detection belong to Phase 6.
+Detection of any kind (Phase 6) and any decision logic. Conflict, staleness and missing-field detection belong to Phase 6.
