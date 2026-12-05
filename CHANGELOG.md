@@ -85,3 +85,4 @@ All notable changes are recorded here.
 - Recalibrated the confidence buckets from outcomes exactly once per decision, with a new calibrator version and an audit event per change (Issue #168).
 - Added deterministic error attribution by replaying the decision with corrected inputs (Issue #169).
 - Stored attribution with each wrong outcome in one transaction and added the attribution and feedback summary endpoints (Issue #170).
+- Added simulated outcomes with seeded noise and planted wrong decisions with known causes (Issue #171).
