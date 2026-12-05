@@ -84,13 +84,13 @@
     },
     "4": {
       "name": "Evidence",
-      "status": "in_progress",
+      "status": "complete",
       "depends_on": [
         3
       ],
       "milestone": 5,
       "required_issues": [77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87],
-      "completion_record": null
+      "completion_record": "docs/phases/phase-4-completion.md"
     },
     "5": {
       "name": "Decision Engine",
