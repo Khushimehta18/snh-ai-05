@@ -1,0 +1,8 @@
+{
+  "version": "rules-v1",
+  "status": "proposal pending contributor review",
+  "basis": "Thresholds are proposals by the project (judgment, not measured and not from any lender). They exist so the pipeline can be built and tested on synthetic data; the contributor must review them before they are described as anything else.",
+  "max_loan_to_income": 0.5,
+  "min_income": 30000,
+  "required_documents": ["payslip", "bank_statement", "id_document"]
+}
