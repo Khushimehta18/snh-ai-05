@@ -104,12 +104,12 @@
     },
     "6": {
       "name": "Confidence",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         5
       ],
       "milestone": 7,
-      "required_issues": [],
+      "required_issues": [119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130],
       "completion_record": null
     },
     "7": {
