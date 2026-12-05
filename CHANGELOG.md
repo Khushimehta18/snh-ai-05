@@ -42,3 +42,4 @@ All notable changes are recorded here.
 - Added untrusted evidence handling: delimiting of evidence text for models and a stored phrase-list injection flag with its measured limit (Issue #81).
 - Added deterministic evidence verification (raw to verified or rejected with reason and actor), the verify endpoint, and reliability in evidence reads (Issue #82).
 - Added LLM-assisted field extraction stored as model interpretations, the versioned prompt extract-evidence-v1, and recorded Gemini answers for the core scenarios (Issue #83).
+- Added evidence edge storage endpoint and the evidence graph read endpoint (Issue #84).
