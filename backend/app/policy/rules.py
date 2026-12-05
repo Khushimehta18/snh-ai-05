@@ -21,12 +21,14 @@ class RuleInput(BaseModel):
     stated_income: float = Field(gt=0)
     requested_amount: float = Field(gt=0)
     missing_documents: tuple[str, ...] = ()
+    high_conflicts: tuple[str, ...] = ()  # kinds of high severity findings, for example income_mismatch
+    stale_documents: tuple[str, ...] = ()  # document types with a stale finding
 
 
 @dataclass(frozen=True)
 class Rule:
     id: str
-    kind: Literal["hard", "completeness"]
+    kind: Literal["hard", "completeness", "freshness", "conflict"]
     evaluate: Callable[[RuleInput, PolicyConfig], RuleResult]
 
 
@@ -64,11 +66,45 @@ def required_documents(data: RuleInput, cfg: PolicyConfig) -> RuleResult:
     )
 
 
+def document_freshness(data: RuleInput, cfg: PolicyConfig) -> RuleResult:
+    stale = sorted(set(data.stale_documents) & set(cfg.required_documents))
+    return _result(
+        cfg, "document_freshness", not stale,
+        {"stale_required": stale, "max_document_age_days": cfg.max_document_age_days},
+        "No required document is stale." if not stale
+        else f"Stale required documents (older than {cfg.max_document_age_days} days): {', '.join(stale)}.",
+    )
+
+
+def income_consistency(data: RuleInput, cfg: PolicyConfig) -> RuleResult:
+    conflicts = sorted(set(data.high_conflicts))
+    return _result(
+        cfg, "income_consistency", not conflicts,
+        {"high_conflicts": conflicts, "income_tolerance": cfg.income_tolerance},
+        "No unresolved high-impact conflict." if not conflicts
+        else f"Unresolved high-impact conflict: {', '.join(conflicts)}.",
+    )
+
+
 REGISTRY: tuple[Rule, ...] = (
     Rule("required_documents", "completeness", required_documents),
     Rule("loan_to_income", "hard", loan_to_income),
     Rule("min_income", "hard", min_income),
 )
+
+
+REGISTRY_V2: tuple[Rule, ...] = (
+    Rule("required_documents", "completeness", required_documents),
+    Rule("document_freshness", "freshness", document_freshness),
+    Rule("income_consistency", "conflict", income_consistency),
+    Rule("loan_to_income", "hard", loan_to_income),
+    Rule("min_income", "hard", min_income),
+)
+
+
+def rules_for(cfg: PolicyConfig) -> tuple[Rule, ...]:
+    """The rules a config runs. A v1 style config keeps its three rules, so old decisions replay unchanged."""
+    return REGISTRY_V2 if cfg.checks_findings else REGISTRY
 
 
 def evaluate_all(data: RuleInput, cfg: PolicyConfig, rules: tuple[Rule, ...] = REGISTRY) -> tuple[RuleResult, ...]:

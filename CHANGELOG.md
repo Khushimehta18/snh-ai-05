@@ -59,3 +59,4 @@ All notable changes are recorded here.
 - Opened the Phase 6 Issues #119 to #130 and added the findings and confidence data model: migration, typed records and append-only guards (Issue #119).
 - Added deterministic conflict detection: income, employer and temporal findings with contradicts edges, stored idempotently (Issue #120).
 - Added stale and duplicate evidence detection: age against a limit at the as-of date, and repeated structured content with duplicates edges (Issue #121).
+- Added rules-v2 and decision integration: unresolved high-impact conflicts and stale required documents give REFER, rules-v1 stays replayable (Issue #122).
