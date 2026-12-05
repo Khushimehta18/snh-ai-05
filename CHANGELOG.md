@@ -79,3 +79,4 @@ All notable changes are recorded here.
 - Added the audit trail evaluation script and report: tamper detection per kind with and without the anchor, replay fidelity over 305 applications per seed, trace size and measured write cost (Issue #151).
 - Documented the audit trail in the README and added the audit trail test summary (Issue #152).
 - Recorded the Phase 7 completion (Issue #153): verification, measured results, deviations and untested items in docs/phases/phase-7-completion.md.
+- Added the outcome and error attribution tables, typed records and tests (Issue #165).
