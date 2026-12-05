@@ -286,9 +286,11 @@ The frontend dev server proxies `/health` to the backend on port 8000 and shows 
 | `GET /decisions/{id}/audit` | the audit events of a decision in chain order; every audit read is itself logged as a `read` event |
 | `GET /decisions/{id}/audit/export` | JSON export (`audit-export-v1`) with the head hash, chain check, decision, confidence, findings and events |
 | `GET /audit/verify` | chain and anchor check; reports the first broken event or a truncated tail |
-| `POST /decisions/{id}/outcome` | report a (simulated) outcome; returns whether the decision was right under `outcome-rules-v1` |
+| `POST /decisions/{id}/outcome` | report a (simulated) outcome; returns whether the decision was right, the bucket recalibration and, for a wrong decision, its attribution |
 | `GET /decisions/{id}/outcome` | the newest outcome and the history |
 | `GET /feedback/pending` | decisions with no outcome yet, excluded from outcome metrics |
+| `GET /decisions/{id}/attribution` | why the newest outcome's decision was wrong: primary and optional secondary cause |
+| `GET /feedback/summary` | right and wrong per label, counts per cause, pending count |
 
 A submission is stored in one transaction: all of it or nothing. Every document arrives with status `raw`. The client cannot set the injection flag or a status. Identical content within one application is stored once and reported with `created: false`. Source reliability comes from a proposal table (`backend/app/evidence/reliability.py`), not from the client. Every error response has the shape `{"error": {"code": "...", "message": "...", "details": ...}}`: 422 `validation_error`, 404 `not_found`, 500 `storage_error` or `internal_error`.
 

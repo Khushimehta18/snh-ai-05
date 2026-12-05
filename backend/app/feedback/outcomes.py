@@ -3,8 +3,8 @@
 Whether the decision was right is a pure function of the decision label, the observed result and the versioned outcome
 rules. The note a reporter types is untrusted text: it is stored and its hash is audited, and nothing here reads it.
 The outcome and its audit event are written in one transaction; the anchor is refreshed after the commit.
-The same transaction recalibrates the decision's bucket (recalibrate.py, Issue #168). Attribution is added by
-Issues #169 and #170 on top of this function.
+The same transaction recalibrates the decision's bucket (recalibrate.py, Issue #168) and, when the decision was
+wrong, stores its attribution (attribute.py, Issues #169 and #170), each with its audit event.
 """
 import logging
 import sqlite3
@@ -14,16 +14,19 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 
 from backend.app.audit.anchor import refresh_after_commit
-from backend.app.audit.feedback_events import outcome_event, recalibration_event
+from backend.app.audit.chain import payload_hash
+from backend.app.audit.feedback_events import attribution_event, outcome_event, recalibration_event
 from backend.app.audit.stages import record
 from backend.app.confidence.config import CalibratorConfig
 from backend.app.decision import repository as decisions
 from backend.app.errors import AppError
 from backend.app.evidence.repository import _run
 from backend.app.feedback import repository as repo
+from backend.app.feedback.attribute import Corrections, attribute
 from backend.app.feedback.config import OutcomeRules
-from backend.app.feedback.models import NewOutcome, Observed, OutcomeRecord
+from backend.app.feedback.models import AttributionRecord, NewOutcome, Observed, OutcomeRecord
 from backend.app.feedback.recalibrate import Recalibration, recalibrate
+from backend.app.policy.config import PolicyConfig
 
 log = logging.getLogger(__name__)
 
@@ -44,10 +47,12 @@ class IngestResult(BaseModel):
     correct: bool
     supersedes_outcome_id: int | None
     recalibration: Recalibration | None  # None for a decision made before confidence records existed
+    attribution: AttributionRecord | None  # None when the decision was right
 
 
 def ingest_outcome(
     db: sqlite3.Connection, new: NewOutcome, rules: OutcomeRules, calibrator: CalibratorConfig,
+    policies: dict[str, PolicyConfig], finding_policy: PolicyConfig, corrections: Corrections | None = None,
     anchor_path: Path | None = None,
 ) -> IngestResult:
     decision = decisions.get_decision(db, new.decision_id)
@@ -65,6 +70,9 @@ def ingest_outcome(
     previous = repo.list_outcomes(db, new.decision_id)
     supersedes = previous[-1].id if previous else None
     previous_correct = correctness(label, previous[-1].observed, rules) if previous else None
+    policy = policies.get(decision.rules_version)
+    if policy is None:
+        raise AppError("rules_version_unknown", f"rules version {decision.rules_version!r} is not loaded", 422)
     changes: list[Recalibration] = []
 
     def write() -> int:
@@ -82,6 +90,16 @@ def ingest_outcome(
                     (change.before_correct, change.before_total), (change.after_correct, change.after_total),
                     change.calibrator_version,
                 )])
+        pending = attribute(
+            db, decision, outcome_id, new.observed, correct, corrections, policy, finding_policy, calibrator
+        )
+        if pending is not None:
+            attribution_id = repo.insert_attribution(db, pending)
+            record(db, [attribution_event(
+                decision.application_id, decision.id, attribution_id, outcome_id, pending.primary_cause.value,
+                pending.secondary_cause.value if pending.secondary_cause else None, pending.method_version,
+                payload_hash(pending.evidence),
+            )])
         return outcome_id
 
     outcome_id = _run(db, write)
@@ -90,7 +108,7 @@ def ingest_outcome(
     assert stored.id == outcome_id
     return IngestResult(
         outcome=stored, decision_label=label, correct=correct, supersedes_outcome_id=supersedes,
-        recalibration=changes[0] if changes else None,
+        recalibration=changes[0] if changes else None, attribution=repo.attribution_for_outcome(db, outcome_id),
     )
 
 
