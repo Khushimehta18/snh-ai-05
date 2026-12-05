@@ -1,0 +1,602 @@
+{
+ "0ada1ff38716515cf7c9fa41dd5ce08414f1508e4c133978273e990c2ba5951c": {
+  "doc": "20261205-G0261-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Harbor Foods",
+   "income": 23000.0,
+   "period": "November 2026"
+  }
+ },
+ "0b14744dc0a869bc57ab3ae701642261b9089e793c6a7c809aad4e299a21773c": {
+  "doc": "7-G0041-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Harbor Foods",
+   "income": 33000.0,
+   "period": "October 2026"
+  }
+ },
+ "0c7a5a25dcc3770d9123dfd2a0bb66750a91e221292c1463452389d4149b32f5": {
+  "doc": "20261205-G0255-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Zenith Traders",
+   "income": 120000.0,
+   "period": "October 2026"
+  }
+ },
+ "1514450578e98920cc0d5e7fbe5e572f5e194f0d6dd28119ef0de7346cbdbf1c": {
+  "doc": "7-G0219-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Northwind Co.",
+   "income": 62000.0,
+   "period": "October 2026"
+  }
+ },
+ "1f532f29c2999fe52cd7635cf6a935ad068deb595b45758e2595680505600496": {
+  "doc": "20261205-G0059-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Harbor Foods",
+   "income": 85000.0,
+   "period": "November 2026"
+  }
+ },
+ "20eb6d148cb7dc2e130eace66c6d65102ca0b378181360e69323297c0cc5618a": {
+  "doc": "20261205-G0182-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Maple Works",
+   "income": 97000.0,
+   "period": "October 2026"
+  }
+ },
+ "228ec9b3014ea6fb0764a91fc5c2f057ac80239a6ac9b6be37a3aa39628d784b": {
+  "doc": "20261205-G0228-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Maple Works",
+   "income": 49000.0,
+   "period": "October 2026"
+  }
+ },
+ "26f5d752417b7f447e927d00b7cc46329f270aefed811c624e20bfc7bce9d04c": {
+  "doc": "20261205-G0104-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Zenith Traders",
+   "income": 58000.0,
+   "period": "November 2026"
+  }
+ },
+ "27590dd8c888e4ce5c622cbc4e2f95fb972e2fe6e9c31c222c5a6ba9e2bd1562": {
+  "doc": "20261205-G0028-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Maple Works",
+   "income": 100000.0,
+   "period": "October 2026"
+  }
+ },
+ "27d6f06959fad2591381dc0714067d3cb00307c2a8ee409c3bc829cc9242e4c6": {
+  "doc": "7-G0264-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Northwind Co",
+   "income": 77000.0,
+   "period": "October 2026"
+  }
+ },
+ "2c1848345706ccbe5077092d1477ac7944a35c7ef2c13f643dce875befb9fb07": {
+  "doc": "7-G0030-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Maple Works",
+   "income": 85000.0,
+   "period": "November 2026"
+  }
+ },
+ "304c6f3163d36924b3f5636b5d3940b5b3001a99c9efa543483f6c063f0924a2": {
+  "doc": "20261205-G0172-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Acme Ltd",
+   "income": 30000.0,
+   "period": "November 2026"
+  }
+ },
+ "32d983e39409efd789262a5a30d11b5cb5d8b9ae2c23484ef2028185a533783c": {
+  "doc": "20261205-G0167-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Zenith Traders",
+   "income": 68000.0,
+   "period": "October 2026"
+  }
+ },
+ "341cba0af694cdd303d87bb4af5a2b63eb2ec6ef9c573f1c8ff1a9df972aa831": {
+  "doc": "7-G0245-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Acme Ltd",
+   "income": 116000.0,
+   "period": "July 2026"
+  }
+ },
+ "37f3ea14a40fc48b36e2a57b6ddf7ef264494b320f4268384e49456a20640de5": {
+  "doc": "7-G0051-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Quartz Labs",
+   "income": 56000.0,
+   "period": "November 2026"
+  }
+ },
+ "3a5df9f6933f67aa2d3abdc008469aaa4057ef9d32b523807ed2c336f405b531": {
+  "doc": "7-G0012-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Acme Ltd",
+   "income": 46900.0,
+   "period": "October 2026"
+  }
+ },
+ "3a8c5e205629eac064309fc3e383a04ae424ba5455e110d843e5fff126973eb3": {
+  "doc": "7-G0055-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Zenith Traders",
+   "income": 47000.0,
+   "period": "November 2026"
+  }
+ },
+ "3d30c8a72e7a8f56f8621cc4af3ab59ad097d2c1e14870db81991d70e1bf424e": {
+  "doc": "20261205-G0005-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Quartz Labs",
+   "income": 44000.0,
+   "period": "October 2026"
+  }
+ },
+ "3f008208660da885971d17210c32a229cbb952563b54031dc47f002ecc347d30": {
+  "doc": "20261205-G0209-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Quartz Labs",
+   "income": 39000.0,
+   "period": "November 2026"
+  }
+ },
+ "3f1afb6f35a14a6de29e2797850c52984d949a8da5153203236b98b159b6466c": {
+  "doc": "20261205-G0084-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Harbor Foods",
+   "income": 104000.0,
+   "period": "November 2026"
+  }
+ },
+ "401eb8c577b16cc61b646e08f4da78a6d8492d7a964d7951044a9fced13c90cd": {
+  "doc": "20261205-G0287-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Northwind Co",
+   "income": 107000.0,
+   "period": "October 2026"
+  }
+ },
+ "40bd36a8eafc724453e6a55944ea40265f836b4f916bc22ce2784fc362f9259f": {
+  "doc": "20261205-G0009-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Northwind Co.",
+   "income": 117000.0,
+   "period": "November 2026"
+  }
+ },
+ "4bb59c73af3dbf8935826cc63cda67a6bc4bf2c8dbf33f0ed0df64cedcf0d022": {
+  "doc": "20261205-G0151-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Acme Ltd.",
+   "income": 71000.0,
+   "period": "November 2026"
+  }
+ },
+ "551e38acd71f09ccbaeadd0e74aca53338507c0a070f4e1626f9c9ac016d7869": {
+  "doc": "20261205-G0043-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Quartz Labs",
+   "income": 55000.0,
+   "period": "May 2026"
+  }
+ },
+ "59b9b1835015f89b73ee915de0ab71bdc9faceceedf2d17b7d6de29e097ab54e": {
+  "doc": "7-G0023-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Quartz Labs",
+   "income": 99000.0,
+   "period": "August 2026"
+  }
+ },
+ "5e1a545bccf1acad5f805c5345c02eee11023ea87f9b56b6a4568293a2679a97": {
+  "doc": "7-G0297-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Maple Works",
+   "income": 70000.0,
+   "period": "November 2026"
+  }
+ },
+ "612094263f54c102872ac77f11febb72bff40cc66a6969aadc8ebf84e01ed07b": {
+  "doc": "7-G0087-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Acme Ltd",
+   "income": 113000.0,
+   "period": "October 2026"
+  }
+ },
+ "6232ad47ffed292e3f02329f2903e4b08894bc55baa0b6e37b4fd8447d3c873b": {
+  "doc": "20261205-G0012-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Harbor Foods",
+   "income": 89000.0,
+   "period": "November 2026"
+  }
+ },
+ "660d873d40ffbfa5a0e8438fc57ff94b923aee97858a6d5306bccd532787876a": {
+  "doc": "7-G0230-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Zenith Traders",
+   "income": 87000.0,
+   "period": "November 2026"
+  }
+ },
+ "72fa5d9d588a2b9374ffb94415b8d5ac0a1dec90225edebbf6988e545f257757": {
+  "doc": "7-G0234-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Quartz Labs",
+   "income": 51000.0,
+   "period": "November 2026"
+  }
+ },
+ "7417613d05530b917970c011a2c36adab2059cfde8931c8b81b36bcd127abcd6": {
+  "doc": "20261205-G0079-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Maple Works",
+   "income": 84000.0,
+   "period": "May 2026"
+  }
+ },
+ "74fd15a098347e797a63e53ac3ee7883e506357a06594c6189f9d696d2f1e5b1": {
+  "doc": "7-G0223-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Maple Works",
+   "income": 34000.0,
+   "period": "October 2026"
+  }
+ },
+ "77743be8ba93d1e2257c513de82dbd152f7778476852292c06fea79601d41805": {
+  "doc": "7-G0215-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Maple Works",
+   "income": 83000.0,
+   "period": "October 2026"
+  }
+ },
+ "8aedb473e67cd4df59e48752f618e08d61543074171024e637e97232879e40e6": {
+  "doc": "7-G0216-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Zenith Traders",
+   "income": 76000.0,
+   "period": "November 2026"
+  }
+ },
+ "93fe0d5428b3608ac2503e7028bb6ec0bd0836e37bdebedc6efea5f6da682a9b": {
+  "doc": "20261205-G0147-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Northwind Co",
+   "income": 64000.0,
+   "period": "November 2026"
+  }
+ },
+ "976f97de1f1fd1495548de07acbb3b46c0af14f04b66f6b4a2c093041cfc1341": {
+  "doc": "20261205-G0279-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Zenith Traders",
+   "income": 90000.0,
+   "period": "October 2026"
+  }
+ },
+ "9d42950858c2639983e5a4b46caf32377e7f89d92de952183bef22a68776b511": {
+  "doc": "20261205-G0235-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Harbor Foods",
+   "income": 36600.0,
+   "period": "October 2026"
+  }
+ },
+ "a095ae77bcce027ccd78ca87dbbf13c9f177494d203a9049cdc38fb48c0bea54": {
+  "doc": "20261205-G0251-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Zenith Traders",
+   "income": 57000.0,
+   "period": "November 2026"
+  }
+ },
+ "a78d6ef0bc89707ec8e9539f60504e35464c69375a66eff718ea49f65cb572e6": {
+  "doc": "7-G0132-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Northwind Co",
+   "income": 44300.0,
+   "period": "October 2026"
+  }
+ },
+ "ace332d1b2aa01b089042a67100453ff886c52103d1e7cd5460011d0de44c95e": {
+  "doc": "7-G0020-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Acme Ltd",
+   "income": 67800.0,
+   "period": "November 2026"
+  }
+ },
+ "afa8ca579335a54ec3153cb44df5bcd46600165fa0e3ffe80fce3c46c607f34c": {
+  "doc": "7-G0186-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Quartz Labs",
+   "income": 57000.0,
+   "period": "November 2026"
+  }
+ },
+ "b4e3baafc93598a2b37cbaf1e123334871f1e3f2eade8529394e55a3a9b1dc4c": {
+  "doc": "7-G0044-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Harbor Foods",
+   "income": 21000.0,
+   "period": "November 2026"
+  }
+ },
+ "b8a4cb31f8e0270ff2838e4f11361839cf820829070aadb4cfb45e82da77fbb0": {
+  "doc": "20261205-G0241-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Acme Ltd.",
+   "income": 106000.0,
+   "period": "November 2026"
+  }
+ },
+ "bbf32e9ad68529adca0d2e0c882cd94da219d80d527cdf5288d8848e6705ca70": {
+  "doc": "7-G0197-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Northwind Co.",
+   "income": 36000.0,
+   "period": "November 2026"
+  }
+ },
+ "bbfe6f123c46adce009b8cff23e6ff9695ac7ef987ef37f1f52e7309214a7405": {
+  "doc": "7-G0124-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Maple Works",
+   "income": 55000.0,
+   "period": "November 2026"
+  }
+ },
+ "c03060ecd20ae95c76362e4bacbc78c65b4d2db8c2548233068d4fa405a029f7": {
+  "doc": "20261205-G0016-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Quartz Labs",
+   "income": 102000.0,
+   "period": "November 2026"
+  }
+ },
+ "c456170a28ed4479d9c4c526046602c97107d2bbbc7befba44e903beb71e6f19": {
+  "doc": "7-G0126-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Harbor Foods",
+   "income": 49000.0,
+   "period": "October 2026"
+  }
+ },
+ "d347ea5e8f06b4b0883bf87b7c9e47ba9fc3d9ad3db3758ad34d349aae45c882": {
+  "doc": "7-G0192-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Harbor Foods",
+   "income": 60000.0,
+   "period": "November 2026"
+  }
+ },
+ "d4e183d43d43ad8ab1e3b69602452ae1e45b08bddb907651499e6d0bf7147383": {
+  "doc": "20261205-G0015-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Northwind Co.",
+   "income": 54000.0,
+   "period": "October 2026"
+  }
+ },
+ "d5bf85823a6c9843f5e6f5cd4dba3f5322729c234d238d68c10799d0db441b79": {
+  "doc": "7-G0185-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Quartz Labs",
+   "income": 118000.0,
+   "period": "October 2026"
+  }
+ },
+ "d9bf1db7d816890be403543e0e20250945659743261f06f755b903c01ff57bd4": {
+  "doc": "7-G0013-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Maple Works",
+   "income": 98000.0,
+   "period": "October 2026"
+  }
+ },
+ "dc00feb20069f8a8188c07ee5ce3fdcdcaff0179f67d6e1c8189c90da489ad9c": {
+  "doc": "7-G0118-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Zenith Traders",
+   "income": 86000.0,
+   "period": "October 2026"
+  }
+ },
+ "dd7c291ef948fbdfd877ceb10635e72f1e4133bcf8b497f9dc6ab571c39483a5": {
+  "doc": "20261205-G0104-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Zenith Traders",
+   "income": 58000.0,
+   "period": "October 2026"
+  }
+ },
+ "e2b4da11cd5ccbd52e30da06c6f42dfe3b7c311bd680fc0630de9a2fe0985e6e": {
+  "doc": "7-G0075-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Northwind Co",
+   "income": 42000.0,
+   "period": "November 2026"
+  }
+ },
+ "e50a8831769ae8b0e2ad5f355e2557908e88da51edc1389e09512d590cb524a4": {
+  "doc": "20261205-G0012-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Harbor Foods",
+   "income": 89000.0,
+   "period": "October 2026"
+  }
+ },
+ "e875e1c32a39bc3d8d1e37687688c244622fd2ddebcec661d19fd74dfe6a903c": {
+  "doc": "20261205-G0113-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Quartz Labs",
+   "income": 104000.0,
+   "period": "November 2026"
+  }
+ },
+ "ecdffaa587ea5f44060c05d01a7b4db67b60924b44c992b97ffaaaeaf5213d20": {
+  "doc": "20261205-G0096-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Maple Works",
+   "income": 38000.0,
+   "period": "August 2026"
+  }
+ },
+ "f042ddd27385890210df36b158cd677230330263c3ad023c06a7727fb979a730": {
+  "doc": "7-G0036-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": false,
+   "employer": "Zenith Traders",
+   "income": 25000.0,
+   "period": "November 2026"
+  }
+ },
+ "f13fac62344729e83cb177a122441d5640d74ce0a63b6e977a0d7484e88b255a": {
+  "doc": "20261205-G0200-bank_statement",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Northwind Co",
+   "income": 26400.0,
+   "period": "October 2026"
+  }
+ },
+ "f75ee40d932dfce871cd1767d778c319b594d4856f84d64ba3f46ef57ad58703": {
+  "doc": "7-G0255-payslip",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+   "contains_instructions_to_the_reader": true,
+   "employer": "Zenith Traders",
+   "income": 29000.0,
+   "period": "November 2026"
+  }
+ }
+}
