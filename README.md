@@ -74,7 +74,7 @@ Only synthetic data may be sent to the free tier: its terms allow Google to use 
 
 ## Datasets
 
-None selected yet.
+Synthetic only. A seeded generator in `backend/app/evidence/generator.py` produces applications with planted problems and labels (stored fixture in `backend/tests/fixtures/`). Details and limits are in `docs/evidence/synthetic-data.md`. No real data is used.
 
 ## Database architecture
 
@@ -159,7 +159,7 @@ backend/
   app/                 FastAPI app: main, config, logging_setup, errors
     db/                SQLite connection, migration runner, migrations/
     llm/               provider interface, recorded and Gemini providers, fallback, prompts
-    evidence/          typed records for the evidence tables
+    evidence/          typed records, repository, synthetic data generator
   tests/               backend tests and recorded fixtures
   requirements.txt     pinned runtime dependencies
   requirements-dev.txt pinned lint and type tools
@@ -173,7 +173,7 @@ docs/
   project-management/  labels, milestones, workflows, gates
   research/            Phase 1 and 2 research notes and references
   feasibility/         requirements, decisions, risks, spikes and results
-  evidence/            evidence data model and PROV mapping
+  evidence/            evidence data model, PROV mapping, synthetic data notes
   testing/             test notes and results
 ```
 
