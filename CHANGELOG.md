@@ -69,3 +69,4 @@ All notable changes are recorded here.
 - Documented the confidence mechanism, detectors, thresholds as proposals, API and run examples; added Phase 6 test notes (Issue #129).
 - Recorded Phase 6 completion (Issue #130).
 - Added the audit event table (migration 0006), typed records and the Phase 7 Issues in the manifest and roadmap (Issue #143).
+- Added the audit hash chain: canonical payload hashing, append inside the caller's transaction and chain verification with the first break and its reason (Issue #144).
