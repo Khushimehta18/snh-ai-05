@@ -51,7 +51,11 @@ class LabelTests(unittest.TestCase):
     def test_a_rule_that_cannot_be_applied_gives_refer(self) -> None:
         def undecidable(data: RuleInput, cfg: PolicyConfig) -> RuleResult:
             return RuleResult(
-                rule_id="extra", rule_version=cfg.version, outcome=Outcome.NOT_APPLICABLE, inputs={}, explanation="No data."
+                rule_id="extra",
+                rule_version=cfg.version,
+                outcome=Outcome.NOT_APPLICABLE,
+                inputs={},
+                explanation="No data.",
             )
 
         d = decide(make(), CFG, REGISTRY + (Rule("extra", "hard", undecidable),))
