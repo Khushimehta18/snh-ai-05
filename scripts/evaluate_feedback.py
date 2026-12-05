@@ -142,8 +142,9 @@ def render(rows: list[dict[str, Any]]) -> str:
               f"- Final calibration buckets hold {r['bucket_totals'][1]} observations, {r['bucket_totals'][0]} right; "
               f"decisions with an outcome {p.with_outcome}, newest verdicts right {r['rights']} (they must match).", "",
               "### Accuracy of decisions against simulated outcomes", "",
-              f"Overall {pct(a.right, a.n)}; the more common verdict alone would score "
-              f"{num(a.baseline_always_right_rate)}.", "",
+              f"Overall {pct(a.right, a.n)}. By construction about {int(FLIP * 100)} percent of outcomes are flipped, so "
+              f"an engine that agreed with the oracle every time would score about {1 - FLIP:.2f}: that is the ceiling "
+              "here, not a baseline to beat.", "",
               "| Decision label | n | right | rate |", "|---|---|---|---|"]
         L += [f"| {k} | {v.n} | {v.right} | {num(v.rate)} |" for k, v in a.by_label.items()]
         L += ["", "### Calibration, held out", "",
