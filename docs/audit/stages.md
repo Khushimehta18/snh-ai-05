@@ -1,0 +1,27 @@
+# Audit Stages
+
+Added in Issue #146 (`backend/app/audit/stages.py`, `backend/app/audit/model_calls.py`, `backend/app/decision/run.py`). Requirements FR12 and FR18. Events are chained as described in `hash-chain.md`.
+
+## A decision run
+`run_decision` appends five events in the same transaction as the decision, findings and confidence record, so all of it is stored or none of it (a test makes the last step fail and finds no decision, no events and an unchanged anchor). The anchor file is refreshed after the commit; if that write fails it is logged and verification reports `anchor_behind` until the next write.
+
+| Stage | Payload fields (ids, versions, hashes and numbers only) |
+|---|---|
+| `evidence_assembled` | as-of date, stated income, requested amount, used evidence (id, document type, content hash), excluded evidence with status, missing documents, `input_hash` (hash of the decision snapshot) |
+| `findings` | detector versions, the thresholds used (income tolerance, document age limit), whether the rules act on findings, each finding (kind, severity, evidence ids) |
+| `rules` | rules version and every rule result (rule id, rule version, outcome, inputs) |
+| `confidence` | formula and calibrator versions, evidence and decision confidence, the four components, bucket, prior and the bucket counts used |
+| `decision` | label, reason code, rules version, as-of date |
+
+Findings are detected with the v2 thresholds for every decision, so a `rules-v1` decision records findings it did not act on (`acted_on_by_rules` false).
+
+## Model calls
+Each extraction (`evidence/extract.py`) and explanation (`decision/explain.py`) adds a `model_call` event: task, provider, model, prompt version, fell-back flag, evidence id and `error_type`. A success is stored in the same transaction as the interpretation or explanation row; a failure records the exception class name only. Extraction events carry the application id and no decision id.
+
+## What is never recorded
+Evidence free text, document content (only content hashes), the text sent to a model, a model's answer or summary, error messages, and any private reasoning. A test adds a marker string and an injection sentence to every document and finds neither in any payload. A model's self-reported confidence is not an input to anything and is not recorded.
+
+## Limits
+- Only runs made through `run_decision` and the two model-call paths are recorded; evidence submission and verification are not audit events (their own tables are append-only and carry hashes).
+- Extraction and explanation are not exposed by the API, so their events appear only when those functions are used.
+- Concurrent writers are not tested; a race fails on the unique constraints and does not fork the chain.
