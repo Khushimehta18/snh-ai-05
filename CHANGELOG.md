@@ -46,3 +46,4 @@ All notable changes are recorded here.
 - Added the evidence evaluation script and report: injection flag miss rate, ingestion failures and live Gemini extraction accuracy against a regex baseline on synthetic data (Issue #85).
 - Documented the evidence engine: diagram, README sections, test notes (Issue #86).
 - Recorded Phase 4 completion (Issue #87).
+- Opened the Phase 5 Decision Engine Issues #99 to #108 and added the decision data model: migration, typed records and append-only guards (Issue #99).

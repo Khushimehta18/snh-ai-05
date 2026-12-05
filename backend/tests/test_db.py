@@ -3,14 +3,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.app.db.connection import DatabaseError, connect, make_append_only
+from backend.app.db.connection import MIGRATIONS_DIR, DatabaseError, connect, make_append_only
 from backend.app.db.migrate import apply_migrations
 
 
 class MigrationTests(unittest.TestCase):
     def test_fresh_database_gets_schema(self) -> None:
         db = connect(":memory:")
-        self.assertEqual(apply_migrations(db), ["0001_smoke.sql", "0002_evidence.sql"])
+        on_disk = sorted(p.name for p in MIGRATIONS_DIR.glob("[0-9][0-9][0-9][0-9]_*.sql"))
+        self.assertEqual(apply_migrations(db), on_disk)
         db.execute("INSERT INTO smoke(note) VALUES ('x')")
         self.assertEqual(db.execute("SELECT COUNT(*) FROM smoke").fetchone()[0], 1)
 
@@ -18,7 +19,8 @@ class MigrationTests(unittest.TestCase):
         db = connect(":memory:")
         apply_migrations(db)
         self.assertEqual(apply_migrations(db), [])
-        self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0], 2)
+        count = db.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0]
+        self.assertEqual(count, len(list(MIGRATIONS_DIR.glob("*.sql"))))
 
     def test_failed_migration_rolls_back_and_raises(self) -> None:
         with tempfile.TemporaryDirectory() as d:
