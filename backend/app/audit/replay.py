@@ -20,11 +20,10 @@ from pydantic import BaseModel, ConfigDict
 from backend.app.audit.chain import list_events, payload_hash
 from backend.app.decision import repository as decisions
 from backend.app.decision.inputs import assemble
-from backend.app.decision.models import DecisionRecord
 from backend.app.decision.pipeline import decide
 from backend.app.decision.prepare import attach_findings
 from backend.app.evidence import repository as repo
-from backend.app.evidence.repository import _rows, content_hash
+from backend.app.evidence.repository import content_hash
 from backend.app.policy.config import PolicyConfig
 
 Status = Literal["match", "mismatch", "version_changed", "no_trace", "decision_not_found", "rules_version_unknown"]
@@ -39,18 +38,11 @@ class ReplayResult(BaseModel):
     differences: tuple[str, ...] = ()
 
 
-def _stored(db: sqlite3.Connection, decision_id: int) -> DecisionRecord | None:
-    rows = _rows(db, "SELECT application_id FROM decision WHERE id = ?", (decision_id,))
-    if not rows:
-        return None
-    return next((d for d in decisions.list_decisions(db, rows[0]["application_id"]) if d.id == decision_id), None)
-
-
 def replay(
     db: sqlite3.Connection, decision_id: int, policies: dict[str, PolicyConfig], rules_version: str | None = None
 ) -> ReplayResult:
     """Replay under the recorded rules version, or under `rules_version` to see what another version would decide."""
-    stored = _stored(db, decision_id)
+    stored = decisions.get_decision(db, decision_id)
     if stored is None:
         return ReplayResult(decision_id=decision_id, status="decision_not_found")
     trace = {e.stage.value: e.payload for e in list_events(db, decision_id=decision_id)}
