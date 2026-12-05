@@ -38,7 +38,7 @@ Pending. Filled in by the phase that implements it.
 
 ## Evidence provenance
 
-Pending. Filled in by the phase that implements it.
+Each document is stored as raw evidence with its source, a SHA-256 content hash, the source time and the receipt time. Status (raw, verified, rejected) is a history of events, not an edited field; model output is stored separately as an interpretation with provider, model and prompt version. Tables and the PROV mapping: `docs/evidence/data-model.md`. Evidence text is treated as untrusted data: it is delimited before a model sees it and a phrase-list flag marks likely instructions for review. The flag misses rewording and is not a defence; see `docs/evidence/untrusted-evidence.md` for what it does and does not do.
 
 ## Confidence mechanism
 
