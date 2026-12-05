@@ -255,7 +255,7 @@ backend/
     evidence/          typed records, repository, reliability table, synthetic data generator
     decision/          typed records, input assembly, pipeline, repository, explanation
     findings/          typed records, conflict, stale and duplicate detectors, idempotent storage of findings and edges
-    confidence/        typed records, confidence config, evidence confidence components
+    confidence/        typed records, confidence config, evidence confidence, calibrator
     policy/            versioned rule configuration and rule registry
   tests/               backend tests and recorded fixtures
   requirements.txt     pinned runtime dependencies
@@ -272,7 +272,7 @@ docs/
   feasibility/         requirements, decisions, risks, spikes and results
   evidence/            evidence data model, PROV mapping, synthetic data notes
   decision/            decision data model, policy rules, input assembly, pipeline
-  confidence/          findings and confidence data model, detection, rules-v2, evidence confidence
+  confidence/          findings and confidence data model, detection, rules-v2, evidence and decision confidence
   testing/             test notes and results, generated evidence evaluation
 ```
 

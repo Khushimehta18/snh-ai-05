@@ -61,3 +61,4 @@ All notable changes are recorded here.
 - Added stale and duplicate evidence detection: age against a limit at the as-of date, and repeated structured content with duplicates edges (Issue #121).
 - Added rules-v2 and decision integration: unresolved high-impact conflicts and stale required documents give REFER, rules-v1 stays replayable (Issue #122).
 - Added evidence confidence: reliability, coverage, freshness and consistency components from stored metadata and findings, combined by a versioned product (Issue #123).
+- Added decision confidence and the Beta-Bernoulli calibrator: bucketed by decision and evidence band, prior from evidence confidence, append-only counts (Issue #124).

@@ -1,0 +1,9 @@
+{
+  "version": "beta-bernoulli-v1",
+  "status": "proposal pending contributor review",
+  "basis": "Values are proposals by the project (judgment, not measured). prior_strength says the evidence confidence counts as 4 earlier observations, so a handful of outcomes can move the value but one cannot dominate it. The band edges and the prior floor are arbitrary round numbers. The contributor must review them before they are described as anything else.",
+  "prior_strength": 4,
+  "prior_floor": 0.05,
+  "band_low": 0.5,
+  "band_high": 0.8
+}
