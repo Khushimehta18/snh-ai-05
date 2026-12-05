@@ -1,0 +1,116 @@
+"""Submit an application with its documents and read it back (Issue #80). Evidence arrives as raw."""
+from datetime import datetime
+from typing import Any
+
+from fastapi import APIRouter, Request
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from backend.app.db.connection import DatabaseError, session
+from backend.app.errors import AppError
+from backend.app.evidence import repository as repo
+from backend.app.evidence.models import EvidenceRecord, IngestDocument, NewApplication
+from backend.app.evidence.reliability import source_for
+
+router = APIRouter(prefix="/applications", tags=["applications"])
+
+
+class SourceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=200)
+    source_type: str = Field(min_length=1, max_length=100)
+
+
+class DocumentIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    doc_type: str = Field(min_length=1, max_length=100)
+    content: dict[str, Any] = Field(default_factory=dict)
+    free_text: str = Field(default="", max_length=20000)
+    source_timestamp: str
+    source: SourceIn
+
+    @field_validator("source_timestamp")
+    @classmethod
+    def _iso(cls, v: str) -> str:
+        try:
+            datetime.fromisoformat(v)
+        except ValueError:
+            raise ValueError("must be an ISO 8601 date or time, for example 2026-11-20") from None
+        return v
+
+
+class ApplicationIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    external_ref: str | None = Field(default=None, max_length=200)
+    stated_income: float = Field(gt=0)
+    requested_amount: float = Field(gt=0)
+    documents: list[DocumentIn] = Field(min_length=1, max_length=20)
+
+
+class IngestedOut(BaseModel):
+    evidence_id: int
+    doc_type: str
+    created: bool
+    content_hash: str
+
+
+class SubmissionOut(BaseModel):
+    application_id: int
+    evidence: list[IngestedOut]
+
+
+class ApplicationOut(NewApplication):
+    id: int
+    created_at: str
+    evidence_count: int
+
+
+def _db_path(request: Request) -> str:
+    path: str = request.app.state.settings.database_path
+    return path
+
+
+@router.post("", status_code=201)
+def submit(body: ApplicationIn, request: Request) -> SubmissionOut:
+    docs = [
+        IngestDocument(
+            doc_type=d.doc_type,
+            content=d.content,
+            free_text=d.free_text,
+            source_timestamp=d.source_timestamp,
+            source=source_for(d.source.name, d.source.source_type),
+        )
+        for d in body.documents
+    ]
+    app = NewApplication(
+        external_ref=body.external_ref, stated_income=body.stated_income, requested_amount=body.requested_amount
+    )
+    try:
+        with session(_db_path(request)) as db:
+            application_id, results = repo.ingest_application(db, app, docs)
+    except DatabaseError as exc:
+        raise AppError("storage_error", f"could not store the application: {exc}", 500) from exc
+    return SubmissionOut(
+        application_id=application_id,
+        evidence=[
+            IngestedOut(evidence_id=r.evidence_id, doc_type=d.doc_type, created=r.created, content_hash=r.content_hash)
+            for r, d in zip(results, docs, strict=True)
+        ],
+    )
+
+
+@router.get("/{application_id}")
+def read_application(application_id: int, request: Request) -> ApplicationOut:
+    with session(_db_path(request)) as db:
+        app = repo.get_application(db, application_id)
+        if app is None:
+            raise AppError("not_found", f"application {application_id} not found", 404)
+        count = len(repo.list_evidence(db, application_id))
+    return ApplicationOut(**app.model_dump(), evidence_count=count)
+
+
+@router.get("/{application_id}/evidence")
+def read_evidence(application_id: int, request: Request) -> list[EvidenceRecord]:
+    with session(_db_path(request)) as db:
+        if repo.get_application(db, application_id) is None:
+            raise AppError("not_found", f"application {application_id} not found", 404)
+        return repo.list_evidence(db, application_id)
