@@ -68,6 +68,7 @@ class AssembleTests(unittest.TestCase):
         self.assertNotIn("Payslip.", dumped)
         fields = {
             "application_id", "stated_income", "requested_amount", "as_of", "used", "excluded", "missing_documents",
+            "findings",  # structured findings from the deterministic detectors, never text
         }
         self.assertEqual(set(inp.model_fields), fields)
 
