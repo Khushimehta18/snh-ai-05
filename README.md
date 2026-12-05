@@ -129,6 +129,8 @@ The frontend dev server proxies `/health` to the backend on port 8000 and shows 
 | `GET /health` | status and the configured LLM provider |
 | `POST /applications` | submit an application with its documents; returns 201 with the application id and, per document, the evidence id, whether it was newly stored and its content hash |
 | `GET /applications/{id}` | the application and its evidence count |
+| `POST /applications/{id}/edges` | store a `supports`, `contradicts`, `duplicates` or `derived_from` edge between two evidence items of the application |
+| `GET /applications/{id}/graph` | the application, its evidence (status, reliability, interpretations) and edges |
 | `POST /applications/{id}/verify` | run the deterministic checks on every raw item; returns status and reason per item, and whether this call changed it |
 | `GET /applications/{id}/evidence` | the stored evidence with source time, receipt time, content hash, current status, source reliability and its basis |
 
