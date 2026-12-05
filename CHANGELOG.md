@@ -55,3 +55,4 @@ All notable changes are recorded here.
 - Added model-drafted decision explanations: structured facts only, schema-validated, stored apart from the decision with provider, model and prompt version (Issue #104).
 - Added the decision evaluation script and report on two synthetic seeds, with baseline, determinism and the quantified conflict limitation (Issue #106).
 - Documented the decision engine: README workflow with rules table and flow diagram, API overview, commands run for real, and test notes (Issue #107).
+- Recorded Phase 5 completion: Issues #99 to #108 verified closed by merged PRs, manifest and roadmap updated, Phase 6 may start (Issue #108).

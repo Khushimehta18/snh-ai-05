@@ -94,13 +94,13 @@
     },
     "5": {
       "name": "Decision Engine",
-      "status": "in_progress",
+      "status": "complete",
       "depends_on": [
         4
       ],
       "milestone": 6,
       "required_issues": [99, 100, 101, 102, 103, 104, 105, 106, 107, 108],
-      "completion_record": null
+      "completion_record": "docs/phases/phase-5-completion.md"
     },
     "6": {
       "name": "Confidence",
