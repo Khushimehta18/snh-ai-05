@@ -16,14 +16,21 @@ def latest_state(db: sqlite3.Connection, bucket: str) -> CalibrationState | None
     )
 
 
-def append_state(db: sqlite3.Connection, state: CalibrationState) -> None:
-    _run(
-        db,
-        lambda: db.execute(
-            "INSERT INTO calibration_state(bucket, correct, total, calibrator_version) VALUES (?, ?, ?, ?)",
-            (state.bucket, state.correct, state.total, state.calibrator_version),
-        ),
+def insert_state(db: sqlite3.Connection, state: CalibrationState) -> None:
+    """Insert without opening a transaction, so a caller can store it with an outcome and its audit event atomically."""
+    db.execute(
+        "INSERT INTO calibration_state(bucket, correct, total, calibrator_version) VALUES (?, ?, ?, ?)",
+        (state.bucket, state.correct, state.total, state.calibrator_version),
     )
+
+
+def append_state(db: sqlite3.Connection, state: CalibrationState) -> None:
+    _run(db, lambda: insert_state(db, state))
+
+
+def count_states(db: sqlite3.Connection) -> int:
+    """How many calibration updates exist so far, over all buckets (used to number calibrator versions)."""
+    return int(db.execute("SELECT COUNT(*) FROM calibration_state").fetchone()[0])
 
 
 def insert_confidence(db: sqlite3.Connection, c: NewConfidence) -> int:
