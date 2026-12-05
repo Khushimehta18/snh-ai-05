@@ -70,3 +70,4 @@ All notable changes are recorded here.
 - Recorded Phase 6 completion (Issue #130).
 - Added the audit event table (migration 0006), typed records and the Phase 7 Issues in the manifest and roadmap (Issue #143).
 - Added the audit hash chain: canonical payload hashing, append inside the caller's transaction and chain verification with the first break and its reason (Issue #144).
+- Added the external head hash anchor (AUDIT_HEAD_PATH) that detects removal of the newest audit events, with explicit statuses and an atomic file write (Issue #145).
