@@ -104,13 +104,13 @@
     },
     "6": {
       "name": "Confidence",
-      "status": "in_progress",
+      "status": "complete",
       "depends_on": [
         5
       ],
       "milestone": 7,
       "required_issues": [119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130],
-      "completion_record": null
+      "completion_record": "docs/phases/phase-6-completion.md"
     },
     "7": {
       "name": "Audit Trail",
