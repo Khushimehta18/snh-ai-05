@@ -247,23 +247,25 @@ def status_history(db: sqlite3.Connection, evidence_id: int) -> list[tuple[Statu
     return [(Status(s), r, a) for s, r, a in rows]
 
 
-def add_interpretation(db: sqlite3.Connection, item: NewInterpretation) -> int:
-    return _run(
+def insert_interpretation(db: sqlite3.Connection, item: NewInterpretation) -> int:
+    """Insert without opening a transaction, so a caller can store it with its audit event atomically."""
+    return _insert(
         db,
-        lambda: _insert(
-            db,
-            "INSERT INTO interpretation(evidence_id, fields, provider, model, prompt_version, fell_back) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (
-                item.evidence_id,
-                json.dumps(item.fields, sort_keys=True),
-                item.provider,
-                item.model,
-                item.prompt_version,
-                int(item.fell_back),
-            ),
+        "INSERT INTO interpretation(evidence_id, fields, provider, model, prompt_version, fell_back) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (
+            item.evidence_id,
+            json.dumps(item.fields, sort_keys=True),
+            item.provider,
+            item.model,
+            item.prompt_version,
+            int(item.fell_back),
         ),
     )
+
+
+def add_interpretation(db: sqlite3.Connection, item: NewInterpretation) -> int:
+    return _run(db, lambda: insert_interpretation(db, item))
 
 
 def list_interpretations(db: sqlite3.Connection, evidence_id: int) -> list[InterpretationRecord]:
