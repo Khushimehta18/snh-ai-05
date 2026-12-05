@@ -45,3 +45,4 @@ All notable changes are recorded here.
 - Added evidence edge storage endpoint and the evidence graph read endpoint (Issue #84).
 - Added the evidence evaluation script and report: injection flag miss rate, ingestion failures and live Gemini extraction accuracy against a regex baseline on synthetic data (Issue #85).
 - Documented the evidence engine: diagram, README sections, test notes (Issue #86).
+- Recorded Phase 4 completion (Issue #87).
