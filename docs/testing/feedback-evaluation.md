@@ -12,7 +12,7 @@ Decisions are made under `rules-v2`; each outcome goes through the real ingestio
 
 ### Accuracy of decisions against simulated outcomes
 
-Overall 249 of 275 (91%); the more common verdict alone would score 0.905.
+Overall 249 of 275 (91%). By construction about 10 percent of outcomes are flipped, so an engine that agreed with the oracle every time would score about 0.90: that is the ceiling here, not a baseline to beat.
 
 | Decision label | n | right | rate |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Blind cases (the same S5 shape with no truth supplied): 0 of 4 (0%) correct. The
 
 ### Accuracy of decisions against simulated outcomes
 
-Overall 257 of 275 (93%); the more common verdict alone would score 0.935.
+Overall 257 of 275 (93%). By construction about 10 percent of outcomes are flipped, so an engine that agreed with the oracle every time would score about 0.90: that is the ceiling here, not a baseline to beat.
 
 | Decision label | n | right | rate |
 |---|---|---|---|
