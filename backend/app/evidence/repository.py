@@ -31,8 +31,9 @@ T = TypeVar("T")
 _EVIDENCE_SQL = (
     "SELECT e.id, e.application_id, e.source_id, e.doc_type, e.content, e.free_text, e.content_hash, "
     "e.source_timestamp, e.retrieved_at, e.injection_flag, "
-    "(SELECT status FROM evidence_status_event s WHERE s.evidence_id = e.id ORDER BY s.id DESC LIMIT 1) AS status "
-    "FROM evidence e"
+    "(SELECT status FROM evidence_status_event s WHERE s.evidence_id = e.id ORDER BY s.id DESC LIMIT 1) AS status, "
+    "src.name AS source_name, src.reliability, src.reliability_basis "
+    "FROM evidence e JOIN source src ON src.id = e.source_id"
 )
 
 
