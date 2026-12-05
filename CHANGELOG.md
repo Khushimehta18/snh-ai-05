@@ -86,3 +86,4 @@ All notable changes are recorded here.
 - Added deterministic error attribution by replaying the decision with corrected inputs (Issue #169).
 - Stored attribution with each wrong outcome in one transaction and added the attribution and feedback summary endpoints (Issue #170).
 - Added simulated outcomes with seeded noise and planted wrong decisions with known causes (Issue #171).
+- Added feedback metrics with held-out calibration before and after, attribution accuracy against a baseline and pending exclusion (Issue #172).
