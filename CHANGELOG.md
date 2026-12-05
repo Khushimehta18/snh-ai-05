@@ -77,3 +77,4 @@ All notable changes are recorded here.
 - Logged every audit trace read, export and verification as a read event, and made the anchor move only forward along the same chain so reads and new decisions cannot hide removed events (Issue #149).
 - Added audit safeguards tests: tamper matrix over 30 traces, offline export check, twin and content tests, wording check and the documented limits (Issue #150).
 - Added the audit trail evaluation script and report: tamper detection per kind with and without the anchor, replay fidelity over 305 applications per seed, trace size and measured write cost (Issue #151).
+- Documented the audit trail in the README and added the audit trail test summary (Issue #152).

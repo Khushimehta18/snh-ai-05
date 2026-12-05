@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0 to 6 complete (setup, research, feasibility, foundation, evidence engine, decision engine, conflict detection and confidence). Evidence handling, a rule-based decision engine (APPROVE, REJECT or REFER), deterministic conflict, stale and duplicate detection, and evidence and decision confidence exist and are tested on synthetic data. All thresholds, penalties and calibrator settings are proposals pending the contributor's review, and no confidence has been calibrated on real outcomes (none exist). There is no audit-chain or feedback logic yet. Sections marked pending are filled in as phases complete.
+> Status: Phases 0 to 6 complete (setup, research, feasibility, foundation, evidence engine, decision engine, conflict detection and confidence); Phase 7 (audit trail) is built and awaits its completion record. Evidence handling, a rule-based decision engine (APPROVE, REJECT or REFER), deterministic conflict, stale and duplicate detection, and evidence and decision confidence exist and are tested on synthetic data. All thresholds, penalties and calibrator settings are proposals pending the contributor's review, and no confidence has been calibrated on real outcomes (none exist). Each decision leaves a hash-chained audit trail (tamper evidence only); there is no feedback logic yet. Sections marked pending are filled in as phases complete.
 
 ## Overview
 
@@ -18,7 +18,7 @@ A decision that cannot be inspected cannot be corrected. Provenance and measured
 
 ## Proposed solution
 
-Six components: Decision Engine, Evidence Graph, Confidence Mechanism, Audit Trail, Outcome Feedback, Error Attribution. The first three exist (Phases 4 to 6); the audit trail, outcome feedback and error attribution are not implemented yet.
+Six components: Decision Engine, Evidence Graph, Confidence Mechanism, Audit Trail, Outcome Feedback, Error Attribution. The first four exist (Phases 4 to 7); outcome feedback and error attribution are not implemented yet.
 
 ## Features
 
@@ -36,7 +36,10 @@ Implemented (Phases 5 and 6, synthetic data only):
 - Evidence confidence from four visible components, and decision confidence from a Beta-Bernoulli calibrator that starts at its prior until outcomes exist.
 - Calibration metrics (Brier, reliability table, ECE, resolution, base-rate baseline) and an evaluation on simulated outcomes.
 
-Not implemented yet: audit trail, outcome feedback, error attribution, decision UI, model-judged contradictions.
+Implemented (Phase 7, synthetic data only):
+- A SHA-256 hash chain of audit events for every decision stage and model call, a head-hash anchor file, replay of a stored decision, a trace and JSON export API, and read logging (see Audit trail).
+
+Not implemented yet: outcome feedback, error attribution, decision UI, model-judged contradictions.
 
 ## Architecture
 
@@ -72,7 +75,7 @@ flowchart LR
     M -.-> X[(decision_explanation)]
 ```
 
-Solid arrows are the decision path; dotted arrows are the explanation, which nothing in the decision path reads. The confidence flow is under Confidence mechanism; the audit trail, feedback and attribution are not built yet.
+Solid arrows are the decision path; dotted arrows are the explanation, which nothing in the decision path reads. The confidence flow is under Confidence mechanism; the audit trail is under Audit trail; feedback and attribution are not built yet.
 
 ## Decision workflow
 
@@ -154,7 +157,38 @@ Details: `docs/confidence/` (data model, conflict detection, stale and duplicate
 
 ## Audit trail
 
-Pending. Filled in by the phase that implements it.
+Every decision run appends five events to one hash chain: `evidence_assembled`, `findings`, `rules`, `confidence`, `decision`. Each model call appends a `model_call` event, and each audit read appends a `read` event. An event holds ids, versions, hashes, labels and counts. It never holds evidence free text, document content, model text, a model's own confidence or reasoning.
+
+```mermaid
+flowchart LR
+    R[run_decision] --> T[(decision, rules, confidence: one transaction)]
+    R --> E[(audit_event: five stage events, same transaction)]
+    X[extraction or explanation] --> M[(model_call event)]
+    E --> A[anchor file: newest sequence and hash]
+    G[GET audit, export, verify] --> L[(read event)]
+    G --> V[verify chain and anchor]
+    E --> P[replay: rebuild the decision from stored evidence]
+```
+
+Each event stores the SHA-256 of its payload, the previous event's hash and its own hash over those and its stage and sequence. Editing, deleting or reordering an event breaks the chain from that point. Removing the newest events does not break the chain, so the newest sequence and hash are also written to a file outside the database (`AUDIT_HEAD_PATH`, default `<DATABASE_PATH>.audit-head`); the anchor only moves forward along the same chain.
+
+**What this gives: tamper evidence only.** It does not show that a decision was right, and someone who rewrites every event and the anchor file is not detected.
+
+| Stage event | Holds |
+|---|---|
+| `evidence_assembled` | ids and content hashes of evidence used and excluded, as-of date, hash of the whole input |
+| `findings` | detector version, kinds and ids |
+| `rules` | rules version and every rule result |
+| `confidence` | formula and calibrator versions, prior, bucket counts, components |
+| `decision` | label, reason code, decision id |
+| `model_call` | task, provider, model, prompt version, fallback flag, error class |
+| `read` | kind (trace, export, verify), decision id, outcome |
+
+Example, run on a real server with a temporary database (S2: payslip income 60000, bank income 31000): `curl -s localhost:8000/decisions/1/audit` listed sequences 1 to 5 plus the read event as 6, then `curl -s localhost:8000/audit/verify` returned `{"ok":true,...,"anchor":{"ok":true,"status":"ok","database_sequence":7,"anchor_sequence":7}}`.
+
+Replay (`backend/app/audit/replay.py`) rebuilds a stored decision from the stored evidence, the recorded as-of date and rules version, and reports `match` or names the differences. Measured on two synthetic seeds (`docs/testing/audit-evaluation.md`, rerun identical apart from timings): edits, deletions, reorders and overwritten hashes were detected in 305 of 305 traces per seed by the chain alone; removal of the newest events in 0 of 305 by the chain alone and 305 of 305 with the anchor; replay matched 305 of 305 per seed; no false alarms. Details: `docs/audit/` (data model, hash chain and anchor, stages, replay, API, safeguards). Tests: `docs/testing/audit-trail-tests.md`.
+
+Not covered: concurrent writers, a crash between commit and anchor write, page-level file edits, authentication of the audit endpoints, and large databases (verification walks the whole chain). Outcomes and error attribution are Phase 8.
 
 ## Outcome feedback
 
