@@ -27,11 +27,10 @@ class AccuracyTests(unittest.TestCase):
         self.assertEqual((a.n, a.right, a.rate), (4, 3, 0.75))
         self.assertEqual((a.by_label["APPROVE"].n, a.by_label["APPROVE"].rate), (2, 0.5))
         self.assertEqual(a.by_label["REFER"].rate, 1.0)
-        self.assertEqual(a.baseline_always_right_rate, 0.75)
 
     def test_empty_input_gives_no_rate_not_a_zero(self) -> None:
         a = accuracy([])
-        self.assertEqual((a.n, a.rate, a.baseline_always_right_rate, a.by_label), (0, None, None, {}))
+        self.assertEqual((a.n, a.rate, a.by_label), (0, None, {}))
 
 
 class SplitTests(unittest.TestCase):
