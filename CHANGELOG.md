@@ -73,3 +73,4 @@ All notable changes are recorded here.
 - Added the external head hash anchor (AUDIT_HEAD_PATH) that detects removal of the newest audit events, with explicit statuses and an atomic file write (Issue #145).
 - Recorded every decision stage and every model call as hash-chained audit events in the same transaction as the decision, with the anchor refreshed after commit (Issue #146).
 - Added replay: a stored decision is rebuilt from its trace and stored evidence and compared field by field, with a separate result for another rules version (Issue #147).
+- Added the audit read API: trace, JSON export with the head hash, and chain and anchor verification (Issue #148).
