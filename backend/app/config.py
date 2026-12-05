@@ -12,7 +12,9 @@ class Settings(BaseSettings):
     llm_provider: Literal["recorded", "gemini"] = "recorded"
     llm_model: str = "gemini-3.5-flash-lite"
     database_path: str = "trustchain.db"
-    policy_config_path: str = ""  # empty means the packaged rules_v1.json
+    policy_config_path: str = ""  # empty means the packaged rules_v2.json as the default rules version
+    confidence_config_path: str = ""  # empty means the packaged confidence_v1.json
+    calibrator_config_path: str = ""  # empty means the packaged calibrator_v1.json
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
 
