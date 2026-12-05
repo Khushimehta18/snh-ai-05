@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0 to 3 complete (setup, research, feasibility, foundation). Phase 4 (evidence engine) is built and awaiting its completion record. Evidence ingestion, verification, the injection flag, model extraction as interpretations and the evidence graph exist and are tested on synthetic data. There is no decision, confidence, audit-chain or feedback logic yet. Sections marked pending are filled in as phases complete.
+> Status: Phases 0 to 4 complete (setup, research, feasibility, foundation, evidence engine). Phase 5 (decision engine) not started. Evidence ingestion, verification, the injection flag, model extraction as interpretations and the evidence graph exist and are tested on synthetic data. There is no decision, confidence, audit-chain or feedback logic yet. Sections marked pending are filled in as phases complete.
 
 ## Overview
 
