@@ -58,3 +58,4 @@ All notable changes are recorded here.
 - Recorded Phase 5 completion: Issues #99 to #108 verified closed by merged PRs, manifest and roadmap updated, Phase 6 may start (Issue #108).
 - Opened the Phase 6 Issues #119 to #130 and added the findings and confidence data model: migration, typed records and append-only guards (Issue #119).
 - Added deterministic conflict detection: income, employer and temporal findings with contradicts edges, stored idempotently (Issue #120).
+- Added stale and duplicate evidence detection: age against a limit at the as-of date, and repeated structured content with duplicates edges (Issue #121).
