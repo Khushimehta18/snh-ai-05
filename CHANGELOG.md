@@ -50,3 +50,4 @@ All notable changes are recorded here.
 - Added the policy rule registry and versioned configuration: loan-to-income, minimum income and required documents, with thresholds marked as proposals pending review (Issue #100).
 - Added decision input assembly: verified evidence only, excluded list, missing-document detection and a replay snapshot (Issue #101).
 - Added the deterministic decision pipeline: APPROVE, REJECT or REFER with every rule result and a fixed precedence (Issue #102).
+- Added the decision API: run a decision, read the latest and the history, stored append-only with every rule result (Issue #103).
