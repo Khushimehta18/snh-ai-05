@@ -57,3 +57,4 @@ All notable changes are recorded here.
 - Documented the decision engine: README workflow with rules table and flow diagram, API overview, commands run for real, and test notes (Issue #107).
 - Recorded Phase 5 completion: Issues #99 to #108 verified closed by merged PRs, manifest and roadmap updated, Phase 6 may start (Issue #108).
 - Opened the Phase 6 Issues #119 to #130 and added the findings and confidence data model: migration, typed records and append-only guards (Issue #119).
+- Added deterministic conflict detection: income, employer and temporal findings with contradicts edges, stored idempotently (Issue #120).
