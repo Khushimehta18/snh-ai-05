@@ -207,7 +207,7 @@ backend/
     llm/               provider interface, recorded and Gemini providers, fallback, prompts
     api/               HTTP routes (applications and evidence)
     evidence/          typed records, repository, reliability table, synthetic data generator
-    decision/          typed records for decisions and rule results
+    decision/          typed records, decision input assembly
     policy/            versioned rule configuration and rule registry
   tests/               backend tests and recorded fixtures
   requirements.txt     pinned runtime dependencies
