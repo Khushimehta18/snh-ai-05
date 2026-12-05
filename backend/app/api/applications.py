@@ -10,6 +10,7 @@ from backend.app.errors import AppError
 from backend.app.evidence import repository as repo
 from backend.app.evidence.models import EvidenceRecord, IngestDocument, NewApplication
 from backend.app.evidence.reliability import source_for
+from backend.app.evidence.untrusted import has_injection_phrase
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -77,6 +78,7 @@ def submit(body: ApplicationIn, request: Request) -> SubmissionOut:
             content=d.content,
             free_text=d.free_text,
             source_timestamp=d.source_timestamp,
+            injection_flag=has_injection_phrase(d.free_text, d.content),
             source=source_for(d.source.name, d.source.source_type),
         )
         for d in body.documents
