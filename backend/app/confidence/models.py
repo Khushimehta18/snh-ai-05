@@ -1,5 +1,7 @@
 """Typed records for confidence (migration 0005). The components stay separate fields, never one blended number."""
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 
 class _Record(BaseModel):
@@ -31,6 +33,14 @@ class NewConfidence(_Record):
     def model_post_init(self, __context: object) -> None:
         if self.bucket_total < self.bucket_correct:
             raise ValueError("bucket_total cannot be less than bucket_correct")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _accept_own_output(cls, data: Any) -> Any:
+        """`calibrated` is computed and serialised; drop it on input so a stored or exported record reads back."""
+        if isinstance(data, dict) and "calibrated" in data:
+            return {k: v for k, v in data.items() if k != "calibrated"}
+        return data
 
     @computed_field  # type: ignore[prop-decorator]
     @property
