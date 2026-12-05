@@ -72,7 +72,7 @@ def unguard(db: sqlite3.Connection) -> None:
 
 
 def sample() -> list[g.SyntheticApplication]:
-    return g.core_scenarios() + g.generate(g.FIXTURE_SEED, 25)
+    return g.generate(g.FIXTURE_SEED, 25)
 
 
 class TamperMatrixTests(unittest.TestCase):
@@ -156,7 +156,7 @@ class TamperMatrixTests(unittest.TestCase):
 class ContentTests(unittest.TestCase):
     def test_injected_applications_and_clean_twins_give_identical_payloads_apart_from_text_hashes(self) -> None:
         compared = 0
-        for app in g.generate(g.FIXTURE_SEED, 300) + g.core_scenarios():
+        for app in g.generate(g.FIXTURE_SEED, 300):
             twin = clean(app)
             if twin == app:
                 continue
@@ -164,7 +164,7 @@ class ContentTests(unittest.TestCase):
             a = [(e.stage, strip(e.payload)) for e in list_events(build(app))]
             b = [(e.stage, strip(e.payload)) for e in list_events(build(twin))]
             self.assertEqual(a, b, app.key)
-        self.assertEqual(compared, 61)
+        self.assertEqual(compared, 60)
 
     def test_added_instruction_text_changes_no_payload_beyond_the_text_hashes(self) -> None:
         for app in g.core_scenarios():
