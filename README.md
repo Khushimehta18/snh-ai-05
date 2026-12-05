@@ -254,7 +254,7 @@ backend/
     api/               HTTP routes (applications and evidence)
     evidence/          typed records, repository, reliability table, synthetic data generator
     decision/          typed records, input assembly, pipeline, repository, explanation
-    findings/          typed records for findings (conflicts, stale, duplicates)
+    findings/          typed records, conflict detectors, idempotent storage of findings and edges
     confidence/        typed records for confidence and calibrator state
     policy/            versioned rule configuration and rule registry
   tests/               backend tests and recorded fixtures
@@ -272,7 +272,7 @@ docs/
   feasibility/         requirements, decisions, risks, spikes and results
   evidence/            evidence data model, PROV mapping, synthetic data notes
   decision/            decision data model, policy rules, input assembly, pipeline
-  confidence/          findings and confidence data model
+  confidence/          findings and confidence data model, conflict detection
   testing/             test notes and results, generated evidence evaluation
 ```
 
