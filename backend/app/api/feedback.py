@@ -11,6 +11,7 @@ from backend.app.feedback import repository as repo
 from backend.app.feedback.config import OutcomeRules
 from backend.app.feedback.models import NewOutcome, Observed, OutcomeRecord, ReportedBy
 from backend.app.feedback.outcomes import correctness, ingest_outcome, now
+from backend.app.feedback.recalibrate import Recalibration
 
 router = APIRouter(tags=["feedback"])
 
@@ -35,6 +36,7 @@ class OutcomeOut(BaseModel):
     decision_label: str
     correct: bool
     supersedes_outcome_id: int | None = None
+    recalibration: Recalibration | None = None  # the bucket update this report caused (POST only)
     history: list[OutcomeRecord]  # every report for the decision, oldest first; the last is current
 
 
@@ -65,10 +67,11 @@ def report_outcome(decision_id: int, body: OutcomeIn, request: Request) -> Outco
         source_note=body.source_note, reported_at=body.reported_at or now(),
     )
     with session(_db_path(request)) as db:
-        result = ingest_outcome(db, new, _rules(request), _anchor(request))
+        result = ingest_outcome(db, new, _rules(request), request.app.state.calibrator, _anchor(request))
         return OutcomeOut(
             outcome=result.outcome, decision_label=result.decision_label, correct=result.correct,
-            supersedes_outcome_id=result.supersedes_outcome_id, history=repo.list_outcomes(db, decision_id),
+            supersedes_outcome_id=result.supersedes_outcome_id, recalibration=result.recalibration,
+            history=repo.list_outcomes(db, decision_id),
         )
 
 
