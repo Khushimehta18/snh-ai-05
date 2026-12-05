@@ -24,6 +24,8 @@ class UsedEvidence(_Frozen):
     doc_type: str
     content_hash: str
     content: dict[str, Any]
+    source_timestamp: str  # when the source made the document; detectors compare it with the as-of date
+    reliability: float  # source reliability from the proposal table, used by evidence confidence
 
 
 class ExcludedEvidence(_Frozen):
@@ -70,7 +72,11 @@ def assemble(db: sqlite3.Connection, application_id: int, config: PolicyConfig, 
     for ev in repo.list_evidence(db, application_id):
         ident = {"evidence_id": ev.id, "doc_type": ev.doc_type, "content_hash": ev.content_hash}
         if ev.status is Status.VERIFIED:
-            used.append(UsedEvidence(**ident, content=ev.content))
+            used.append(
+                UsedEvidence(
+                    **ident, content=ev.content, source_timestamp=ev.source_timestamp, reliability=ev.reliability
+                )
+            )
         else:
             excluded.append(ExcludedEvidence(**ident, status=ev.status))
     have = {e.doc_type for e in used}
