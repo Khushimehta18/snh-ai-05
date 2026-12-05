@@ -1,5 +1,7 @@
 """SQLite connection helper and a reusable append-only guard."""
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 
@@ -15,6 +17,16 @@ def connect(path: str) -> sqlite3.Connection:
         raise DatabaseError(f"cannot open database {path!r}: {exc}") from exc
     db.execute("PRAGMA foreign_keys = ON")
     return db
+
+
+@contextmanager
+def session(path: str) -> Iterator[sqlite3.Connection]:
+    """Open a connection for one unit of work and always close it (a connection must stay in its thread)."""
+    db = connect(path)
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 def make_append_only(db: sqlite3.Connection, table: str) -> None:
