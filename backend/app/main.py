@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from backend.app.api.applications import router as applications_router
 from backend.app.api.audit import router as audit_router
 from backend.app.api.decisions import router as decisions_router
+from backend.app.api.feedback import router as feedback_router
 from backend.app.audit.anchor import default_anchor_path
 from backend.app.confidence.config import (
     DEFAULT_CALIBRATOR_PATH,
@@ -18,6 +19,7 @@ from backend.app.config import Settings, get_settings
 from backend.app.db.connection import session
 from backend.app.db.migrate import apply_migrations
 from backend.app.errors import register_error_handlers
+from backend.app.feedback.config import load_outcome_rules
 from backend.app.logging_setup import configure_logging
 from backend.app.policy.config import DEFAULT_CONFIG_PATH, V2_CONFIG_PATH, load_config
 
@@ -45,11 +47,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.default_rules_version = default.version
     app.state.confidence = confidence
     app.state.calibrator = calibrator
+    app.state.outcome_rules = load_outcome_rules()
     app.state.anchor_path = default_anchor_path(settings.database_path, settings.audit_head_path)
     register_error_handlers(app)
     app.include_router(applications_router)
     app.include_router(decisions_router)
     app.include_router(audit_router)
+    app.include_router(feedback_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:
