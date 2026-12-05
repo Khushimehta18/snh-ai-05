@@ -9,6 +9,7 @@ safe as that disk. Keep a copy elsewhere (the JSON export prints the head) when 
 anchor is reported as unverified, never as ok.
 """
 import json
+import logging
 import os
 import sqlite3
 import tempfile
@@ -20,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from backend.app.audit.chain import head
 from backend.app.evidence.repository import _rows
 
+log = logging.getLogger(__name__)
 Status = Literal["ok", "anchor_missing", "anchor_unreadable", "tail_truncated", "head_mismatch", "anchor_behind"]
 
 
@@ -109,3 +111,14 @@ def verify_with_anchor(db: sqlite3.Connection, path: Path | None) -> AnchorResul
     consistent = seen == 0 or (bool(at_anchor) and at_anchor[0]["record_hash"] == anchor.head_hash)
     status: Status = "anchor_behind" if consistent else "head_mismatch"
     return AnchorResult(ok=False, status=status, database_sequence=sequence, anchor_sequence=seen)
+
+
+def refresh_after_commit(db: sqlite3.Connection, path: Path | None) -> bool:
+    """Refresh the anchor once a transaction has committed. A failed write is logged, not raised: the events are stored,
+    and verification then reports `anchor_behind` until the anchor is written again."""
+    try:
+        refresh_anchor(db, path)
+    except OSError as exc:
+        log.error("could not write the audit anchor %s: %s", path, type(exc).__name__)
+        return False
+    return True
