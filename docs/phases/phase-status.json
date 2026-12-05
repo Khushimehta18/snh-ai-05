@@ -84,12 +84,12 @@
     },
     "4": {
       "name": "Evidence",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         3
       ],
       "milestone": 5,
-      "required_issues": [],
+      "required_issues": [77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87],
       "completion_record": null
     },
     "5": {

@@ -35,3 +35,4 @@ All notable changes are recorded here.
 - Closed the open Phase 2 verification items: live server, httpx2 pin, Gemini limits and terms, second latency session (Issue #64).
 - Documented setup, configuration, running and testing; fixed 404 and 405 responses to use the common error shape (Issue #65).
 - Recorded Phase 3 completion (Issue #66).
+- Opened the Phase 4 Evidence Issues #77 to #87 and added the evidence data model: migration, typed records, append-only guards and PROV mapping (Issue #77).
