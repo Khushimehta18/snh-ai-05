@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from backend.app.api.applications import router as applications_router
 from backend.app.api.decisions import router as decisions_router
+from backend.app.audit.anchor import default_anchor_path
 from backend.app.confidence.config import (
     DEFAULT_CALIBRATOR_PATH,
     DEFAULT_CONFIDENCE_PATH,
@@ -43,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.default_rules_version = default.version
     app.state.confidence = confidence
     app.state.calibrator = calibrator
+    app.state.anchor_path = default_anchor_path(settings.database_path, settings.audit_head_path)
     register_error_handlers(app)
     app.include_router(applications_router)
     app.include_router(decisions_router)

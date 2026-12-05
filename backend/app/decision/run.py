@@ -2,14 +2,17 @@
 
 Order: assemble the verified evidence, detect findings, decide with the chosen rules version, compute the evidence and
 decision confidence, then write findings (and their edges), the decision with its rule results and the confidence
-record together. A failure leaves none of them. The computation before the write is pure.
+record together with their audit events. A failure leaves none of them. The computation before the write is pure.
 
 Findings are detected with the thresholds of `finding_policy` for every decision, so the confidence reflects conflicts
 even when an older rules version, which does not act on findings, is chosen.
 """
 import sqlite3
 from datetime import date
+from pathlib import Path
 
+from backend.app.audit.anchor import refresh_after_commit
+from backend.app.audit.stages import decision_events, record
 from backend.app.confidence.calibrator import bucket_for, decision_confidence, to_record
 from backend.app.confidence.config import CalibratorConfig, ConfidenceConfig
 from backend.app.confidence.evidence import evidence_confidence
@@ -32,6 +35,7 @@ def run_decision(
     confidence_cfg: ConfidenceConfig,
     calibrator_cfg: CalibratorConfig,
     as_of: date,
+    anchor_path: Path | None = None,
 ) -> DecisionRecord:
     if not finding_policy.checks_findings or finding_policy.max_document_age_days is None:
         raise ValueError("finding_policy must set income_tolerance and max_document_age_days")
@@ -48,8 +52,11 @@ def run_decision(
         insert_findings(db, list(with_findings.findings))
         decision_id = decisions.insert_decision(db, decision)
         insert_confidence(db, to_record(decision_id, evidence, outcome))
+        events = decision_events(decision_id, decision, data, with_findings, policy, finding_policy, evidence, outcome)
+        record(db, events)
         return decision_id
 
     decision_id = _run(db, write)
+    refresh_after_commit(db, anchor_path)  # after the commit, never inside the transaction
     stored = [d for d in decisions.list_decisions(db, application_id) if d.id == decision_id]
     return stored[0]

@@ -6,10 +6,14 @@ the decision path reads it, and a failure is stored as an error and leaves the d
 """
 import logging
 import sqlite3
+from pathlib import Path
 from typing import NamedTuple
 
 from pydantic import BaseModel, Field
 
+from backend.app.audit.anchor import refresh_after_commit
+from backend.app.audit.chain import append_event
+from backend.app.audit.model_calls import model_call_event
 from backend.app.decision.models import DecisionRecord
 from backend.app.evidence.repository import _rows, _run
 from backend.app.llm.base import LLMError, LLMProvider
@@ -48,20 +52,28 @@ def prompt_text(decision: DecisionRecord) -> str:
     return "\n".join(lines)
 
 
-def explain_decision(db: sqlite3.Connection, provider: LLMProvider, decision: DecisionRecord) -> StoredExplanation:
+def explain_decision(
+    db: sqlite3.Connection, provider: LLMProvider, decision: DecisionRecord, anchor_path: Path | None = None
+) -> StoredExplanation:
     try:
         result = provider.extract(TASK, PROMPT_VERSION, prompt_text(decision), ExplanationOut)
     except LLMError as exc:
         log.warning("explanation failed for decision %d: %s: %s", decision.id, type(exc).__name__, exc)
-        return _store(db, decision.id, None, f"{type(exc).__name__}: {exc}", provider.name, "unknown", False)
-    meta = result.meta
-    return _store(db, decision.id, result.output.summary, None, meta.provider, meta.model, meta.fell_back)
+        stored = _store(db, decision, None, f"{type(exc).__name__}: {exc}", provider.name, "unknown", False)
+    else:
+        meta = result.meta
+        stored = _store(db, decision, result.output.summary, None, meta.provider, meta.model, meta.fell_back)
+    refresh_after_commit(db, anchor_path)
+    return stored
 
 
 def _store(
-    db: sqlite3.Connection, decision_id: int, summary: str | None, error: str | None,
+    db: sqlite3.Connection, decision: DecisionRecord, summary: str | None, error: str | None,
     provider: str, model: str, fell_back: bool,
 ) -> StoredExplanation:
+    decision_id = decision.id
+    error_type = error.split(":", 1)[0] if error else None  # the exception class name only, never its text
+
     def work() -> int:
         cur = db.execute(
             "INSERT INTO decision_explanation(decision_id, summary, error, provider, model, prompt_version, fell_back) "
@@ -69,6 +81,10 @@ def _store(
             (decision_id, summary, error, provider, model, PROMPT_VERSION, int(fell_back)),
         )
         assert cur.lastrowid is not None
+        append_event(db, model_call_event(
+            TASK, provider, model, PROMPT_VERSION, fell_back, error_type, decision.application_id,
+            decision_id=decision_id,
+        ))
         return cur.lastrowid
 
     new_id = _run(db, work)
