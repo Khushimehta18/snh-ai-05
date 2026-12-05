@@ -1,8 +1,9 @@
 """Store and read outcomes. Append-only: a correction is a new row and the newest row wins."""
+import json
 import sqlite3
 
 from backend.app.evidence.repository import _rows
-from backend.app.feedback.models import NewOutcome, OutcomeRecord
+from backend.app.feedback.models import AttributionRecord, NewAttribution, NewOutcome, OutcomeRecord
 
 
 def insert_outcome(db: sqlite3.Connection, outcome: NewOutcome) -> int:
@@ -40,3 +41,36 @@ def pending_decisions(db: sqlite3.Connection) -> list[int]:
         "ORDER BY d.id"
     )
     return [int(r["id"]) for r in rows]
+
+
+def insert_attribution(db: sqlite3.Connection, a: NewAttribution) -> int:
+    """Insert without opening a transaction, so a caller can store it with the outcome and its events atomically."""
+    cur = db.execute(
+        "INSERT INTO error_attribution(decision_id, outcome_id, primary_cause, secondary_cause, method_version, "
+        "evidence) VALUES (?, ?, ?, ?, ?, ?)",
+        (
+            a.decision_id, a.outcome_id, a.primary_cause.value, a.secondary_cause.value if a.secondary_cause else None,
+            a.method_version, json.dumps(a.evidence, sort_keys=True),
+        ),
+    )
+    assert cur.lastrowid is not None
+    return cur.lastrowid
+
+
+def _attribution(row: sqlite3.Row) -> AttributionRecord:
+    return AttributionRecord(
+        id=row["id"], decision_id=row["decision_id"], outcome_id=row["outcome_id"],
+        primary_cause=row["primary_cause"], secondary_cause=row["secondary_cause"],
+        method_version=row["method_version"], evidence=json.loads(row["evidence"]), created_at=row["created_at"],
+    )
+
+
+def attribution_for_outcome(db: sqlite3.Connection, outcome_id: int) -> AttributionRecord | None:
+    rows = _rows(db, "SELECT * FROM error_attribution WHERE outcome_id = ?", (outcome_id,))
+    return _attribution(rows[0]) if rows else None
+
+
+def list_attributions(db: sqlite3.Connection, decision_id: int) -> list[AttributionRecord]:
+    """Every attribution of a decision, oldest first (one per wrong outcome)."""
+    rows = _rows(db, "SELECT * FROM error_attribution WHERE decision_id = ? ORDER BY id", (decision_id,))
+    return [_attribution(r) for r in rows]
