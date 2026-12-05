@@ -51,7 +51,7 @@ The model is only used in the Extract step and never decides anything. Other com
 
 ## Decision workflow
 
-Pending. Filled in by the phase that implements it.
+A decision is made in three steps (Phase 5, partly built): assemble the input from verified evidence, evaluate the versioned rules, apply a fixed precedence. Missing required evidence gives REFER, a failed hard rule gives REJECT, otherwise APPROVE; every rule result is kept. The pipeline in `backend/app/decision/pipeline.py` is a pure function and the model is not involved. It is not yet reachable through the API or stored (Issue #103). Details: `docs/decision/pipeline.md`; thresholds are proposals pending review (`docs/decision/policy-rules.md`).
 
 ## AI approach
 
@@ -207,7 +207,7 @@ backend/
     llm/               provider interface, recorded and Gemini providers, fallback, prompts
     api/               HTTP routes (applications and evidence)
     evidence/          typed records, repository, reliability table, synthetic data generator
-    decision/          typed records, decision input assembly
+    decision/          typed records, input assembly, decision pipeline
     policy/            versioned rule configuration and rule registry
   tests/               backend tests and recorded fixtures
   requirements.txt     pinned runtime dependencies
@@ -223,7 +223,7 @@ docs/
   research/            Phase 1 and 2 research notes and references
   feasibility/         requirements, decisions, risks, spikes and results
   evidence/            evidence data model, PROV mapping, synthetic data notes
-  decision/            decision data model, policy rules
+  decision/            decision data model, policy rules, input assembly, pipeline
   testing/             test notes and results, generated evidence evaluation
 ```
 
