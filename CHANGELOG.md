@@ -83,3 +83,4 @@ All notable changes are recorded here.
 - Added the outcome, attribution and recalibration audit stages through a table rebuild migration, with a populated-database chain check (Issue #166).
 - Added outcome ingestion with a versioned correctness rule, pending count and API (Issue #167).
 - Recalibrated the confidence buckets from outcomes exactly once per decision, with a new calibrator version and an audit event per change (Issue #168).
+- Added deterministic error attribution by replaying the decision with corrected inputs (Issue #169).
