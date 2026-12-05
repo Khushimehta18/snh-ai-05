@@ -38,3 +38,4 @@ All notable changes are recorded here.
 - Opened the Phase 4 Evidence Issues #77 to #87 and added the evidence data model: migration, typed records, append-only guards and PROV mapping (Issue #77).
 - Added the evidence repository: canonical content hash, transactional writes, status history, interpretations and edges (Issue #78).
 - Added the seeded synthetic data generator with planted labels, a stored fixture of 300 applications and notes (Issue #79).
+- Added the application and evidence ingestion API with atomic storage, a source reliability proposal table and startup migrations (Issue #80).
