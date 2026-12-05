@@ -67,3 +67,4 @@ All notable changes are recorded here.
 - Added confidence safeguards tests: injected and clean twins, text claims, interpretations and a source check show findings and confidence read no free text or model output (Issue #127).
 - Added the confidence and conflict detection evaluation script and generated report on two seeds, with baselines and simulated outcomes labelled (Issue #128).
 - Documented the confidence mechanism, detectors, thresholds as proposals, API and run examples; added Phase 6 test notes (Issue #129).
+- Recorded Phase 6 completion (Issue #130).
