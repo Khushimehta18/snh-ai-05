@@ -47,11 +47,42 @@ flowchart LR
     R --> G[GET graph: evidence, status, edges]
 ```
 
-The model is only used in the Extract step and never decides anything. Other components (decision engine, confidence, audit trail, feedback, attribution) are not built yet. Table design: `docs/evidence/data-model.md`.
+The model is only used in the Extract step and never decides anything. Table design: `docs/evidence/data-model.md`.
+
+Decision flow as built in Phase 5:
+
+```mermaid
+flowchart LR
+    E[(Verified evidence)] --> A[Assemble: verified only, list missing documents]
+    A --> P[Rules: required documents, loan to income, minimum income]
+    P --> D{Precedence}
+    D -->|missing evidence| F[REFER]
+    D -->|hard rule failed| J[REJECT]
+    D -->|all passed| Y[APPROVE]
+    F --> S[(decision and rule_result, append-only)]
+    J --> S
+    Y --> S
+    S -.->|facts only, no evidence text| M[LLM drafts explanation]
+    M -.-> X[(decision_explanation)]
+```
+
+Solid arrows are the decision path; dotted arrows are the explanation, which nothing in the decision path reads. Confidence, audit trail, feedback and attribution are not built yet.
 
 ## Decision workflow
 
-A decision is made in three steps (Phase 5, partly built): assemble the input from verified evidence, evaluate the versioned rules, apply a fixed precedence. Missing required evidence gives REFER, a failed hard rule gives REJECT, otherwise APPROVE; every rule result is kept. The pipeline in `backend/app/decision/pipeline.py` is a pure function and the model is not involved. Over the API: `POST /applications/{id}/decision` (optional `as_of` date) stores a decision with its rule results, `GET /applications/{id}/decision` returns the latest and `GET /applications/{id}/decisions` the history. Use it after `POST /applications` and `POST /applications/{id}/verify`; unverified evidence counts as missing, so the result is REFER. Details: `docs/decision/pipeline.md`; thresholds are proposals pending review (`docs/decision/policy-rules.md`).
+Phase 5 built the decision engine. A decision is made in three steps: assemble the input from verified evidence (raw and rejected evidence is excluded and counts as missing), evaluate the versioned rules, apply a fixed precedence. The pipeline in `backend/app/decision/pipeline.py` is a pure function with no model, clock or randomness, so the same stored input, date and rules version give the same decision. Every rule result is stored with the decision, and a new run adds a new decision and keeps the earlier ones.
+
+| Rule | Kind | Passes when | Proposed threshold |
+|---|---|---|---|
+| `required_documents` | completeness | payslip, bank statement and identity document are all verified | three documents |
+| `loan_to_income` | hard | requested amount divided by stated income is at most the limit | 0.5 |
+| `min_income` | hard | stated income is at least the minimum | 30000 |
+
+**The thresholds are proposals by the project, not measured and not from any lender, pending review by the contributor** (`backend/app/policy/rules_v1.json` says so). Precedence: a failed completeness rule gives REFER even if a hard rule also fails, a rule that cannot be applied gives REFER, a failed hard rule gives REJECT, otherwise APPROVE. The label is REFER (send to a person), not NEEDS_REVIEW.
+
+The engine reads the stated income and amount and the document checklist. It does not compare the stated income with bank figures, and it does not detect stale or duplicate documents; that is Phase 6. Until then an application like scenario S2 (bank income far below stated income) is approved. In the synthetic evaluation, 97 of 172 and 100 of 161 approvals on the two seeds carried such a planted problem (simulated). Nothing here says approvals are sound or measures lending accuracy.
+
+Free text in evidence cannot change a decision: no rule or input field reads it (`docs/decision/safeguards.md`). After a decision, the model can draft a short explanation from structured decision facts only; it is stored apart and never read by the rules (`docs/decision/explanation.md`, not yet exposed through the API). Details: `docs/decision/data-model.md`, `input-assembly.md`, `policy-rules.md`, `pipeline.md`, `api.md`.
 
 ## AI approach
 
@@ -157,6 +188,9 @@ The frontend dev server proxies `/health` to the backend on port 8000 and shows 
 | `GET /applications/{id}/graph` | the application, its evidence (status, reliability, interpretations) and edges |
 | `POST /applications/{id}/verify` | run the deterministic checks on every raw item; returns status and reason per item, and whether this call changed it |
 | `GET /applications/{id}/evidence` | the stored evidence with source time, receipt time, content hash, current status, source reliability and its basis |
+| `POST /applications/{id}/decision` | run the decision on the verified evidence and store it with every rule result; optional body `{"as_of": "2026-12-05"}`, default today (UTC); returns 201 |
+| `GET /applications/{id}/decision` | the latest decision, or 404 if none |
+| `GET /applications/{id}/decisions` | every decision of the application, oldest first |
 
 A submission is stored in one transaction: all of it or nothing. Every document arrives with status `raw`. The client cannot set the injection flag or a status. Identical content within one application is stored once and reported with `created: false`. Source reliability comes from a proposal table (`backend/app/evidence/reliability.py`), not from the client. Every error response has the shape `{"error": {"code": "...", "message": "...", "details": ...}}`: 422 `validation_error`, 404 `not_found`, 500 `storage_error` or `internal_error`.
 
@@ -169,6 +203,14 @@ curl -s -X POST http://127.0.0.1:8000/applications -H 'content-type: application
                  "source_timestamp": "2026-11-20", "source": {"name": "Acme payroll", "source_type": "payslip"}}]}'
 ```
 
+To get a decision, submit all three required documents (payslip, bank statement, identity document), verify, then decide. With only the payslip above the result is REFER (missing evidence):
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/applications/1/verify
+curl -s -X POST http://127.0.0.1:8000/applications/1/decision -H 'content-type: application/json' -d '{"as_of": "2026-12-05"}'
+curl -s http://127.0.0.1:8000/applications/1/decision
+```
+
 ## Testing
 
 One command runs everything in the same order as CI (needs the installation steps above):
@@ -177,11 +219,11 @@ One command runs everything in the same order as CI (needs the installation step
 ./scripts/check.sh
 ```
 
-It runs the manifest check, the 17 phase gate tests, ruff, mypy, the backend tests, and the frontend lint, build and tests. Pieces can be run alone: `python3 -I -m unittest discover -s tests` (gate scripts), `.venv/bin/python -W ignore -m unittest discover -s backend/tests -t .` (backend), `cd frontend && npm test` (frontend). Results and coverage notes are in `docs/testing/`. The evidence evaluation (injection flag, ingestion, extraction) is produced by `scripts/evaluate_evidence.py`, which replays recorded model answers by default (no network); `--live` calls Gemini with the key from `.env` on synthetic text and re-records. Results: `docs/testing/evidence-evaluation.md`. The decision evaluation is produced by `scripts/evaluate_decisions.py` (no model, no network) and reports agreement with an independent calculation on two seeds, the majority-class baseline, missing-information recall, determinism and the quantified Phase 6 limitation: `docs/testing/decision-evaluation.md` (simulated data).
+It runs the manifest check, the 17 phase gate tests, ruff, mypy, the backend tests, and the frontend lint, build and tests. Pieces can be run alone: `python3 -I -m unittest discover -s tests` (gate scripts), `.venv/bin/python -W ignore -m unittest discover -s backend/tests -t .` (backend), `cd frontend && npm test` (frontend). Results and coverage notes are in `docs/testing/`. The decision engine test notes are in `docs/testing/decision-engine-tests.md`. The evidence evaluation (injection flag, ingestion, extraction) is produced by `scripts/evaluate_evidence.py`, which replays recorded model answers by default (no network); `--live` calls Gemini with the key from `.env` on synthetic text and re-records. Results: `docs/testing/evidence-evaluation.md`. The decision evaluation is produced by `scripts/evaluate_decisions.py` (no model, no network) and reports agreement with an independent calculation on two seeds, the majority-class baseline, missing-information recall, determinism and the quantified Phase 6 limitation: `docs/testing/decision-evaluation.md` (simulated data).
 
 ## Evaluation metrics
 
-Pending. Filled in by the phase that implements it.
+Decision engine (simulated, synthetic data, two seeds of 310 applications each, `docs/testing/decision-evaluation.md`): agreement with an independent calculation 310 of 310 on both seeds against a majority-class baseline of 55% and 52%; every planted missing document referred; no decision differed between two identical runs. The agreement checks the wiring because both sides use the same proposed thresholds. Evidence engine results are in `docs/testing/evidence-evaluation.md`. Confidence, calibration and outcome metrics come in later phases.
 
 ## Benchmarks
 
@@ -192,6 +234,7 @@ No measurements exist yet. Results will be labeled measured, estimated, simulate
 Each command below was run against a local server (`.venv/bin/uvicorn backend.app.main:app --factory --port 8000`) on 2026-12-05.
 
 - Submit, then verify, then read the graph, using the `curl` example in API overview: the submission returned `201` with `created: true` and a 64 character hash, `POST /applications/1/verify` returned `verified` with reason "schema, required fields, timestamp and hash checks passed", and `GET /applications/1/graph` showed one verified payslip with reliability 0.7 and no edges.
+- Decide: submitted an application with a payslip, bank statement and identity document (income 60000, amount 20000), `POST /applications/1/verify` returned 200, `POST /applications/1/decision` with `{"as_of": "2026-12-05"}` returned 201 APPROVE with reason code `all_rules_passed` and three passing rule results, `GET /applications/1/decision` returned 200, `GET /applications/1/decisions` listed one decision and `POST /applications/9/decision` returned 404 `not_found`. Run on 2026-12-06 against uvicorn on a temporary database. Other labels from the core scenarios on a real server: S3 (no bank statement) REFER `missing_evidence`; S1 with a 50000 request REJECT `hard_rule_failed`.
 - Rewrite the synthetic fixture: `.venv/bin/python -m backend.app.evidence.generator` (output identical to the committed file).
 - Rebuild the evaluation report from recorded answers, no network: `PYTHONPATH=. .venv/bin/python scripts/evaluate_evidence.py` (output identical to the committed report). Add `--live` to call Gemini again; this needs `GEMINI_API_KEY` in `.env` and sends synthetic text only.
 
