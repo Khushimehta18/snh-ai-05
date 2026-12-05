@@ -39,7 +39,6 @@ class Accuracy(_Frozen):
     right: int
     rate: float | None
     by_label: dict[str, LabelAccuracy]
-    baseline_always_right_rate: float | None  # "always predict the more common verdict" accuracy, for scale
 
 
 class BeforeAfter(_Frozen):
@@ -77,7 +76,6 @@ def accuracy(rows: Sequence[Row]) -> Accuracy:
     return Accuracy(
         n=n, right=right, rate=right / n if n else None,
         by_label={k: LabelAccuracy(n=len(v), right=sum(v), rate=sum(v) / len(v)) for k, v in sorted(by.items())},
-        baseline_always_right_rate=max(right, n - right) / n if n else None,
     )
 
 
