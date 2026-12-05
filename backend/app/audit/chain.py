@@ -15,6 +15,7 @@ chain does not fork.
 import hashlib
 import json
 import sqlite3
+from collections.abc import Sequence
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -125,3 +126,32 @@ def verify_chain(db: sqlite3.Connection) -> ChainResult:
             return ChainResult(ok=False, checked=expected - 1, first_broken_sequence=sequence, reason="link_broken")
         previous, last_id, expected = row["record_hash"], row["id"], expected + 1
     return ChainResult(ok=True, checked=len(rows))
+
+
+def verify_events(events: Sequence[AuditEvent]) -> ChainResult:
+    """Offline check of events taken from an export, which may skip events of other decisions.
+
+    Each event must hash correctly on its own, sequence numbers must increase, and consecutive sequence numbers must
+    link. It cannot see removed events between gaps, or removal at the ends: compare the export head with the anchor.
+    """
+    previous: AuditEvent | None = None
+    for checked, event in enumerate(events):
+        if previous is not None and event.sequence <= previous.sequence:
+            return ChainResult(ok=False, checked=checked, first_broken_sequence=event.sequence, reason="order_changed")
+        again = record_hash(
+            event.previous_hash, event.payload_hash, event.stage.value, event.sequence, event.application_id,
+            event.decision_id,
+        )
+        try:
+            digest = payload_hash(event.payload)
+        except (ValueError, TypeError):
+            digest = ""
+        if digest != event.payload_hash or again != event.record_hash:
+            return ChainResult(
+                ok=False, checked=checked, first_broken_sequence=event.sequence, reason="payload_changed"
+            )
+        adjacent = previous is not None and event.sequence == previous.sequence + 1
+        if previous is not None and adjacent and event.previous_hash != previous.record_hash:
+            return ChainResult(ok=False, checked=checked, first_broken_sequence=event.sequence, reason="link_broken")
+        previous = event
+    return ChainResult(ok=True, checked=len(events))
