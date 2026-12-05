@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0 to 7 complete (setup, research, feasibility, foundation, evidence engine, decision engine, conflict detection and confidence, audit trail); Phase 8 (outcome feedback and error attribution) is built and awaits its completion record. Evidence handling, a rule-based decision engine (APPROVE, REJECT or REFER), deterministic conflict, stale and duplicate detection, and evidence and decision confidence exist and are tested on synthetic data. All thresholds, penalties and calibrator settings are proposals pending the contributor's review, and no confidence has been calibrated on real outcomes (none exist). Each decision leaves a hash-chained audit trail (tamper evidence only), and simulated outcomes recalibrate confidence and attribute wrong decisions to a cause. Sections marked pending are filled in as phases complete.
+> Status: Phases 0 to 8 complete (setup, research, feasibility, foundation, evidence engine, decision engine, conflict detection and confidence, audit trail); Phase 8 (outcome feedback and error attribution) is complete. Evidence handling, a rule-based decision engine (APPROVE, REJECT or REFER), deterministic conflict, stale and duplicate detection, and evidence and decision confidence exist and are tested on synthetic data. All thresholds, penalties and calibrator settings are proposals pending the contributor's review, and no confidence has been calibrated on real outcomes (none exist). Each decision leaves a hash-chained audit trail (tamper evidence only), and simulated outcomes recalibrate confidence and attribute wrong decisions to a cause. Sections marked pending are filled in as phases complete.
 
 ## Overview
 
