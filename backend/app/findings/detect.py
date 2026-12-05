@@ -105,3 +105,43 @@ def temporal_conflicts(data: DecisionInput) -> list[NewFinding]:
 
 def detect_conflicts(data: DecisionInput, income_tolerance: float) -> list[NewFinding]:
     return [*income_conflicts(data, income_tolerance), *employer_conflicts(data), *temporal_conflicts(data)]
+
+
+def stale_documents(data: DecisionInput, max_age_days: int) -> list[NewFinding]:
+    """Documents older than the limit at the as-of date. Exactly the limit is still fresh.
+
+    Severity is low per document: whether a stale document makes the evidence unusable is decided by the freshness
+    rule of the decision, which can then count it as missing (Issue #122). A document dated after the as-of date is a
+    temporal conflict, not a stale one.
+    """
+    found: list[NewFinding] = []
+    for ev in data.used:
+        made = _document_date(ev)
+        if made is not None and (age := (data.as_of - made).days) > max_age_days:
+            found.append(_finding(
+                data, FindingKind.STALE, Severity.LOW, (ev.evidence_id,), document=ev.doc_type,
+                document_date=made.isoformat(), age_days=age, max_age_days=max_age_days,
+            ))
+    return found
+
+
+def duplicate_documents(data: DecisionInput) -> list[NewFinding]:
+    """Two verified documents of the same type with identical, non-empty structured content under different ids.
+
+    Exact copies (same content and same text) are already stored once, so this finds the same facts arriving in
+    differently worded documents. Low severity and no effect on the decision: a repeat adds no support, which the
+    evidence confidence may reflect later.
+    """
+    found: list[NewFinding] = []
+    for a, b in combinations(data.used, 2):
+        if a.doc_type == b.doc_type and a.content and a.content == b.content:
+            found.append(_finding(
+                data, FindingKind.DUPLICATE, Severity.LOW, (a.evidence_id, b.evidence_id), document=a.doc_type,
+                content=a.content,
+            ))
+    return found
+
+
+def detect_all(data: DecisionInput, income_tolerance: float, max_age_days: int) -> list[NewFinding]:
+    return [*detect_conflicts(data, income_tolerance), *stale_documents(data, max_age_days),
+            *duplicate_documents(data)]
