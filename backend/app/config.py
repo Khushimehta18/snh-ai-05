@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     policy_config_path: str = ""  # empty means the packaged rules_v2.json as the default rules version
     confidence_config_path: str = ""  # empty means the packaged confidence_v1.json
     calibrator_config_path: str = ""  # empty means the packaged calibrator_v1.json
+    audit_head_path: str = ""  # empty means <database_path>.audit-head; not used for an in-memory database
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
 
