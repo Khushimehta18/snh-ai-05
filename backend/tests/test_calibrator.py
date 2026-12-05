@@ -19,7 +19,7 @@ from backend.app.confidence.config import (
     load_calibrator_config,
 )
 from backend.app.confidence.evidence import EvidenceConfidence
-from backend.app.confidence.models import CalibrationState, ConfidenceComponents
+from backend.app.confidence.models import CalibrationState, ConfidenceComponents, NewConfidence
 from backend.app.confidence.repository import append_state, latest_state
 from backend.app.db.connection import connect
 from backend.app.db.migrate import apply_migrations
@@ -129,6 +129,13 @@ class DecisionConfidenceTests(unittest.TestCase):
         again = posterior_mean(rec.prior_alpha, rec.prior_beta, rec.bucket_correct, rec.bucket_total)
         self.assertAlmostEqual(again, rec.decision_confidence)
         self.assertFalse(rec.calibrated)
+
+    def test_a_serialised_record_reads_back_including_the_computed_flag(self) -> None:
+        e = ev(0.9)
+        rec = to_record(7, e, decision_confidence("APPROVE", e, None, CFG))
+        again = NewConfidence.model_validate(json.loads(rec.model_dump_json()))
+        self.assertEqual(again, rec)
+        self.assertFalse(again.calibrated)
 
     def test_module_has_no_model_input(self) -> None:
         text = Path("backend/app/confidence/calibrator.py").read_text().split('"""', 2)[2]
