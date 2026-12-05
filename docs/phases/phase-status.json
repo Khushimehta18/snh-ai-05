@@ -114,13 +114,13 @@
     },
     "7": {
       "name": "Audit Trail",
-      "status": "in_progress",
+      "status": "complete",
       "depends_on": [
         6
       ],
       "milestone": 8,
       "required_issues": [143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153],
-      "completion_record": null
+      "completion_record": "docs/phases/phase-7-completion.md"
     },
     "8": {
       "name": "Feedback",
