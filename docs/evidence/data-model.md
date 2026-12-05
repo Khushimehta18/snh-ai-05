@@ -34,5 +34,8 @@ The mapping is documented so a PROV export stays possible later; no export exist
 - **Status.** A new item gets a `raw` event ("ingested", actor `system:ingest`) in the same transaction. `record_status` appends events; the current status is the latest one and `status_history` returns all of them.
 - **Reading.** `get_evidence` and `list_evidence` return typed records with the current status; interpretations and edges have their own list functions.
 
+## Ingestion (Issue #80)
+`POST /applications` calls `ingest_application`, which stores the application, its sources and its documents in one transaction. A source row is reused when name, type, reliability and basis are identical and a new row is created when any differ (sources are append-only). Reliability comes from `backend/app/evidence/reliability.py`: payslip 0.7, bank statement 0.9, identity document 0.9, other 0.5. These are a proposal by the project, a judgment and not a measurement; the basis text is stored with each source row.
+
 ## Not in this Issue
-The ingestion API (#80), verification rules (#82) and edge routes (#84). Conflict, staleness and missing-field detection belong to Phase 6.
+Verification rules (#82), the injection flag (#81) and edge routes (#84). Conflict, staleness and missing-field detection belong to Phase 6.
