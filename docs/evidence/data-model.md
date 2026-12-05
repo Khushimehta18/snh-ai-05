@@ -37,5 +37,8 @@ The mapping is documented so a PROV export stays possible later; no export exist
 ## Ingestion (Issue #80)
 `POST /applications` calls `ingest_application`, which stores the application, its sources and its documents in one transaction. A source row is reused when name, type, reliability and basis are identical and a new row is created when any differ (sources are append-only). Reliability comes from `backend/app/evidence/reliability.py`: payslip 0.7, bank statement 0.9, identity document 0.9, other 0.5. These are a proposal by the project, a judgment and not a measurement; the basis text is stored with each source row.
 
+## Verification (Issue #82)
+`backend/app/evidence/verify.py` moves evidence from `raw` to `verified` or `rejected` by deterministic rules, and appends a status event with the reason and actor `system:verify-v1`. Rules: supported document type (payslip, bank statement, identity document); payslips and bank statements need a positive numeric `income`; the source time is a valid ISO 8601 date, not after the receipt time and not before 2000-01-01 (a judgment); the stored hash matches the content. All failures are listed in the reason. Free text is never read, so text cannot influence the result, and documents are never compared with each other: conflicts, stale documents and missing documents are valid evidence and are Phase 6 findings. A second run changes nothing. `POST /applications/{id}/verify` runs it for an application. Evidence reads now include the source name, reliability and the basis for it.
+
 ## Not in this Issue
-Verification rules (#82), the injection flag (#81) and edge routes (#84). Conflict, staleness and missing-field detection belong to Phase 6.
+Extraction (#83) and the edge routes (#84). Conflict, staleness and missing-field detection belong to Phase 6.
