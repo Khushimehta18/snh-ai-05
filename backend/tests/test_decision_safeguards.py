@@ -124,7 +124,11 @@ class AbstentionTests(unittest.TestCase):
         raw = store_synthetic(db, next(a for a in g.core_scenarios() if a.key == "S1"), verify=False)
         self.assertEqual(decide(assemble(db, raw, CFG, AS_OF), CFG).label, Label.REFER)
         app_id = repo.add_application(db, NewApplication(stated_income=60000, requested_amount=20000))
-        items = (("payslip", {"income": -5}), ("bank_statement", {"income": 5000}), ("id_document", {}))
+        items: list[tuple[str, dict[str, object]]] = [
+            ("payslip", {"income": -5}),
+            ("bank_statement", {"income": 5000}),
+            ("id_document", {}),
+        ]
         for doc_type, content in items:
             src = repo.add_source(db, source_for(doc_type, doc_type))
             repo.add_evidence(db, app_id, src, doc_type, content, "2026-11-20", "x")
