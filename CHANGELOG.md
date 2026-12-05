@@ -43,3 +43,4 @@ All notable changes are recorded here.
 - Added deterministic evidence verification (raw to verified or rejected with reason and actor), the verify endpoint, and reliability in evidence reads (Issue #82).
 - Added LLM-assisted field extraction stored as model interpretations, the versioned prompt extract-evidence-v1, and recorded Gemini answers for the core scenarios (Issue #83).
 - Added evidence edge storage endpoint and the evidence graph read endpoint (Issue #84).
+- Added the evidence evaluation script and report: injection flag miss rate, ingestion failures and live Gemini extraction accuracy against a regex baseline on synthetic data (Issue #85).
