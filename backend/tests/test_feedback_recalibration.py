@@ -21,7 +21,7 @@ from backend.app.evidence import generator as g
 from backend.app.evidence.seed import store_synthetic
 from backend.app.feedback.config import load_outcome_rules
 from backend.app.feedback.models import NewOutcome, Observed, ReportedBy
-from backend.app.feedback.outcomes import ingest_outcome
+from backend.app.feedback.outcomes import IngestResult, ingest_outcome
 from backend.app.feedback.recalibrate import apply_outcome
 from backend.app.main import create_app
 from backend.app.policy.config import V2_CONFIG_PATH, load_config
@@ -32,6 +32,10 @@ CONF = load_confidence_config()
 POLICY = load_config(V2_CONFIG_PATH)
 RULES = load_outcome_rules()
 AS_OF = date(2026, 12, 5)
+
+
+def ingest(db: sqlite3.Connection, new: NewOutcome) -> IngestResult:
+    return ingest_outcome(db, new, RULES, CAL, {POLICY.version: POLICY}, POLICY)
 
 
 def state(correct: int, total: int) -> CalibrationState:
@@ -70,7 +74,7 @@ class DatabaseTests(unittest.TestCase):
 
     def test_one_outcome_changes_one_bucket_by_one_observation(self) -> None:
         d = self.decide(0)  # S1 APPROVE
-        result = ingest_outcome(self.db, outcome(d, "repaid"), RULES, CAL)
+        result = ingest(self.db, outcome(d, "repaid"))
         rc = result.recalibration
         assert rc is not None
         self.assertEqual((rc.before_correct, rc.before_total, rc.after_correct, rc.after_total), (0, 0, 1, 1))
@@ -84,17 +88,17 @@ class DatabaseTests(unittest.TestCase):
 
     def test_the_next_decision_in_the_bucket_is_calibrated_from_the_count(self) -> None:
         d = self.decide(0)
-        ingest_outcome(self.db, outcome(d, "defaulted"), RULES, CAL)
+        ingest(self.db, outcome(d, "defaulted"))
         again = self.decide(0)
         sql = "SELECT bucket_correct, bucket_total FROM confidence_record WHERE decision_id = ?"
         self.assertEqual(tuple(self.db.execute(sql, (again,)).fetchone()), (0, 1))
 
     def test_a_repeat_report_changes_nothing(self) -> None:
         d = self.decide(0)
-        first = ingest_outcome(self.db, outcome(d, "repaid"), RULES, CAL)
+        first = ingest(self.db, outcome(d, "repaid"))
         before = self.db.execute("SELECT COUNT(*) FROM calibration_state").fetchone()[0]
         events = len(list_events(self.db))
-        second = ingest_outcome(self.db, outcome(d, "repaid"), RULES, CAL)
+        second = ingest(self.db, outcome(d, "repaid"))
         assert first.recalibration and second.recalibration
         self.assertFalse(second.recalibration.changed)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM calibration_state").fetchone()[0], before)
@@ -102,12 +106,12 @@ class DatabaseTests(unittest.TestCase):
 
     def test_a_correction_changes_the_bucket_by_the_difference_only(self) -> None:
         d = self.decide(0)
-        ingest_outcome(self.db, outcome(d, "defaulted"), RULES, CAL)  # wrong: (0, 1)
-        fixed = ingest_outcome(self.db, outcome(d, "repaid"), RULES, CAL)  # now right: (1, 1)
+        ingest(self.db, outcome(d, "defaulted"))  # wrong: (0, 1)
+        fixed = ingest(self.db, outcome(d, "repaid"))  # now right: (1, 1)
         rc = fixed.recalibration
         assert rc is not None
         self.assertEqual((rc.after_correct, rc.after_total, rc.calibrator_version), (1, 1, "beta-bernoulli-v1+r2"))
-        back = ingest_outcome(self.db, outcome(d, "defaulted"), RULES, CAL).recalibration
+        back = ingest(self.db, outcome(d, "defaulted")).recalibration
         assert back is not None
         self.assertEqual((back.after_correct, back.after_total), (0, 1))
 
@@ -118,7 +122,7 @@ class DatabaseTests(unittest.TestCase):
             observed = "repaid" if index == 0 else ("reviewer_reject" if index == 1 else None)
             if observed is None:
                 continue
-            rc = ingest_outcome(self.db, outcome(d, observed), RULES, CAL).recalibration
+            rc = ingest(self.db, outcome(d, observed)).recalibration
             assert rc is not None
             versions.append(rc.calibrator_version)
         self.assertEqual(versions, ["beta-bernoulli-v1+r1", "beta-bernoulli-v1+r2"])
@@ -127,7 +131,7 @@ class DatabaseTests(unittest.TestCase):
         d = self.decide(0)
         self.db.execute("DROP TRIGGER confidence_record_no_delete")
         self.db.execute("DELETE FROM confidence_record")
-        result = ingest_outcome(self.db, outcome(d, "repaid"), RULES, CAL)
+        result = ingest(self.db, outcome(d, "repaid"))
         self.assertIsNone(result.recalibration)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM calibration_state").fetchone()[0], 0)
 
@@ -136,7 +140,7 @@ class DatabaseTests(unittest.TestCase):
         events = len(list_events(self.db))
         with mock.patch("backend.app.feedback.outcomes.record", side_effect=[None, sqlite3.IntegrityError("boom")]):
             with self.assertRaises(DatabaseError):
-                ingest_outcome(self.db, outcome(d, "repaid"), RULES, CAL)
+                ingest(self.db, outcome(d, "repaid"))
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM outcome").fetchone()[0], 0)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM calibration_state").fetchone()[0], 0)
         self.assertEqual(len(list_events(self.db)), events)
@@ -150,7 +154,7 @@ class RuleAndModelIsolationTests(unittest.TestCase):
         before = (POLICY.model_dump(), CAL.model_dump(), CONF.model_dump(), RULES.model_dump())
         for app in g.core_scenarios()[:2]:
             d = run_decision(db, store_synthetic(db, app), POLICY, POLICY, CONF, CAL, AS_OF).id
-            ingest_outcome(db, outcome(d, "repaid" if app.key == "S1" else "reviewer_reject"), RULES, CAL)
+            ingest(db, outcome(d, "repaid" if app.key == "S1" else "reviewer_reject"))
         self.assertEqual(before, (POLICY.model_dump(), CAL.model_dump(), CONF.model_dump(), RULES.model_dump()))
 
     def test_the_recalibration_source_does_not_read_text_or_models(self) -> None:
