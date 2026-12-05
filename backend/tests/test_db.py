@@ -10,7 +10,7 @@ from backend.app.db.migrate import apply_migrations
 class MigrationTests(unittest.TestCase):
     def test_fresh_database_gets_schema(self) -> None:
         db = connect(":memory:")
-        self.assertEqual(apply_migrations(db), ["0001_smoke.sql"])
+        self.assertEqual(apply_migrations(db), ["0001_smoke.sql", "0002_evidence.sql"])
         db.execute("INSERT INTO smoke(note) VALUES ('x')")
         self.assertEqual(db.execute("SELECT COUNT(*) FROM smoke").fetchone()[0], 1)
 
@@ -18,7 +18,7 @@ class MigrationTests(unittest.TestCase):
         db = connect(":memory:")
         apply_migrations(db)
         self.assertEqual(apply_migrations(db), [])
-        self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0], 1)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0], 2)
 
     def test_failed_migration_rolls_back_and_raises(self) -> None:
         with tempfile.TemporaryDirectory() as d:
