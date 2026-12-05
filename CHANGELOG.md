@@ -47,3 +47,4 @@ All notable changes are recorded here.
 - Documented the evidence engine: diagram, README sections, test notes (Issue #86).
 - Recorded Phase 4 completion (Issue #87).
 - Opened the Phase 5 Decision Engine Issues #99 to #108 and added the decision data model: migration, typed records and append-only guards (Issue #99).
+- Added the policy rule registry and versioned configuration: loan-to-income, minimum income and required documents, with thresholds marked as proposals pending review (Issue #100).
