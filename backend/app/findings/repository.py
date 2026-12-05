@@ -14,7 +14,8 @@ EDGE_FOR = {
 }
 
 
-def _store(db: sqlite3.Connection, findings: list[NewFinding]) -> None:
+def insert_findings(db: sqlite3.Connection, findings: list[NewFinding]) -> None:
+    """Insert without opening a transaction, so a caller can store findings with a decision atomically."""
     for f in findings:
         db.execute(
             "INSERT OR IGNORE INTO finding(application_id, kind, severity, evidence_ids, evidence_key, details, "
@@ -36,7 +37,7 @@ def _store(db: sqlite3.Connection, findings: list[NewFinding]) -> None:
 
 def add_findings(db: sqlite3.Connection, findings: list[NewFinding]) -> None:
     """Store findings and the edges they imply in one transaction; already stored ones are skipped."""
-    _run(db, lambda: _store(db, findings))
+    _run(db, lambda: insert_findings(db, findings))
 
 
 def list_findings(db: sqlite3.Connection, application_id: int, as_of: date | None = None) -> list[FindingRecord]:

@@ -7,32 +7,34 @@ from backend.app.decision.models import DecisionRecord, NewDecision, RuleResult
 from backend.app.evidence.repository import _rows, _run
 
 
-def add_decision(db: sqlite3.Connection, decision: NewDecision) -> int:
-    def work() -> int:
-        cur = db.execute(
-            "INSERT INTO decision(application_id, label, reason_code, reason, rules_version, as_of, snapshot) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+def insert_decision(db: sqlite3.Connection, decision: NewDecision) -> int:
+    """Insert without opening a transaction, so a caller can store a decision with its other rows atomically."""
+    cur = db.execute(
+        "INSERT INTO decision(application_id, label, reason_code, reason, rules_version, as_of, snapshot) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (
+            decision.application_id, decision.label.value, decision.reason_code, decision.reason,
+            decision.rules_version, decision.as_of.isoformat(), json.dumps(decision.snapshot, sort_keys=True),
+        ),
+    )
+    decision_id = cur.lastrowid
+    assert decision_id is not None
+    db.executemany(
+        "INSERT INTO rule_result(decision_id, rule_id, rule_version, outcome, inputs, explanation) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        [
             (
-                decision.application_id, decision.label.value, decision.reason_code, decision.reason,
-                decision.rules_version, decision.as_of.isoformat(), json.dumps(decision.snapshot, sort_keys=True),
-            ),
-        )
-        decision_id = cur.lastrowid
-        assert decision_id is not None
-        db.executemany(
-            "INSERT INTO rule_result(decision_id, rule_id, rule_version, outcome, inputs, explanation) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            [
-                (
-                    decision_id, r.rule_id, r.rule_version, r.outcome.value,
-                    json.dumps(r.inputs, sort_keys=True), r.explanation,
-                )
-                for r in decision.rule_results
-            ],
-        )
-        return decision_id
+                decision_id, r.rule_id, r.rule_version, r.outcome.value,
+                json.dumps(r.inputs, sort_keys=True), r.explanation,
+            )
+            for r in decision.rule_results
+        ],
+    )
+    return decision_id
 
-    return _run(db, work)
+
+def add_decision(db: sqlite3.Connection, decision: NewDecision) -> int:
+    return _run(db, lambda: insert_decision(db, decision))
 
 
 def _record(db: sqlite3.Connection, row: sqlite3.Row) -> DecisionRecord:
