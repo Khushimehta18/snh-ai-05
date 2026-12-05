@@ -27,5 +27,12 @@ Valid JSON content, 64-character hash, known status and relation values, reliabi
 
 The mapping is documented so a PROV export stays possible later; no export exists.
 
+## Repository (Issue #78)
+`backend/app/evidence/repository.py` is the only place with evidence SQL. Every write is one transaction and a failure leaves no partial rows.
+- **Content hash.** SHA-256 of the canonical JSON of the content plus the free text with whitespace collapsed (sorted keys, no layout whitespace). Source and timestamps are not part of the hash.
+- **Duplicates.** Content already stored for an application is not stored again: `add_evidence` returns the existing id and `created=False`. The Issue text said exact duplicates would be linked; with one row there is nothing to link, and the unique rule from #77 forbids a second row, so the returned id is the link. `duplicates` edges stay available for the near-duplicate cases Phase 6 detects (different content, same document).
+- **Status.** A new item gets a `raw` event ("ingested", actor `system:ingest`) in the same transaction. `record_status` appends events; the current status is the latest one and `status_history` returns all of them.
+- **Reading.** `get_evidence` and `list_evidence` return typed records with the current status; interpretations and edges have their own list functions.
+
 ## Not in this Issue
-Writing and reading rows (Issue #78), ingestion API (#80), verification rules (#82). Conflict, staleness and missing-field detection belong to Phase 6.
+The ingestion API (#80), verification rules (#82) and edge routes (#84). Conflict, staleness and missing-field detection belong to Phase 6.
