@@ -1,5 +1,5 @@
 """Typed records for confidence (migration 0005). The components stay separate fields, never one blended number."""
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 
 class _Record(BaseModel):
@@ -32,6 +32,7 @@ class NewConfidence(_Record):
         if self.bucket_total < self.bucket_correct:
             raise ValueError("bucket_total cannot be less than bucket_correct")
 
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def calibrated(self) -> bool:
         """False until at least one outcome has updated the bucket: the value is then the prior."""
