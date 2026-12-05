@@ -249,7 +249,7 @@ The frontend dev server proxies `/health` to the backend on port 8000 and shows 
 | `GET /applications/{id}/decision` | the latest decision with its confidence, or 404 if none |
 | `GET /applications/{id}/decisions` | every decision of the application, oldest first |
 | `GET /applications/{id}/findings` | the stored findings (kind, severity, evidence ids, details, detector version) |
-| `GET /decisions/{id}/audit` | the audit events of a decision in chain order |
+| `GET /decisions/{id}/audit` | the audit events of a decision in chain order; every audit read is itself logged as a `read` event |
 | `GET /decisions/{id}/audit/export` | JSON export (`audit-export-v1`) with the head hash, chain check, decision, confidence, findings and events |
 | `GET /audit/verify` | chain and anchor check; reports the first broken event or a truncated tail |
 

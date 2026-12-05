@@ -19,6 +19,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from backend.app.audit.chain import head
+from backend.app.audit.models import GENESIS_HASH
 from backend.app.evidence.repository import _rows
 
 log = logging.getLogger(__name__)
@@ -78,11 +79,36 @@ def read_anchor(path: Path) -> Anchor | None:
         raise ValueError(f"invalid anchor {str(path)!r}") from exc
 
 
+class AnchorConflict(Exception):
+    """The anchor file disagrees with the database, so it is not overwritten: overwriting would hide the difference."""
+
+
 def refresh_anchor(db: sqlite3.Connection, path: Path | None) -> Anchor | None:
-    """Write the committed head to the anchor file. Call after the transaction commits, never inside it."""
+    """Move the anchor forward to the committed head. Call after the transaction commits, never inside it.
+
+    The anchor only ever moves forward along the same chain. If the file is ahead of the database, holds another hash at
+    the same sequence, does not match the chain at its own sequence, or cannot be read, it is left as it is and
+    `AnchorConflict` is raised, so that verification keeps reporting the difference. (Writing the current head over it
+    would turn removed events into a chain that verifies.) To start a new anchor deliberately, delete the file.
+    """
     if path is None:
         return None
     sequence, head_hash = head(db)
+    try:
+        existing = read_anchor(path)
+    except ValueError as exc:
+        raise AnchorConflict(str(exc)) from exc
+    if existing is not None:
+        if existing.sequence > sequence:
+            raise AnchorConflict("anchor is ahead of the database")
+        if existing.sequence == sequence:
+            if existing.head_hash != head_hash:
+                raise AnchorConflict("anchor has another hash at the same sequence")
+            return existing
+        known = _rows(db, "SELECT record_hash FROM audit_event WHERE sequence = ?", (existing.sequence,))
+        expected = known[0]["record_hash"] if known else (GENESIS_HASH if existing.sequence == 0 else None)
+        if expected != existing.head_hash:
+            raise AnchorConflict("anchor does not match the chain at its own sequence")
     anchor = Anchor(sequence=sequence, head_hash=head_hash)
     write_anchor(path, anchor)
     return anchor
@@ -114,11 +140,11 @@ def verify_with_anchor(db: sqlite3.Connection, path: Path | None) -> AnchorResul
 
 
 def refresh_after_commit(db: sqlite3.Connection, path: Path | None) -> bool:
-    """Refresh the anchor once a transaction has committed. A failed write is logged, not raised: the events are stored,
-    and verification then reports `anchor_behind` until the anchor is written again."""
+    """Refresh the anchor once a transaction has committed. A failed write or a conflict is logged, not raised: the
+    events are stored, and verification keeps reporting the difference (`anchor_behind`, `tail_truncated`, ...)."""
     try:
         refresh_anchor(db, path)
-    except OSError as exc:
-        log.error("could not write the audit anchor %s: %s", path, type(exc).__name__)
+    except (OSError, AnchorConflict) as exc:
+        log.error("audit anchor %s not updated: %s: %s", path, type(exc).__name__, exc)
         return False
     return True
