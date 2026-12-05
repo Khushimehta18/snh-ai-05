@@ -78,7 +78,7 @@ None selected yet.
 
 ## Database architecture
 
-SQLite, opened through `backend/app/db/connection.py`. Ordered SQL migrations in `backend/app/db/migrations/` are applied once each and recorded in a `schema_version` table by `backend/app/db/migrate.py`. Migration `0002` adds the evidence tables: `application`, `source`, `evidence`, `evidence_status_event`, `interpretation` and `edge`. They are append-only (a status change is a new event row), and model output is stored apart from evidence. The tables, rules and the mapping to W3C PROV are in `docs/evidence/data-model.md`. Nothing writes to them yet (Issue #78 adds the repository) and the app does not open a database yet. Tamper evidence through a hash chain comes in Phase 7.
+SQLite, opened through `backend/app/db/connection.py`. Ordered SQL migrations in `backend/app/db/migrations/` are applied once each and recorded in a `schema_version` table by `backend/app/db/migrate.py`. Migration `0002` adds the evidence tables: `application`, `source`, `evidence`, `evidence_status_event`, `interpretation` and `edge`. They are append-only (a status change is a new event row), and model output is stored apart from evidence. The tables, rules and the mapping to W3C PROV are in `docs/evidence/data-model.md`. `backend/app/evidence/repository.py` writes and reads them (canonical content hash, one transaction per write); the app does not open a database yet. Tamper evidence through a hash chain comes in Phase 7.
 
 ## Installation
 
