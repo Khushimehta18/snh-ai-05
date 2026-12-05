@@ -1,0 +1,7 @@
+{
+  "version": "evidence-conf-v1",
+  "status": "proposal pending contributor review",
+  "basis": "Penalties are proposals by the project (judgment, not measured). They only need to be below 1 and to rank a high-severity finding as worse than a low-severity one, so that the components can be built and tested on synthetic data. The contributor must review them before they are described as anything else.",
+  "conflict_penalty_high": 0.5,
+  "conflict_penalty_low": 0.9
+}
