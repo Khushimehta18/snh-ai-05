@@ -22,3 +22,18 @@ Added in Issue #144 (`backend/app/audit/chain.py`). Requirement FR12; decision D
 - Deleting the newest events: the remaining chain still verifies (spike 2). The external head hash of Issue #145 catches this; a test records the current behaviour.
 - A rewrite of every event with recomputed hashes, together with the external head hash.
 - Anything about whether the recorded decisions were correct.
+
+## External head hash (Issue #145, `backend/app/audit/anchor.py`)
+The chain alone cannot see the newest events removed (spike 2). After each committed append the head (sequence and record hash) is written to a separate file: `AUDIT_HEAD_PATH`, or `<DATABASE_PATH>.audit-head` when empty; an in-memory database has none. The file is replaced atomically (temporary file, fsync, rename) and is written after the commit, never inside the transaction, so a rolled back append leaves it unchanged.
+
+`verify_with_anchor` compares the file with the database:
+
+| Status | Meaning | ok |
+|---|---|---|
+| `ok` | same sequence and hash (or nothing chained yet and no file) | yes |
+| `tail_truncated` | the database ends before the anchor: newest events removed | no |
+| `head_mismatch` | same sequence but a different hash, or the anchor does not belong to this chain | no |
+| `anchor_behind` | the database has events the anchor does not know (for example a crash between commit and write); not trusted until the anchor is refreshed | no |
+| `anchor_missing`, `anchor_unreadable` | unverified; never reported as ok | no |
+
+Unit tests (temporary directory, triggers dropped): deleting the newest event, several newest events, rewriting the newest record hash, a missing or garbage file, a rolled back append. Limits: someone who can rewrite both the database and the file is not detected, and a file on the same disk is only as safe as that disk, so keep a copy elsewhere when it matters (the JSON export of Issue #148 prints the head). Writers that race, a crash between the commit and the anchor write, and a read-only file system are not tested beyond the `anchor_behind` case.
