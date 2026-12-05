@@ -84,3 +84,21 @@ class NewEdge(_Record):
         if self.from_evidence_id == self.to_evidence_id:
             raise ValueError("an edge cannot join evidence to itself")
         return self
+
+
+class EvidenceRecord(NewEvidence):
+    """Evidence as stored: adds the assigned id, receipt time and the current status (latest event)."""
+
+    id: int
+    retrieved_at: str
+    status: Status
+
+
+class InterpretationRecord(NewInterpretation):
+    id: int
+    created_at: str
+
+
+class EdgeRecord(NewEdge):
+    id: int
+    created_at: str
