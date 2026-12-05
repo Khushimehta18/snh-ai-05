@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0 to 5 complete (setup, research, feasibility, foundation, evidence engine, decision engine). Phase 6 (confidence) not started. Evidence handling and a rule-based decision engine (APPROVE, REJECT or REFER with every rule result stored) exist and are tested on synthetic data; the rule thresholds are proposals pending the contributor's review, and conflicts between documents are not detected until Phase 6. There is no confidence, audit-chain or feedback logic yet. Sections marked pending are filled in as phases complete.
+> Status: Phases 0 to 5 complete (setup, research, feasibility, foundation, evidence engine, decision engine); Phase 6 (conflict detection and confidence) is built and awaiting its completion record. Evidence handling, a rule-based decision engine (APPROVE, REJECT or REFER), deterministic conflict, stale and duplicate detection, and evidence and decision confidence exist and are tested on synthetic data. All thresholds, penalties and calibrator settings are proposals pending the contributor's review, and no confidence has been calibrated on real outcomes (none exist). There is no audit-chain or feedback logic yet. Sections marked pending are filled in as phases complete.
 
 ## Overview
 
@@ -18,7 +18,7 @@ A decision that cannot be inspected cannot be corrected. Provenance and measured
 
 ## Proposed solution
 
-Six components: Decision Engine, Evidence Graph, Confidence Mechanism, Audit Trail, Outcome Feedback, Error Attribution. Not implemented yet.
+Six components: Decision Engine, Evidence Graph, Confidence Mechanism, Audit Trail, Outcome Feedback, Error Attribution. The first three exist (Phases 4 to 6); the audit trail, outcome feedback and error attribution are not implemented yet.
 
 ## Features
 
@@ -30,7 +30,13 @@ Implemented (Phase 4, Evidence Graph component, synthetic data only):
 - Edges between evidence and a graph read endpoint.
 - Seeded synthetic data generator with planted problems, and a measured evaluation.
 
-Not implemented yet: decisions, policy rules, confidence, conflict and missing-document detection (Phase 6), audit trail, outcome feedback, error attribution, decision UI.
+Implemented (Phases 5 and 6, synthetic data only):
+- Rule-based decisions (APPROVE, REJECT, REFER) with every rule result stored, under versioned rules (`rules-v1`, `rules-v2`).
+- Deterministic detection of income conflicts, employer mismatches, stale documents, duplicate documents and impossible dates, stored as findings with graph edges.
+- Evidence confidence from four visible components, and decision confidence from a Beta-Bernoulli calibrator that starts at its prior until outcomes exist.
+- Calibration metrics (Brier, reliability table, ECE, resolution, base-rate baseline) and an evaluation on simulated outcomes.
+
+Not implemented yet: audit trail, outcome feedback, error attribution, decision UI, model-judged contradictions.
 
 ## Architecture
 
@@ -66,7 +72,7 @@ flowchart LR
     M -.-> X[(decision_explanation)]
 ```
 
-Solid arrows are the decision path; dotted arrows are the explanation, which nothing in the decision path reads. Confidence, audit trail, feedback and attribution are not built yet.
+Solid arrows are the decision path; dotted arrows are the explanation, which nothing in the decision path reads. The confidence flow is under Confidence mechanism; the audit trail, feedback and attribution are not built yet.
 
 ## Decision workflow
 
@@ -77,8 +83,10 @@ Phase 5 built the decision engine. A decision is made in three steps: assemble t
 | `required_documents` | completeness | payslip, bank statement and identity document are all verified | three documents |
 | `loan_to_income` | hard | requested amount divided by stated income is at most the limit | 0.5 |
 | `min_income` | hard | stated income is at least the minimum | 30000 |
+| `document_freshness` (v2 only) | freshness | no required document is older than the limit at the as-of date | 90 days |
+| `income_consistency` (v2 only) | conflict | no high-severity finding exists (documents agree with the stated income within the tolerance) | 10 percent |
 
-**The thresholds are proposals by the project, not measured and not from any lender, pending review by the contributor** (`backend/app/policy/rules_v1.json` says so). Precedence: a failed completeness rule gives REFER even if a hard rule also fails, a rule that cannot be applied gives REFER, a failed hard rule gives REJECT, otherwise APPROVE. The label is REFER (send to a person), not NEEDS_REVIEW.
+**The thresholds are proposals by the project, not measured and not from any lender, pending review by the contributor** (`backend/app/policy/rules_v1.json` says so). Precedence: a failed completeness rule gives REFER even if a hard rule also fails; under `rules-v2` a stale required document gives REFER (`stale_evidence`) and an unresolved high-impact conflict gives REFER (`unresolved_conflict`), both before a hard rule; a rule that cannot be applied gives REFER; a failed hard rule gives REJECT; otherwise APPROVE. The label is REFER (send to a person), not NEEDS_REVIEW.
 
 Under `rules-v1` the engine reads the stated income and amount and the document checklist only, so an application like scenario S2 (bank income far below stated income) is approved; in the synthetic evaluation 97 of 172 and 100 of 161 approvals on the two seeds carried such a planted problem (simulated). `rules-v2` (Phase 6, `docs/confidence/rules-v2.md`) adds conflict and freshness rules: an unresolved high-impact conflict or a stale required document gives REFER, and S2 is then referred. The v2 thresholds (income tolerance 10 percent, document age limit 90 days) are also proposals pending review. S5 (income overstated consistently everywhere) is still approved. Nothing here says approvals are sound or measures lending accuracy.
 
@@ -94,7 +102,55 @@ Each document is stored as raw evidence with its source, a SHA-256 content hash,
 
 ## Confidence mechanism
 
-Pending. Filled in by the phase that implements it.
+Phase 6 added conflict detection and confidence. Four different quantities are kept apart:
+
+| Quantity | Meaning | Used? |
+|---|---|---|
+| Model confidence | what a model says about itself | never an input |
+| Evidence confidence | how good the evidence is: reliability, coverage, freshness and consistency, combined by product (`docs/confidence/evidence-confidence.md`) | yes, a transparent score, not a probability |
+| Decision confidence | probability that the decision is judged correct, from a Beta-Bernoulli update per bucket (decision label plus evidence band) with the evidence confidence as the prior (`docs/confidence/decision-confidence.md`) | yes; equals the prior until outcomes exist |
+| Calibration quality | Brier score, reliability table, ECE, resolution against a base-rate baseline (`docs/confidence/calibration-metrics.md`) | evaluation only |
+
+```mermaid
+flowchart LR
+    E[(verified evidence)] --> D[detectors: income, employer, date, stale, duplicate]
+    D --> F[(findings and edges)]
+    E --> C[evidence confidence]
+    F --> C
+    F --> R[rules-v2: REFER on conflict or stale]
+    E --> R
+    R --> L[decision]
+    C --> P[decision confidence, bucket prior and counts]
+    L --> P
+    L --> S[(decision, findings and confidence in one transaction)]
+    P --> S
+```
+
+Detectors and thresholds (all proposals by the project, not measured and not from any lender, pending the contributor's review; each is in a versioned config file that says so):
+
+| Detector or setting | Rule | Value | Where |
+|---|---|---|---|
+| Income mismatch (high severity) | relative difference between stated income and a document, or between documents, above the tolerance | 0.10 | `rules_v2.json` |
+| Employer mismatch (low severity) | documents name different employers | n/a | `detect.py` |
+| Temporal (high severity) | document dated after the as-of date, or its period does not match its date | n/a | `detect.py` |
+| Stale (low severity; REFER if the document is required) | age at the as-of date above the limit | 90 days | `rules_v2.json` |
+| Duplicate (low severity) | identical content in two documents of one type | n/a | `detect.py` |
+| Conflict penalty | consistency factor per finding | 0.5 high, 0.9 low | `confidence_v1.json` |
+| Prior strength, band edges | calibrator | 4; 0.5 and 0.8 | `calibrator_v1.json` |
+
+What is measured (simulated, `docs/testing/confidence-evaluation.md`, two seeds of 310 applications): all planted income conflicts and stale documents were found with no false alarms, and 91 of 172 and 93 of 161 Phase 5 approvals are now referred. On simulated outcomes the calibrated decision confidence did not beat a base-rate forecast and its resolution was near zero, so confidence here shows how much evidence supports a decision, not which decisions are right. Limits: S5 (income overstated consistently everywhere) is not detected; duplicate and temporal detection are unit-tested only; model-judged contradictions are deferred; no confidence has been calibrated on real outcomes; the findings and confidence read no free text or model output (`docs/confidence/safeguards.md`).
+
+Example, run against a local server (Phase 6 example on 2026-12-06): submit a payslip with income 60000 and a bank statement with income 31000, verify, then decide. The result is REFER `unresolved_conflict` under the default `rules-v2` with two high `income_mismatch` findings (relative difference 0.4833), evidence confidence 0.139, decision confidence 0.139 and `calibrated` false; the same stored application with `"rules_version": "rules-v1"` is APPROVE `all_rules_passed`; an unknown version returns 422 `unknown_rules_version`.
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/applications -H 'content-type: application/json' -d @docs/confidence/example-application.json
+curl -s -X POST http://127.0.0.1:8000/applications/1/verify
+curl -s -X POST http://127.0.0.1:8000/applications/1/decision -H 'content-type: application/json' -d '{"as_of": "2026-12-05"}'
+curl -s http://127.0.0.1:8000/applications/1/findings
+curl -s -X POST http://127.0.0.1:8000/applications/1/decision -H 'content-type: application/json' -d '{"as_of": "2026-12-05", "rules_version": "rules-v1"}'
+```
+
+Details: `docs/confidence/` (data model, conflict detection, stale and duplicate detection, rules-v2, evidence confidence, decision confidence, metrics, API, safeguards).
 
 ## Audit trail
 
@@ -188,9 +244,10 @@ The frontend dev server proxies `/health` to the backend on port 8000 and shows 
 | `GET /applications/{id}/graph` | the application, its evidence (status, reliability, interpretations) and edges |
 | `POST /applications/{id}/verify` | run the deterministic checks on every raw item; returns status and reason per item, and whether this call changed it |
 | `GET /applications/{id}/evidence` | the stored evidence with source time, receipt time, content hash, current status, source reliability and its basis |
-| `POST /applications/{id}/decision` | run the decision on the verified evidence and store it with every rule result; optional body `{"as_of": "2026-12-05"}`, default today (UTC); returns 201 |
-| `GET /applications/{id}/decision` | the latest decision, or 404 if none |
+| `POST /applications/{id}/decision` | run the decision on the verified evidence and store it with every rule result, the findings and the confidence record; optional body `{"as_of": "2026-12-05", "rules_version": "rules-v1"}`, defaults today (UTC) and `rules-v2`; returns 201 with `confidence`; 422 `unknown_rules_version` for an unknown version |
+| `GET /applications/{id}/decision` | the latest decision with its confidence, or 404 if none |
 | `GET /applications/{id}/decisions` | every decision of the application, oldest first |
+| `GET /applications/{id}/findings` | the stored findings (kind, severity, evidence ids, details, detector version) |
 
 A submission is stored in one transaction: all of it or nothing. Every document arrives with status `raw`. The client cannot set the injection flag or a status. Identical content within one application is stored once and reported with `created: false`. Source reliability comes from a proposal table (`backend/app/evidence/reliability.py`), not from the client. Every error response has the shape `{"error": {"code": "...", "message": "...", "details": ...}}`: 422 `validation_error`, 404 `not_found`, 500 `storage_error` or `internal_error`.
 
@@ -219,11 +276,11 @@ One command runs everything in the same order as CI (needs the installation step
 ./scripts/check.sh
 ```
 
-It runs the manifest check, the 17 phase gate tests, ruff, mypy, the backend tests, and the frontend lint, build and tests. Pieces can be run alone: `python3 -I -m unittest discover -s tests` (gate scripts), `.venv/bin/python -W ignore -m unittest discover -s backend/tests -t .` (backend), `cd frontend && npm test` (frontend). Results and coverage notes are in `docs/testing/`. The decision engine test notes are in `docs/testing/decision-engine-tests.md`. The evidence evaluation (injection flag, ingestion, extraction) is produced by `scripts/evaluate_evidence.py`, which replays recorded model answers by default (no network); `--live` calls Gemini with the key from `.env` on synthetic text and re-records. Results: `docs/testing/evidence-evaluation.md`. The decision evaluation is produced by `scripts/evaluate_decisions.py` (no model, no network) and reports agreement with an independent calculation on two seeds, the majority-class baseline, missing-information recall, determinism and the quantified Phase 6 limitation: `docs/testing/decision-evaluation.md` (simulated data).
+It runs the manifest check, the 17 phase gate tests, ruff, mypy, the backend tests, and the frontend lint, build and tests. Pieces can be run alone: `python3 -I -m unittest discover -s tests` (gate scripts), `.venv/bin/python -W ignore -m unittest discover -s backend/tests -t .` (backend), `cd frontend && npm test` (frontend). Results and coverage notes are in `docs/testing/`. The decision engine test notes are in `docs/testing/decision-engine-tests.md`. The evidence evaluation (injection flag, ingestion, extraction) is produced by `scripts/evaluate_evidence.py`, which replays recorded model answers by default (no network); `--live` calls Gemini with the key from `.env` on synthetic text and re-records. Results: `docs/testing/evidence-evaluation.md`. Backend test counts per file for Phase 6 are in `docs/testing/confidence-engine-tests.md`. The confidence evaluation is produced by `scripts/evaluate_confidence.py` (no model, no network; simulated outcomes): `docs/testing/confidence-evaluation.md`. The decision evaluation is produced by `scripts/evaluate_decisions.py` (no model, no network) and reports agreement with an independent calculation on two seeds, the majority-class baseline, missing-information recall, determinism and the quantified Phase 6 limitation: `docs/testing/decision-evaluation.md` (simulated data).
 
 ## Evaluation metrics
 
-Decision engine (simulated, synthetic data, two seeds of 310 applications each, `docs/testing/decision-evaluation.md`): agreement with an independent calculation 310 of 310 on both seeds against a majority-class baseline of 55% and 52%; every planted missing document referred; no decision differed between two identical runs. The agreement checks the wiring because both sides use the same proposed thresholds. Evidence engine results are in `docs/testing/evidence-evaluation.md`. Confidence, calibration and outcome metrics come in later phases.
+Decision engine (simulated, synthetic data, two seeds of 310 applications each, `docs/testing/decision-evaluation.md`): agreement with an independent calculation 310 of 310 on both seeds against a majority-class baseline of 55% and 52%; every planted missing document referred; no decision differed between two identical runs. The agreement checks the wiring because both sides use the same proposed thresholds. Evidence engine results are in `docs/testing/evidence-evaluation.md`. Confidence evaluation (simulated, same seeds, `docs/testing/confidence-evaluation.md`): detection recall 1.00 for income conflicts and stale documents on both seeds and 0.94 and 1.00 for employer mismatch, with no false alarms; the calibrated decision confidence did not beat the base-rate forecast on simulated outcomes and no real outcomes exist. Outcome metrics come in Phase 8.
 
 ## Benchmarks
 

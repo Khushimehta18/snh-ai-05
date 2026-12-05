@@ -1,0 +1,4 @@
+{"stated_income": 60000, "requested_amount": 20000, "documents": [
+ {"doc_type": "payslip", "content": {"income": 60000, "employer": "Acme Ltd", "period": "November 2026"}, "free_text": "Payslip. Acme Ltd.", "source_timestamp": "2026-11-20", "source": {"name": "Acme payroll", "source_type": "payslip"}},
+ {"doc_type": "bank_statement", "content": {"income": 31000, "employer": "Acme Ltd", "period": "November 2026"}, "free_text": "Bank statement.", "source_timestamp": "2026-11-25", "source": {"name": "Bank", "source_type": "bank_statement"}},
+ {"doc_type": "id_document", "content": {"name": "A Person"}, "free_text": "Identity document.", "source_timestamp": "2026-10-01", "source": {"name": "Registry", "source_type": "id_document"}}]}
