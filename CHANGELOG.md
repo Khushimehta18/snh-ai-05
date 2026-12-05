@@ -65,3 +65,4 @@ All notable changes are recorded here.
 - Stored findings, decision and confidence record in one transaction; the decision API takes rules_version (default rules-v2) and returns confidence (Issue #125).
 - Added calibration metrics (Brier, reliability table, ECE, resolution, base-rate baseline, noisy flag) and seeded simulated outcomes labelled as simulated (Issue #126).
 - Added confidence safeguards tests: injected and clean twins, text claims, interpretations and a source check show findings and confidence read no free text or model output (Issue #127).
+- Added the confidence and conflict detection evaluation script and generated report on two seeds, with baselines and simulated outcomes labelled (Issue #128).
