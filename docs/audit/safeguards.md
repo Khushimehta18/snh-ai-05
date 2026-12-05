@@ -2,7 +2,7 @@
 
 Added in Issue #150 (`backend/tests/test_audit_safeguards.py`, 10 tests; `verify_events` in `backend/app/audit/chain.py`). Risk K8 in `docs/feasibility/risks.md`: a hash chain is read as proof of correct decisions. FR6: evidence text is data. AGENTS.md: no private chain-of-thought, no secrets. **The chain gives tamper evidence only.**
 
-## Tampering (measured by tests: 30 synthetic applications, the 5 core scenarios plus 25 generated with seed 20261205; each tampering applied to each trace with the triggers dropped)
+## Tampering (measured by tests: 30 synthetic applications, seed 20261205: the 5 core scenarios plus 25 generated; each tampering applied to each trace with the triggers dropped)
 | Tampering | Detected | By |
 |---|---|---|
 | a payload edited | 30 of 30 | `verify_chain` |
@@ -17,7 +17,7 @@ Added in Issue #150 (`backend/tests/test_audit_safeguards.py`, 10 tests; `verify
 `verify_events` checks events from an export on their own (hashes, increasing sequence, links between adjacent sequence numbers). It cannot see events removed at the ends or in gaps of an export; compare the export head with the anchor or an earlier copy for that.
 
 ## What the trace holds
-- 61 of the 310 applications of the fixture set (300 generated plus 5 core, seed 20261205; the others carry no injected sentence) have an injected twin. For each, the traces of the application and its clean twin are identical except for hashes that cover the text (`content_hash`, `input_hash`).
+- 60 of the 305 applications of the fixture set (5 core scenarios plus 300 generated, seed 20261205; the others carry no injected sentence) have an injected twin. For each, the traces of the application and its clean twin are identical except for hashes that cover the text (`content_hash`, `input_hash`).
 - Injection sentences added to every document of the five core scenarios change no payload beyond those hashes.
 - Model interpretations with income 999999 and a self-reported confidence of 1.0 stored for every document change no payload (30 applications).
 - No payload contains the free text of any document, an employer name from document content, a key such as `free_text`, `content`, `summary`, `reasoning`, `chain_of_thought`, `prompt`, `response` or `api_key`, or a string shaped like a Gemini key (all events of 30 applications).
