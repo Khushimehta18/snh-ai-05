@@ -70,6 +70,8 @@ The LLM is used only to extract fields from text and to draft explanations; it n
 - `recorded` (default): returns stored outputs, needs no key and no network. Tests use it.
 - `gemini`: Google Gemini through the free tier, with a 30 second timeout, up to three attempts with backoff, and fallback to recorded output when the service stays unavailable. Choose it with `LLM_PROVIDER=gemini` and a key in `GEMINI_API_KEY`.
 
+The extraction step (`backend/app/evidence/extract.py`, prompt `extract-evidence-v1`) stores model answers as interpretations apart from evidence; see `docs/evidence/extraction.md`. Recorded answers for the core scenarios were captured from `gemini-3.5-flash-lite` with `scripts/record_extractions.py`.
+
 Only synthetic data may be sent to the free tier: its terms allow Google to use submitted content to improve its products. Limits and measurements are in `docs/feasibility/spike-results.md`.
 
 ## Datasets
