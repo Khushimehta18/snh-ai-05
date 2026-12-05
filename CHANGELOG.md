@@ -80,3 +80,4 @@ All notable changes are recorded here.
 - Documented the audit trail in the README and added the audit trail test summary (Issue #152).
 - Recorded the Phase 7 completion (Issue #153): verification, measured results, deviations and untested items in docs/phases/phase-7-completion.md.
 - Added the outcome and error attribution tables, typed records and tests (Issue #165).
+- Added the outcome, attribution and recalibration audit stages through a table rebuild migration, with a populated-database chain check (Issue #166).
