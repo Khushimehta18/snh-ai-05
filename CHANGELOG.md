@@ -52,3 +52,4 @@ All notable changes are recorded here.
 - Added the deterministic decision pipeline: APPROVE, REJECT or REFER with every rule result and a fixed precedence (Issue #102).
 - Added the decision API: run a decision, read the latest and the history, stored append-only with every rule result (Issue #103).
 - Added decision safeguard tests: injected text cannot change a decision, and missing or unverified evidence always gives REFER (Issue #105).
+- Added model-drafted decision explanations: structured facts only, schema-validated, stored apart from the decision with provider, model and prompt version (Issue #104).
