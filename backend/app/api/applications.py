@@ -11,6 +11,7 @@ from backend.app.evidence import repository as repo
 from backend.app.evidence.models import EvidenceRecord, IngestDocument, NewApplication
 from backend.app.evidence.reliability import source_for
 from backend.app.evidence.untrusted import has_injection_phrase
+from backend.app.evidence.verify import verify_application
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -98,6 +99,29 @@ def submit(body: ApplicationIn, request: Request) -> SubmissionOut:
             for r, d in zip(results, docs, strict=True)
         ],
     )
+
+
+class VerificationOut(BaseModel):
+    evidence_id: int
+    status: str
+    reason: str
+    changed: bool
+
+
+@router.post("/{application_id}/verify")
+def verify(application_id: int, request: Request) -> list[VerificationOut]:
+    """Run the deterministic checks on every raw item; items already decided are reported unchanged."""
+    with session(_db_path(request)) as db:
+        if repo.get_application(db, application_id) is None:
+            raise AppError("not_found", f"application {application_id} not found", 404)
+        try:
+            results = verify_application(db, application_id)
+        except DatabaseError as exc:
+            raise AppError("storage_error", f"could not record verification: {exc}", 500) from exc
+    return [
+        VerificationOut(evidence_id=r.evidence_id, status=r.status.value, reason=r.reason, changed=r.changed)
+        for r in results
+    ]
 
 
 @router.get("/{application_id}")

@@ -38,7 +38,7 @@ Pending. Filled in by the phase that implements it.
 
 ## Evidence provenance
 
-Each document is stored as raw evidence with its source, a SHA-256 content hash, the source time and the receipt time. Status (raw, verified, rejected) is a history of events, not an edited field; model output is stored separately as an interpretation with provider, model and prompt version. Tables and the PROV mapping: `docs/evidence/data-model.md`. Evidence text is treated as untrusted data: it is delimited before a model sees it and a phrase-list flag marks likely instructions for review. The flag misses rewording and is not a defence; see `docs/evidence/untrusted-evidence.md` for what it does and does not do.
+Each document is stored as raw evidence with its source, a SHA-256 content hash, the source time and the receipt time. Status (raw, verified, rejected) is a history of events, not an edited field, set by deterministic rules in `backend/app/evidence/verify.py`; model output is stored separately as an interpretation with provider, model and prompt version. Tables and the PROV mapping: `docs/evidence/data-model.md`. Evidence text is treated as untrusted data: it is delimited before a model sees it and a phrase-list flag marks likely instructions for review. The flag misses rewording and is not a defence; see `docs/evidence/untrusted-evidence.md` for what it does and does not do.
 
 ## Confidence mechanism
 
@@ -127,7 +127,8 @@ The frontend dev server proxies `/health` to the backend on port 8000 and shows 
 | `GET /health` | status and the configured LLM provider |
 | `POST /applications` | submit an application with its documents; returns 201 with the application id and, per document, the evidence id, whether it was newly stored and its content hash |
 | `GET /applications/{id}` | the application and its evidence count |
-| `GET /applications/{id}/evidence` | the stored evidence with source time, receipt time, content hash and current status |
+| `POST /applications/{id}/verify` | run the deterministic checks on every raw item; returns status and reason per item, and whether this call changed it |
+| `GET /applications/{id}/evidence` | the stored evidence with source time, receipt time, content hash, current status, source reliability and its basis |
 
 A submission is stored in one transaction: all of it or nothing. Every document arrives with status `raw`. The client cannot set the injection flag or a status. Identical content within one application is stored once and reported with `created: false`. Source reliability comes from a proposal table (`backend/app/evidence/reliability.py`), not from the client. Every error response has the shape `{"error": {"code": "...", "message": "...", "details": ...}}`: 422 `validation_error`, 404 `not_found`, 500 `storage_error` or `internal_error`.
 
