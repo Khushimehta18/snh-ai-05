@@ -51,3 +51,4 @@ All notable changes are recorded here.
 - Added decision input assembly: verified evidence only, excluded list, missing-document detection and a replay snapshot (Issue #101).
 - Added the deterministic decision pipeline: APPROVE, REJECT or REFER with every rule result and a fixed precedence (Issue #102).
 - Added the decision API: run a decision, read the latest and the history, stored append-only with every rule result (Issue #103).
+- Added decision safeguard tests: injected text cannot change a decision, and missing or unverified evidence always gives REFER (Issue #105).
