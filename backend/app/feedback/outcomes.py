@@ -3,7 +3,8 @@
 Whether the decision was right is a pure function of the decision label, the observed result and the versioned outcome
 rules. The note a reporter types is untrusted text: it is stored and its hash is audited, and nothing here reads it.
 The outcome and its audit event are written in one transaction; the anchor is refreshed after the commit.
-Recalibration and attribution are added by later Issues (#168 to #170) on top of this function.
+The same transaction recalibrates the decision's bucket (recalibrate.py, Issue #168). Attribution is added by
+Issues #169 and #170 on top of this function.
 """
 import logging
 import sqlite3
@@ -13,14 +14,16 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 
 from backend.app.audit.anchor import refresh_after_commit
-from backend.app.audit.feedback_events import outcome_event
+from backend.app.audit.feedback_events import outcome_event, recalibration_event
 from backend.app.audit.stages import record
+from backend.app.confidence.config import CalibratorConfig
 from backend.app.decision import repository as decisions
 from backend.app.errors import AppError
 from backend.app.evidence.repository import _run
 from backend.app.feedback import repository as repo
 from backend.app.feedback.config import OutcomeRules
 from backend.app.feedback.models import NewOutcome, Observed, OutcomeRecord
+from backend.app.feedback.recalibrate import Recalibration, recalibrate
 
 log = logging.getLogger(__name__)
 
@@ -40,10 +43,12 @@ class IngestResult(BaseModel):
     decision_label: str
     correct: bool
     supersedes_outcome_id: int | None
+    recalibration: Recalibration | None  # None for a decision made before confidence records existed
 
 
 def ingest_outcome(
-    db: sqlite3.Connection, new: NewOutcome, rules: OutcomeRules, anchor_path: Path | None = None
+    db: sqlite3.Connection, new: NewOutcome, rules: OutcomeRules, calibrator: CalibratorConfig,
+    anchor_path: Path | None = None,
 ) -> IngestResult:
     decision = decisions.get_decision(db, new.decision_id)
     if decision is None:
@@ -59,6 +64,8 @@ def ingest_outcome(
         )
     previous = repo.list_outcomes(db, new.decision_id)
     supersedes = previous[-1].id if previous else None
+    previous_correct = correctness(label, previous[-1].observed, rules) if previous else None
+    changes: list[Recalibration] = []
 
     def write() -> int:
         outcome_id = repo.insert_outcome(db, new)
@@ -66,13 +73,25 @@ def ingest_outcome(
             decision.application_id, decision.id, outcome_id, new.observed.value, new.reported_by.value,
             new.simulated, new.source_note, label, correct, supersedes,
         )])
+        change = recalibrate(db, decision.id, previous_correct, correct, calibrator)
+        if change is not None:
+            changes.append(change)
+            if change.changed:
+                record(db, [recalibration_event(
+                    decision.application_id, decision.id, outcome_id, change.bucket,
+                    (change.before_correct, change.before_total), (change.after_correct, change.after_total),
+                    change.calibrator_version,
+                )])
         return outcome_id
 
     outcome_id = _run(db, write)
     refresh_after_commit(db, anchor_path)
     stored = repo.list_outcomes(db, new.decision_id)[-1]
     assert stored.id == outcome_id
-    return IngestResult(outcome=stored, decision_label=label, correct=correct, supersedes_outcome_id=supersedes)
+    return IngestResult(
+        outcome=stored, decision_label=label, correct=correct, supersedes_outcome_id=supersedes,
+        recalibration=changes[0] if changes else None,
+    )
 
 
 def now() -> str:
