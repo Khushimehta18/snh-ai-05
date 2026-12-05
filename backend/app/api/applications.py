@@ -8,7 +8,16 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from backend.app.db.connection import DatabaseError, session
 from backend.app.errors import AppError
 from backend.app.evidence import repository as repo
-from backend.app.evidence.models import EvidenceRecord, IngestDocument, NewApplication
+from backend.app.evidence.models import (
+    ApplicationRecord,
+    EdgeRecord,
+    EvidenceRecord,
+    IngestDocument,
+    InterpretationRecord,
+    NewApplication,
+    NewEdge,
+    Relation,
+)
 from backend.app.evidence.reliability import source_for
 from backend.app.evidence.untrusted import has_injection_phrase
 from backend.app.evidence.verify import verify_application
@@ -140,3 +149,63 @@ def read_evidence(application_id: int, request: Request) -> list[EvidenceRecord]
         if repo.get_application(db, application_id) is None:
             raise AppError("not_found", f"application {application_id} not found", 404)
         return repo.list_evidence(db, application_id)
+
+
+class EdgeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    from_evidence_id: int
+    to_evidence_id: int
+    relation: Relation
+    created_by: str = Field(min_length=1, max_length=100)
+
+    @field_validator("to_evidence_id")
+    @classmethod
+    def _not_self(cls, v: int, info: Any) -> int:
+        if v == info.data.get("from_evidence_id"):
+            raise ValueError("an edge cannot join evidence to itself")
+        return v
+
+
+@router.post("/{application_id}/edges", status_code=201)
+def add_edge(application_id: int, body: EdgeIn, request: Request) -> EdgeRecord:
+    """Store an edge between two evidence items of this application. Later phases decide which edges exist."""
+    with session(_db_path(request)) as db:
+        if repo.get_application(db, application_id) is None:
+            raise AppError("not_found", f"application {application_id} not found", 404)
+        for evidence_id in (body.from_evidence_id, body.to_evidence_id):
+            ev = repo.get_evidence(db, evidence_id)
+            if ev is None or ev.application_id != application_id:
+                message = f"evidence {evidence_id} is not part of application {application_id}"
+                raise AppError("invalid_edge", message, 422)
+        existing = {(e.from_evidence_id, e.to_evidence_id, e.relation) for e in repo.list_edges(db, application_id)}
+        if (body.from_evidence_id, body.to_evidence_id, body.relation) in existing:
+            raise AppError("edge_exists", "this edge is already stored", 409)
+        try:
+            edge_id = repo.add_edge(db, NewEdge(application_id=application_id, **body.model_dump()))
+        except DatabaseError as exc:
+            raise AppError("storage_error", f"could not store the edge: {exc}", 500) from exc
+        return next(e for e in repo.list_edges(db, application_id) if e.id == edge_id)
+
+
+class GraphEvidence(EvidenceRecord):
+    interpretations: list[InterpretationRecord]
+
+
+class GraphOut(BaseModel):
+    application: ApplicationRecord
+    evidence: list[GraphEvidence]
+    edges: list[EdgeRecord]
+
+
+@router.get("/{application_id}/graph")
+def graph(application_id: int, request: Request) -> GraphOut:
+    """The evidence graph of an application: evidence with status, reliability and interpretations, and its edges."""
+    with session(_db_path(request)) as db:
+        app = repo.get_application(db, application_id)
+        if app is None:
+            raise AppError("not_found", f"application {application_id} not found", 404)
+        evidence = [
+            GraphEvidence(**ev.model_dump(), interpretations=repo.list_interpretations(db, ev.id))
+            for ev in repo.list_evidence(db, application_id)
+        ]
+        return GraphOut(application=app, evidence=evidence, edges=repo.list_edges(db, application_id))
