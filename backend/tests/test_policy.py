@@ -101,8 +101,9 @@ class RuleTests(unittest.TestCase):
             kind_of("nope")
 
     def test_rules_never_see_text(self) -> None:
-        # the only inputs are numbers and document type names
-        self.assertEqual(set(RuleInput.model_fields), {"stated_income", "requested_amount", "missing_documents"})
+        # the only inputs are numbers, document type names and finding kinds
+        fields = {"stated_income", "requested_amount", "missing_documents", "high_conflicts", "stale_documents"}
+        self.assertEqual(set(RuleInput.model_fields), fields)
 
 
 if __name__ == "__main__":
