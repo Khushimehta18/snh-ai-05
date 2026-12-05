@@ -1,0 +1,10 @@
+{
+  "version": "rules-v2",
+  "status": "proposal pending contributor review",
+  "basis": "Thresholds are proposals by the project (judgment, not measured and not from any lender). The first three are unchanged from rules-v1. income_tolerance (10 percent) and max_document_age_days (90) were used in the Phase 2 spike and are kept for the same reason: they let conflict and freshness checks be built and tested on synthetic data. The contributor must review them before they are described as anything else.",
+  "max_loan_to_income": 0.5,
+  "min_income": 30000,
+  "required_documents": ["payslip", "bank_statement", "id_document"],
+  "income_tolerance": 0.1,
+  "max_document_age_days": 90
+}
