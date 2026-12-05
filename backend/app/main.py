@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from backend.app.api.applications import router as applications_router
+from backend.app.api.audit import router as audit_router
 from backend.app.api.decisions import router as decisions_router
 from backend.app.audit.anchor import default_anchor_path
 from backend.app.confidence.config import (
@@ -48,6 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_error_handlers(app)
     app.include_router(applications_router)
     app.include_router(decisions_router)
+    app.include_router(audit_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:
