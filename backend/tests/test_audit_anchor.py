@@ -5,8 +5,10 @@ from pathlib import Path
 
 from backend.app.audit.anchor import (
     Anchor,
+    AnchorConflict,
     default_anchor_path,
     read_anchor,
+    refresh_after_commit,
     refresh_anchor,
     verify_with_anchor,
     write_anchor,
@@ -123,6 +125,63 @@ class AnchorTests(unittest.TestCase):
     def test_an_empty_chain_anchors_the_genesis_value(self) -> None:
         refresh_anchor(fresh(), self.path)
         self.assertEqual(read_anchor(self.path), Anchor(sequence=0, head_hash=GENESIS_HASH))
+
+
+class RefreshTests(unittest.TestCase):
+    """The anchor only moves forward along the same chain; otherwise it is left to show the difference."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "head.json"
+
+    def test_refresh_after_removed_events_keeps_the_anchor_and_the_truncation_visible(self) -> None:
+        db = fresh(5)
+        refresh_anchor(db, self.path)
+        unguard(db)
+        db.execute("DELETE FROM audit_event WHERE sequence >= 4")
+        append_event(db, NewAuditEvent(stage=Stage.READ, payload={}))  # new work after the removal, sequence 4
+        db.commit()
+        with self.assertRaises(AnchorConflict):
+            refresh_anchor(db, self.path)
+        self.assertFalse(refresh_after_commit(db, self.path))
+        kept = read_anchor(self.path)
+        assert kept is not None
+        self.assertEqual(kept.sequence, 5)
+        self.assertEqual(verify_with_anchor(db, self.path).status, "tail_truncated")
+
+    def test_an_anchor_with_another_hash_at_the_same_sequence_is_kept(self) -> None:
+        db = fresh(3)
+        write_anchor(self.path, Anchor(sequence=3, head_hash="e" * 64))
+        with self.assertRaises(AnchorConflict):
+            refresh_anchor(db, self.path)
+        self.assertEqual(verify_with_anchor(db, self.path).status, "head_mismatch")
+
+    def test_an_anchor_that_does_not_match_the_chain_at_its_sequence_is_not_advanced(self) -> None:
+        db = fresh(5)
+        write_anchor(self.path, Anchor(sequence=2, head_hash="e" * 64))
+        with self.assertRaises(AnchorConflict):
+            refresh_anchor(db, self.path)
+        self.assertEqual(read_anchor(self.path), Anchor(sequence=2, head_hash="e" * 64))
+
+    def test_an_unreadable_anchor_is_not_overwritten(self) -> None:
+        db = fresh(2)
+        self.path.write_text("garbage")
+        with self.assertRaises(AnchorConflict):
+            refresh_anchor(db, self.path)
+        self.assertEqual(self.path.read_text(), "garbage")
+        self.assertEqual(verify_with_anchor(db, self.path).status, "anchor_unreadable")
+
+    def test_a_consistent_anchor_moves_forward_and_a_same_head_is_a_no_op(self) -> None:
+        db = fresh(3)
+        refresh_anchor(db, self.path)
+        append_event(db, NewAuditEvent(stage=Stage.READ, payload={}))
+        db.commit()
+        moved = refresh_anchor(db, self.path)
+        assert moved is not None
+        self.assertEqual(moved.sequence, 4)
+        self.assertEqual(refresh_anchor(db, self.path), moved)
+        self.assertTrue(verify_with_anchor(db, self.path).ok)
 
 
 class PathTests(unittest.TestCase):
