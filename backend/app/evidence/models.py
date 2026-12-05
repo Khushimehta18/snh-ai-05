@@ -102,3 +102,19 @@ class InterpretationRecord(NewInterpretation):
 class EdgeRecord(NewEdge):
     id: int
     created_at: str
+
+
+class ApplicationRecord(NewApplication):
+    id: int
+    created_at: str
+
+
+class IngestDocument(_Record):
+    """One document of a submission, with the source it came from."""
+
+    doc_type: str = Field(min_length=1)
+    content: dict[str, Any]
+    free_text: str = Field(default="", max_length=20000)
+    source_timestamp: str = Field(min_length=1)
+    injection_flag: bool = False
+    source: NewSource
