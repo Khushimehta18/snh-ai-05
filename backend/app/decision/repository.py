@@ -62,3 +62,8 @@ def list_decisions(db: sqlite3.Connection, application_id: int) -> list[Decision
 def latest_decision(db: sqlite3.Connection, application_id: int) -> DecisionRecord | None:
     rows = _rows(db, "SELECT * FROM decision WHERE application_id = ? ORDER BY id DESC LIMIT 1", (application_id,))
     return _record(db, rows[0]) if rows else None
+
+
+def get_decision(db: sqlite3.Connection, decision_id: int) -> DecisionRecord | None:
+    rows = _rows(db, "SELECT * FROM decision WHERE id = ?", (decision_id,))
+    return _record(db, rows[0]) if rows else None
