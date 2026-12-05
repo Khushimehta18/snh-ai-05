@@ -36,3 +36,4 @@ All notable changes are recorded here.
 - Documented setup, configuration, running and testing; fixed 404 and 405 responses to use the common error shape (Issue #65).
 - Recorded Phase 3 completion (Issue #66).
 - Opened the Phase 4 Evidence Issues #77 to #87 and added the evidence data model: migration, typed records, append-only guards and PROV mapping (Issue #77).
+- Added the evidence repository: canonical content hash, transactional writes, status history, interpretations and edges (Issue #78).
