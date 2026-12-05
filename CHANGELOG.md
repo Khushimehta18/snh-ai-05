@@ -87,3 +87,4 @@ All notable changes are recorded here.
 - Stored attribution with each wrong outcome in one transaction and added the attribution and feedback summary endpoints (Issue #170).
 - Added simulated outcomes with seeded noise and planted wrong decisions with known causes (Issue #171).
 - Added feedback metrics with held-out calibration before and after, attribution accuracy against a baseline and pending exclusion (Issue #172).
+- Added feedback safeguards tests: no double counting, notes cannot steer, only counts change, S5 end to end and the stated outcome-table limit (Issue #173).
