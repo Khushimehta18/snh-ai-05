@@ -101,7 +101,7 @@ Synthetic only. A seeded generator in `backend/app/evidence/generator.py` produc
 
 ## Database architecture
 
-SQLite, opened through `backend/app/db/connection.py`. Ordered SQL migrations in `backend/app/db/migrations/` are applied once each and recorded in a `schema_version` table by `backend/app/db/migrate.py`. Migration `0002` adds the evidence tables: `application`, `source`, `evidence`, `evidence_status_event`, `interpretation` and `edge`. They are append-only (a status change is a new event row), and model output is stored apart from evidence. The tables, rules and the mapping to W3C PROV are in `docs/evidence/data-model.md`. `backend/app/evidence/repository.py` writes and reads them (canonical content hash, one transaction per write); the API opens the database file per request and applies migrations at startup. Tamper evidence through a hash chain comes in Phase 7.
+SQLite, opened through `backend/app/db/connection.py`. Ordered SQL migrations in `backend/app/db/migrations/` are applied once each and recorded in a `schema_version` table by `backend/app/db/migrate.py`. Migration `0002` adds the evidence tables: `application`, `source`, `evidence`, `evidence_status_event`, `interpretation` and `edge`. They are append-only (a status change is a new event row), and model output is stored apart from evidence. The tables, rules and the mapping to W3C PROV are in `docs/evidence/data-model.md`. `backend/app/evidence/repository.py` writes and reads them (canonical content hash, one transaction per write); the API opens the database file per request and applies migrations at startup. Migration `0003` adds `decision` and `rule_result`, append-only; a new run adds a new decision row and keeps the history (`docs/decision/data-model.md`). Tamper evidence through a hash chain comes in Phase 7.
 
 ## Installation
 
@@ -207,6 +207,7 @@ backend/
     llm/               provider interface, recorded and Gemini providers, fallback, prompts
     api/               HTTP routes (applications and evidence)
     evidence/          typed records, repository, reliability table, synthetic data generator
+    decision/          typed records for decisions and rule results
   tests/               backend tests and recorded fixtures
   requirements.txt     pinned runtime dependencies
   requirements-dev.txt pinned lint and type tools
@@ -221,6 +222,7 @@ docs/
   research/            Phase 1 and 2 research notes and references
   feasibility/         requirements, decisions, risks, spikes and results
   evidence/            evidence data model, PROV mapping, synthetic data notes
+  decision/            decision data model
   testing/             test notes and results, generated evidence evaluation
 ```
 
