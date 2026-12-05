@@ -208,6 +208,7 @@ backend/
     api/               HTTP routes (applications and evidence)
     evidence/          typed records, repository, reliability table, synthetic data generator
     decision/          typed records for decisions and rule results
+    policy/            versioned rule configuration and rule registry
   tests/               backend tests and recorded fixtures
   requirements.txt     pinned runtime dependencies
   requirements-dev.txt pinned lint and type tools
@@ -222,7 +223,7 @@ docs/
   research/            Phase 1 and 2 research notes and references
   feasibility/         requirements, decisions, risks, spikes and results
   evidence/            evidence data model, PROV mapping, synthetic data notes
-  decision/            decision data model
+  decision/            decision data model, policy rules
   testing/             test notes and results, generated evidence evaluation
 ```
 
