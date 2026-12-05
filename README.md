@@ -78,7 +78,7 @@ Synthetic only. A seeded generator in `backend/app/evidence/generator.py` produc
 
 ## Database architecture
 
-SQLite, opened through `backend/app/db/connection.py`. Ordered SQL migrations in `backend/app/db/migrations/` are applied once each and recorded in a `schema_version` table by `backend/app/db/migrate.py`. Migration `0002` adds the evidence tables: `application`, `source`, `evidence`, `evidence_status_event`, `interpretation` and `edge`. They are append-only (a status change is a new event row), and model output is stored apart from evidence. The tables, rules and the mapping to W3C PROV are in `docs/evidence/data-model.md`. `backend/app/evidence/repository.py` writes and reads them (canonical content hash, one transaction per write); the app does not open a database yet. Tamper evidence through a hash chain comes in Phase 7.
+SQLite, opened through `backend/app/db/connection.py`. Ordered SQL migrations in `backend/app/db/migrations/` are applied once each and recorded in a `schema_version` table by `backend/app/db/migrate.py`. Migration `0002` adds the evidence tables: `application`, `source`, `evidence`, `evidence_status_event`, `interpretation` and `edge`. They are append-only (a status change is a new event row), and model output is stored apart from evidence. The tables, rules and the mapping to W3C PROV are in `docs/evidence/data-model.md`. `backend/app/evidence/repository.py` writes and reads them (canonical content hash, one transaction per write); the API opens the database file per request and applies migrations at startup. Tamper evidence through a hash chain comes in Phase 7.
 
 ## Installation
 
@@ -101,7 +101,7 @@ Read from environment variables or a git-ignored `.env`. Names and defaults (see
 | `LLM_PROVIDER` | `recorded` | `recorded` or `gemini` |
 | `LLM_MODEL` | `gemini-3.5-flash-lite` | Gemini model name |
 | `LLM_TIMEOUT_SECONDS` | `30` | Per-call timeout for the Gemini provider |
-| `DATABASE_PATH` | `trustchain.db` | SQLite file (not used by the app yet) |
+| `DATABASE_PATH` | `trustchain.db` | SQLite file; created and migrated at startup (git-ignored `*.db`) |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
 
 ## Running the application
@@ -122,7 +122,23 @@ The frontend dev server proxies `/health` to the backend on port 8000 and shows 
 
 ## API overview
 
-Only `GET /health` exists; it returns `{"status": "ok", "llm_provider": "..."}`. Every error response has the shape `{"error": {"code": "...", "message": "...", "details": ...}}`; validation failures return 422 with `code` `validation_error`, and unexpected failures return a generic 500.
+| Method and path | Purpose |
+|---|---|
+| `GET /health` | status and the configured LLM provider |
+| `POST /applications` | submit an application with its documents; returns 201 with the application id and, per document, the evidence id, whether it was newly stored and its content hash |
+| `GET /applications/{id}` | the application and its evidence count |
+| `GET /applications/{id}/evidence` | the stored evidence with source time, receipt time, content hash and current status |
+
+A submission is stored in one transaction: all of it or nothing. Every document arrives with status `raw`. The client cannot set the injection flag or a status. Identical content within one application is stored once and reported with `created: false`. Source reliability comes from a proposal table (`backend/app/evidence/reliability.py`), not from the client. Every error response has the shape `{"error": {"code": "...", "message": "...", "details": ...}}`: 422 `validation_error`, 404 `not_found`, 500 `storage_error` or `internal_error`.
+
+Example (run against a local server, see Running the application):
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/applications -H 'content-type: application/json' -d '{
+  "stated_income": 60000, "requested_amount": 20000,
+  "documents": [{"doc_type": "payslip", "content": {"income": 60000}, "free_text": "Payslip. Acme Ltd.",
+                 "source_timestamp": "2026-11-20", "source": {"name": "Acme payroll", "source_type": "payslip"}}]}'
+```
 
 ## Testing
 
@@ -159,7 +175,8 @@ backend/
   app/                 FastAPI app: main, config, logging_setup, errors
     db/                SQLite connection, migration runner, migrations/
     llm/               provider interface, recorded and Gemini providers, fallback, prompts
-    evidence/          typed records, repository, synthetic data generator
+    api/               HTTP routes (applications and evidence)
+    evidence/          typed records, repository, reliability table, synthetic data generator
   tests/               backend tests and recorded fixtures
   requirements.txt     pinned runtime dependencies
   requirements-dev.txt pinned lint and type tools
