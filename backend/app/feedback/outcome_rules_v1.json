@@ -1,0 +1,16 @@
+{
+  "version": "outcome-rules-v1",
+  "status": "proposal pending contributor review",
+  "basis": "Judgment, not measured and not from any lender. APPROVE is right when the loan was repaid. REJECT is right when the applicant would have defaulted, which is only knowable in a simulation (a real rejected loan is never repaid or defaulted), so counterfactual results are accepted only when simulated. REFER is right when the human reviewer then rejects: the referral found a real problem. A reviewer approval means the referral was needless (an override). The contributor must review these before they are described as anything else.",
+  "correct": {
+    "APPROVE": ["repaid"],
+    "REJECT": ["defaulted"],
+    "REFER": ["reviewer_reject"]
+  },
+  "allowed": {
+    "APPROVE": ["repaid", "defaulted"],
+    "REJECT": ["repaid", "defaulted"],
+    "REFER": ["reviewer_approve", "reviewer_reject"]
+  },
+  "counterfactual_labels": ["REJECT"]
+}
