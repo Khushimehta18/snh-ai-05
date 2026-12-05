@@ -68,3 +68,4 @@ All notable changes are recorded here.
 - Added the confidence and conflict detection evaluation script and generated report on two seeds, with baselines and simulated outcomes labelled (Issue #128).
 - Documented the confidence mechanism, detectors, thresholds as proposals, API and run examples; added Phase 6 test notes (Issue #129).
 - Recorded Phase 6 completion (Issue #130).
+- Added the audit event table (migration 0006), typed records and the Phase 7 Issues in the manifest and roadmap (Issue #143).

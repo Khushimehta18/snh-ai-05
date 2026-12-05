@@ -114,12 +114,12 @@
     },
     "7": {
       "name": "Audit Trail",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         6
       ],
       "milestone": 8,
-      "required_issues": [],
+      "required_issues": [143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153],
       "completion_record": null
     },
     "8": {
