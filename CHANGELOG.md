@@ -63,3 +63,4 @@ All notable changes are recorded here.
 - Added evidence confidence: reliability, coverage, freshness and consistency components from stored metadata and findings, combined by a versioned product (Issue #123).
 - Added decision confidence and the Beta-Bernoulli calibrator: bucketed by decision and evidence band, prior from evidence confidence, append-only counts (Issue #124).
 - Stored findings, decision and confidence record in one transaction; the decision API takes rules_version (default rules-v2) and returns confidence (Issue #125).
+- Added calibration metrics (Brier, reliability table, ECE, resolution, base-rate baseline, noisy flag) and seeded simulated outcomes labelled as simulated (Issue #126).

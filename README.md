@@ -272,7 +272,7 @@ docs/
   feasibility/         requirements, decisions, risks, spikes and results
   evidence/            evidence data model, PROV mapping, synthetic data notes
   decision/            decision data model, policy rules, input assembly, pipeline
-  confidence/          findings and confidence data model, detection, rules-v2, evidence and decision confidence, API
+  confidence/          findings and confidence data model, detection, rules-v2, evidence and decision confidence, calibration metrics, API
   testing/             test notes and results, generated evidence evaluation
 ```
 
