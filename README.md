@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0 to 7 complete (setup, research, feasibility, foundation, evidence engine, decision engine, conflict detection and confidence, audit trail). Evidence handling, a rule-based decision engine (APPROVE, REJECT or REFER), deterministic conflict, stale and duplicate detection, and evidence and decision confidence exist and are tested on synthetic data. All thresholds, penalties and calibrator settings are proposals pending the contributor's review, and no confidence has been calibrated on real outcomes (none exist). Each decision leaves a hash-chained audit trail (tamper evidence only); there is no feedback logic yet. Sections marked pending are filled in as phases complete.
+> Status: Phases 0 to 7 complete (setup, research, feasibility, foundation, evidence engine, decision engine, conflict detection and confidence, audit trail); Phase 8 (outcome feedback and error attribution) is built and awaits its completion record. Evidence handling, a rule-based decision engine (APPROVE, REJECT or REFER), deterministic conflict, stale and duplicate detection, and evidence and decision confidence exist and are tested on synthetic data. All thresholds, penalties and calibrator settings are proposals pending the contributor's review, and no confidence has been calibrated on real outcomes (none exist). Each decision leaves a hash-chained audit trail (tamper evidence only), and simulated outcomes recalibrate confidence and attribute wrong decisions to a cause. Sections marked pending are filled in as phases complete.
 
 ## Overview
 
@@ -18,7 +18,7 @@ A decision that cannot be inspected cannot be corrected. Provenance and measured
 
 ## Proposed solution
 
-Six components: Decision Engine, Evidence Graph, Confidence Mechanism, Audit Trail, Outcome Feedback, Error Attribution. The first four exist (Phases 4 to 7); outcome feedback and error attribution are not implemented yet.
+Six components: Decision Engine, Evidence Graph, Confidence Mechanism, Audit Trail, Outcome Feedback, Error Attribution. All six exist (Phases 4 to 8); outcome feedback and error attribution run on simulated outcomes only.
 
 ## Features
 
@@ -39,7 +39,10 @@ Implemented (Phases 5 and 6, synthetic data only):
 Implemented (Phase 7, synthetic data only):
 - A SHA-256 hash chain of audit events for every decision stage and model call, a head-hash anchor file, replay of a stored decision, a trace and JSON export API, and read logging (see Audit trail).
 
-Not implemented yet: outcome feedback, error attribution, decision UI, model-judged contradictions.
+Implemented (Phase 8, simulated outcomes only):
+- Outcomes reported later, append-only, judged right or wrong under a versioned rule; per-bucket recalibration with a new calibrator version; error attribution to one of seven causes by replaying the decision with corrected inputs; a summary that excludes pending decisions and counts them (see Outcome feedback and Error attribution).
+
+Not implemented yet: decision UI, model-judged contradictions.
 
 ## Architecture
 
@@ -75,7 +78,7 @@ flowchart LR
     M -.-> X[(decision_explanation)]
 ```
 
-Solid arrows are the decision path; dotted arrows are the explanation, which nothing in the decision path reads. The confidence flow is under Confidence mechanism; the audit trail is under Audit trail; feedback and attribution are not built yet.
+Solid arrows are the decision path; dotted arrows are the explanation, which nothing in the decision path reads. The confidence flow is under Confidence mechanism; the audit trail is under Audit trail; feedback and attribution are under Outcome feedback and Error attribution.
 
 ## Decision workflow
 
@@ -192,11 +195,42 @@ Not covered: concurrent writers, a crash between commit and anchor write, page-l
 
 ## Outcome feedback
 
-Pending. Filled in by the phase that implements it.
+An outcome is reported later with `POST /decisions/{id}/outcome` and stored append-only; a correction is a new row and the newest wins. Whether the decision was right follows a versioned rule (`outcome_rules_v1.json`, a proposal pending review): APPROVE is right when `repaid`, REJECT when `defaulted` (a counterfactual, accepted only as simulated), REFER when the human reviewer then rejects. Decisions with no outcome are pending, are excluded from every metric and are counted (`GET /feedback/pending`).
+
+```mermaid
+flowchart LR
+    O[POST outcome] --> C{Right or wrong under outcome-rules-v1}
+    C --> R[Recalibrate the decision's bucket once: new calibrator version]
+    C -->|wrong| A[Attribute: replay with corrected inputs]
+    O --> E[(outcome event)]
+    R --> V[(recalibration event)]
+    A --> T[(attribution event)]
+    O --> D[(outcome row, append-only)]
+    R --> S[(calibration_state row)]
+    A --> M[(error_attribution row)]
+```
+
+Everything on the right of one POST is written in one transaction. Each decision adds at most one observation to its bucket (its newest verdict); only the calibration counts change, never a rule threshold or a model, and the reporter's note is untrusted text that no rule or model reads (only its hash is audited). **All outcomes in this project are simulated**: a stated rule over the generator's planted facts and the true income, with a seeded 10 percent flip.
+
+Measured on two synthetic seeds of 305 applications (`docs/testing/feedback-evaluation.md`, every number SIMULATED, rerun identical): 275 decisions with an outcome and 30 pending excluded per seed; decision accuracy 91% and 93% against a ceiling of about 0.90 set by the simulated 10 percent flip (the engine agrees with the oracle almost always); held-out Brier before recalibration 0.433 and 0.417, after 0.080 and 0.071, against a constant base rate of 0.080 and 0.061, so calibration fixed miscalibration and gave no resolution beyond the base rate. Details: `docs/feedback/` (data model, outcomes, recalibration, API, metrics, simulation, safeguards). Tests: `docs/testing/feedback-tests.md`.
+
+Not covered: real outcomes, real reviewers (the reviewer is treated as reading ground truth), concurrent writers, authentication, and a check that the outcome table matches the audit events (an edited outcome row is not detected by the chain).
 
 ## Error attribution
 
-Pending. Filled in by the phase that implements it.
+A wrong decision is attributed to a primary cause and an optional different secondary cause (`attribution-v1`, `docs/feedback/attribution.md`). The stored evidence is reassembled under the recorded as-of date and rules version and the pure decision function is rerun with one correction at a time from an explicit simulated ground truth (`corrections`): supply missing documents (`evidence_missing`), replace stored incomes, dates and the stated income (`evidence_wrong_or_stale`), rerun conflict detection at half the tolerance (`conflict_undetected`); if no input explains it the cause is `policy_rule_error`; a manual flag gives `outcome_unreliable`. `calibration_error` (a confidently wrong decision) and `model_judgment` (a stored interpretation disagrees with the stored income) can only be secondary, because the decision never reads a model.
+
+| Cause | Meaning |
+|---|---|
+| `evidence_missing` | a document that existed was missing or unverified |
+| `evidence_wrong_or_stale` | stored incomes, dates or stated income differ from the truth |
+| `conflict_undetected` | a conflict existed within the detection tolerance |
+| `policy_rule_error` | the rules gave the wrong verdict on right facts (also the answer when no truth is supplied) |
+| `model_judgment` | secondary: a model interpretation disagrees with the stored income |
+| `calibration_error` | secondary: wrong with confidence at or above the high band |
+| `outcome_unreliable` | the outcome label itself is flagged |
+
+Example, run on a real server with a temporary database: S5 (income stated and documented as 60000, true income 40000) was approved with no finding; a `defaulted` outcome with no corrections was attributed to `policy_rule_error`, and the same outcome with the true income and documents to `evidence_wrong_or_stale` (the corrected replay decides REJECT). Measured on planted wrong decisions (SIMULATED, two seeds): 18 of 18 visible cases attributed to the planted cause against 4 of 18 for always naming the most common cause, and 0 of 4 blind cases, which the method cannot see without the truth. Limits: the corrections are simulated ground truth that nobody supplies in real life; one correction at a time plus one combination.
 
 ## Technology stack
 

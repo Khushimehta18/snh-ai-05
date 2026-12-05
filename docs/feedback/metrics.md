@@ -4,7 +4,7 @@ Added in Issue #172 (`backend/app/feedback/metrics.py`, 9 tests with hand-comput
 
 | Metric | Reported with |
 |---|---|
-| Accuracy overall and per label | sample size, right count, and an "always the more common verdict" accuracy for scale |
+| Accuracy overall and per label | sample size and right count. There is no baseline: with simulated outcomes the ceiling is set by the flip rate (about 0.90), and a "more common verdict" baseline would equal the accuracy itself |
 | Calibration before and after | on held-out rows only: Brier, reliability table, ECE, resolution and the noisy flag from `confidence/metrics.py`, beside the constant base-rate forecast (Brier of the fit half's base rate) |
 | Attribution accuracy | planted versus attributed primary cause, per cause, beside always saying the most common planted cause |
 | Pending exclusion | decisions, decisions with an outcome, pending (excluded from every metric above) |
