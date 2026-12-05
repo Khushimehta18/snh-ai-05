@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict
 
 from backend.app.evidence import repository as repo
 from backend.app.evidence.models import Status
+from backend.app.findings.models import FindingKind, NewFinding, Severity
 from backend.app.policy.config import PolicyConfig
 from backend.app.policy.rules import RuleInput
 
@@ -43,12 +44,19 @@ class DecisionInput(_Frozen):
     used: tuple[UsedEvidence, ...]
     excluded: tuple[ExcludedEvidence, ...]
     missing_documents: tuple[str, ...]
+    findings: tuple[NewFinding, ...] = ()  # filled by prepare_input when the config asks for findings
 
     def rule_input(self) -> RuleInput:
+        type_of = {e.evidence_id: e.doc_type for e in self.used}
+        stale = {
+            type_of[i] for f in self.findings if f.kind is FindingKind.STALE for i in f.evidence_ids if i in type_of
+        }
         return RuleInput(
             stated_income=self.stated_income,
             requested_amount=self.requested_amount,
             missing_documents=self.missing_documents,
+            high_conflicts=tuple(sorted({f.kind.value for f in self.findings if f.severity is Severity.HIGH})),
+            stale_documents=tuple(sorted(stale)),
         )
 
     def snapshot(self) -> dict[str, Any]:
@@ -60,6 +68,10 @@ class DecisionInput(_Frozen):
             "used": [e.model_dump(include={"evidence_id", "doc_type", "content_hash"}) for e in self.used],
             "excluded": [e.model_dump(mode="json") for e in self.excluded],
             "missing_documents": list(self.missing_documents),
+            "findings": [
+                {"kind": f.kind.value, "severity": f.severity.value, "evidence_ids": sorted(set(f.evidence_ids))}
+                for f in self.findings
+            ],
         }
 
 
