@@ -40,3 +40,4 @@ All notable changes are recorded here.
 - Added the seeded synthetic data generator with planted labels, a stored fixture of 300 applications and notes (Issue #79).
 - Added the application and evidence ingestion API with atomic storage, a source reliability proposal table and startup migrations (Issue #80).
 - Added untrusted evidence handling: delimiting of evidence text for models and a stored phrase-list injection flag with its measured limit (Issue #81).
+- Added deterministic evidence verification (raw to verified or rejected with reason and actor), the verify endpoint, and reliability in evidence reads (Issue #82).
