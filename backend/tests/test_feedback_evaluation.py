@@ -41,7 +41,7 @@ class EvaluationScriptTests(unittest.TestCase):
 
     def test_the_report_says_simulated_and_has_a_baseline_beside_each_result(self) -> None:
         text = self.module.render([self.result])
-        for needle in ("SIMULATED", "Constant fit base rate", "more common verdict", "always naming the most common"):
+        for needle in ("SIMULATED", "Constant fit base rate", "ceiling", "always naming the most common"):
             self.assertIn(needle, text)
 
 
