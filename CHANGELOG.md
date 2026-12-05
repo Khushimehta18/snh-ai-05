@@ -75,3 +75,4 @@ All notable changes are recorded here.
 - Added replay: a stored decision is rebuilt from its trace and stored evidence and compared field by field, with a separate result for another rules version (Issue #147).
 - Added the audit read API: trace, JSON export with the head hash, and chain and anchor verification (Issue #148).
 - Logged every audit trace read, export and verification as a read event, and made the anchor move only forward along the same chain so reads and new decisions cannot hide removed events (Issue #149).
+- Added audit safeguards tests: tamper matrix over 30 traces, offline export check, twin and content tests, wording check and the documented limits (Issue #150).
