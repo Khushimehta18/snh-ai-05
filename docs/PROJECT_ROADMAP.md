@@ -13,7 +13,7 @@ Current phase: 6 (confidence), in progress. Phases 0 to 5 are complete. Its Issu
 | 4 Evidence | #5 | complete (verified 2026-12-05) | #77 to #87 | #88 to #97 and this PR | Phase 3 |
 | 5 Decision Engine | #6 | complete (verified 2026-12-06) | #99 to #108 | #109 to #117 and this PR | Phase 4 |
 | 6 Confidence | #7 | complete (verified 2026-12-06) | #119 to #130 | #131 to #141 and this PR | Phase 5 |
-| 7 Audit Trail | #8 | not started | none yet | | Phase 6 |
+| 7 Audit Trail | #8 | in progress | #143 to #153 | | Phase 6 |
 | 8 Feedback | #9 | not started | none yet | | Phase 7 |
 | 9 Frontend | #10 | not started | none yet | | Phase 8 |
 | 10 Validation | #11 | not started | none yet | | Phase 9 |
