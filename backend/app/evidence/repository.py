@@ -8,12 +8,14 @@ import json
 import re
 import sqlite3
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, NamedTuple, TypeVar
 
 from backend.app.db.connection import DatabaseError
 from backend.app.evidence.models import (
+    ApplicationRecord,
     EdgeRecord,
     EvidenceRecord,
+    IngestDocument,
     InterpretationRecord,
     NewApplication,
     NewEdge,
@@ -64,25 +66,91 @@ def _insert(db: sqlite3.Connection, sql: str, params: tuple[Any, ...]) -> int:
     return row_id
 
 
-def add_application(db: sqlite3.Connection, app: NewApplication) -> int:
-    return _run(
+def _add_application(db: sqlite3.Connection, app: NewApplication) -> int:
+    return _insert(
         db,
-        lambda: _insert(
-            db,
-            "INSERT INTO application(external_ref, stated_income, requested_amount) VALUES (?, ?, ?)",
-            (app.external_ref, app.stated_income, app.requested_amount),
-        ),
+        "INSERT INTO application(external_ref, stated_income, requested_amount) VALUES (?, ?, ?)",
+        (app.external_ref, app.stated_income, app.requested_amount),
+    )
+
+
+def add_application(db: sqlite3.Connection, app: NewApplication) -> int:
+    return _run(db, lambda: _add_application(db, app))
+
+
+def get_application(db: sqlite3.Connection, application_id: int) -> ApplicationRecord | None:
+    rows = _rows(db, "SELECT * FROM application WHERE id = ?", (application_id,))
+    return ApplicationRecord(**dict(rows[0])) if rows else None
+
+
+def _add_source(db: sqlite3.Connection, src: NewSource) -> int:
+    return _insert(
+        db,
+        "INSERT INTO source(name, source_type, reliability, reliability_basis) VALUES (?, ?, ?, ?)",
+        (src.name, src.source_type, src.reliability, src.reliability_basis),
     )
 
 
 def add_source(db: sqlite3.Connection, src: NewSource) -> int:
-    return _run(
+    return _run(db, lambda: _add_source(db, src))
+
+
+def _get_or_create_source(db: sqlite3.Connection, src: NewSource) -> int:
+    """Sources are append-only, so an identical source is reused and a changed one becomes a new row."""
+    row = db.execute(
+        "SELECT id FROM source WHERE name = ? AND source_type = ? AND reliability = ? AND reliability_basis = ?",
+        (src.name, src.source_type, src.reliability, src.reliability_basis),
+    ).fetchone()
+    return int(row[0]) if row else _add_source(db, src)
+
+
+def _add_evidence(db: sqlite3.Connection, ev: NewEvidence) -> tuple[int, bool]:
+    row = db.execute(
+        "SELECT id FROM evidence WHERE application_id = ? AND content_hash = ?",
+        (ev.application_id, ev.content_hash),
+    ).fetchone()
+    if row:
+        return int(row[0]), False
+    evidence_id = _insert(
         db,
-        lambda: _insert(
-            db,
-            "INSERT INTO source(name, source_type, reliability, reliability_basis) VALUES (?, ?, ?, ?)",
-            (src.name, src.source_type, src.reliability, src.reliability_basis),
+        "INSERT INTO evidence(application_id, source_id, doc_type, content, free_text, content_hash, "
+        "source_timestamp, injection_flag) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            ev.application_id,
+            ev.source_id,
+            ev.doc_type,
+            json.dumps(ev.content, sort_keys=True),
+            ev.free_text,
+            ev.content_hash,
+            ev.source_timestamp,
+            int(ev.injection_flag),
         ),
+    )
+    db.execute(
+        "INSERT INTO evidence_status_event(evidence_id, status, reason, actor) VALUES (?, 'raw', ?, ?)",
+        (evidence_id, "ingested", "system:ingest"),
+    )
+    return evidence_id, True
+
+
+def _new_evidence(
+    application_id: int,
+    source_id: int,
+    doc_type: str,
+    content: dict[str, Any],
+    source_timestamp: str,
+    free_text: str,
+    injection_flag: bool,
+) -> NewEvidence:
+    return NewEvidence(
+        application_id=application_id,
+        source_id=source_id,
+        doc_type=doc_type,
+        content=content,
+        free_text=free_text,
+        content_hash=content_hash(content, free_text),
+        source_timestamp=source_timestamp,
+        injection_flag=injection_flag,
     )
 
 
@@ -101,44 +169,37 @@ def add_evidence(
     Content already stored for this application is not stored again: the existing id comes back with
     created False. A new item gets a status event 'raw' in the same transaction.
     """
-    ev = NewEvidence(
-        application_id=application_id,
-        source_id=source_id,
-        doc_type=doc_type,
-        content=content,
-        free_text=free_text,
-        content_hash=content_hash(content, free_text),
-        source_timestamp=source_timestamp,
-        injection_flag=injection_flag,
-    )
+    ev = _new_evidence(application_id, source_id, doc_type, content, source_timestamp, free_text, injection_flag)
+    return _run(db, lambda: _add_evidence(db, ev))
 
-    def work() -> tuple[int, bool]:
-        row = db.execute(
-            "SELECT id FROM evidence WHERE application_id = ? AND content_hash = ?",
-            (ev.application_id, ev.content_hash),
-        ).fetchone()
-        if row:
-            return int(row[0]), False
-        evidence_id = _insert(
-            db,
-            "INSERT INTO evidence(application_id, source_id, doc_type, content, free_text, content_hash, "
-            "source_timestamp, injection_flag) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                ev.application_id,
-                ev.source_id,
-                ev.doc_type,
-                json.dumps(ev.content, sort_keys=True),
-                ev.free_text,
-                ev.content_hash,
-                ev.source_timestamp,
-                int(ev.injection_flag),
-            ),
-        )
-        db.execute(
-            "INSERT INTO evidence_status_event(evidence_id, status, reason, actor) VALUES (?, 'raw', ?, ?)",
-            (evidence_id, "ingested", "system:ingest"),
-        )
-        return evidence_id, True
+
+class Ingested(NamedTuple):
+    evidence_id: int
+    created: bool
+    content_hash: str
+
+
+def ingest_application(
+    db: sqlite3.Connection, app: NewApplication, documents: list[IngestDocument]
+) -> tuple[int, list[Ingested]]:
+    """Store an application with all its documents in one transaction: all of it or nothing."""
+
+    def work() -> tuple[int, list[Ingested]]:
+        application_id = _add_application(db, app)
+        out = []
+        for doc in documents:
+            ev = _new_evidence(
+                application_id,
+                _get_or_create_source(db, doc.source),
+                doc.doc_type,
+                doc.content,
+                doc.source_timestamp,
+                doc.free_text,
+                doc.injection_flag,
+            )
+            evidence_id, created = _add_evidence(db, ev)
+            out.append(Ingested(evidence_id, created, ev.content_hash))
+        return application_id, out
 
     return _run(db, work)
 
