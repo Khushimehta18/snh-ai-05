@@ -50,7 +50,7 @@ class DecisionApiTests(unittest.TestCase):
         return self.client.post(f"/applications/{app_id}/decision", json=body)
 
     def test_complete_application_is_approved_with_every_rule_result(self) -> None:
-        r = self.decide(self.submit("S1"), as_of="2026-12-05")
+        r = self.decide(self.submit("S1"), as_of="2026-12-05", rules_version="rules-v1")
         self.assertEqual(r.status_code, 201)
         d = r.json()
         got = (d["label"], d["reason_code"], d["rules_version"], d["as_of"])
@@ -91,9 +91,11 @@ class DecisionApiTests(unittest.TestCase):
 
     def test_same_input_gives_the_same_decision(self) -> None:
         app_id = self.submit("S1")
-        a, b = (self.decide(app_id, as_of="2026-12-05").json() for _ in range(2))
+        a, b = (self.decide(app_id, as_of="2026-12-05", rules_version="rules-v1").json() for _ in range(2))
         for key in ("id", "created_at"):
             a.pop(key), b.pop(key)
+            a["confidence"].pop(key), b["confidence"].pop(key)
+        a["confidence"].pop("decision_id"), b["confidence"].pop("decision_id")
         self.assertEqual(a, b)
 
     def test_errors_use_the_common_shape(self) -> None:
@@ -113,7 +115,7 @@ class DecisionApiTests(unittest.TestCase):
 
     def test_stored_rows_match_the_response_and_are_append_only(self) -> None:
         app_id = self.submit("S1")
-        d = self.decide(app_id).json()
+        d = self.decide(app_id, rules_version="rules-v1").json()
         with session(self.db_path) as db:
             count = db.execute("SELECT COUNT(*) FROM rule_result WHERE decision_id = ?", (d["id"],)).fetchone()[0]
             self.assertEqual(count, 3)
