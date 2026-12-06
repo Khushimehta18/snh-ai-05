@@ -103,3 +103,4 @@ All notable changes are recorded here.
 - Phase 10 (Issue #207): API input validation tests for every route; fixed 500s on huge or non-positive ids and deep JSON, added a 1 MiB body limit, strict numeric fields and a positive true_income (docs/security/input-validation.md).
 - Phase 10 (Issue #206): `scripts/scan_secrets.py` (files and history, run in CI), tests that a configured API key never reaches logs, responses, the settings text or audit events, `docs/security/secrets.md`.
 - Phase 10 (Issue #205): audit chain appends take the write lock first, so parallel audit reads no longer fail with a 500; threaded tests.
+- Phase 10 (Issue #208): optional `API_TOKEN` bearer token for every route except /health, constant-time comparison, dev proxy and seed script send it server-side (docs/security/authorization.md).

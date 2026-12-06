@@ -280,6 +280,7 @@ Read from environment variables or a git-ignored `.env`. Names and defaults (see
 | Variable | Default | Meaning |
 |---|---|---|
 | `GEMINI_API_KEY` | empty | Key for the Gemini provider. Never commit it. |
+| `API_TOKEN` | empty | If set (16 or more characters), every route except `/health` needs `Authorization: Bearer <token>`. Empty means the API is open. See `docs/security/authorization.md`. |
 | `LLM_PROVIDER` | `recorded` | `recorded` or `gemini` |
 | `LLM_MODEL` | `gemini-3.5-flash-lite` | Gemini model name |
 | `LLM_TIMEOUT_SECONDS` | `30` | Per-call timeout for the Gemini provider |

@@ -2,10 +2,11 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from backend.app.api.applications import router as applications_router
 from backend.app.api.audit import router as audit_router
+from backend.app.api.auth import require_token
 from backend.app.api.decisions import router as decisions_router
 from backend.app.api.feedback import router as feedback_router
 from backend.app.api.params import BodyLimitMiddleware
@@ -52,10 +53,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.anchor_path = default_anchor_path(settings.database_path, settings.audit_head_path)
     register_error_handlers(app)
     app.add_middleware(BodyLimitMiddleware)
-    app.include_router(applications_router)
-    app.include_router(decisions_router)
-    app.include_router(audit_router)
-    app.include_router(feedback_router)
+    app.include_router(applications_router, dependencies=[Depends(require_token)])
+    app.include_router(decisions_router, dependencies=[Depends(require_token)])
+    app.include_router(audit_router, dependencies=[Depends(require_token)])
+    app.include_router(feedback_router, dependencies=[Depends(require_token)])
 
     @app.get("/health")
     def health() -> dict[str, str]:
