@@ -153,7 +153,7 @@
     },
     "10": {
       "name": "Validation",
-      "status": "not_started",
+      "status": "complete",
       "depends_on": [
         9
       ],
@@ -170,7 +170,7 @@
         213,
         214
       ],
-      "completion_record": null
+      "completion_record": "docs/phases/phase-10-completion.md"
     },
     "11": {
       "name": "Submission",
