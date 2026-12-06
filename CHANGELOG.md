@@ -93,3 +93,4 @@ All notable changes are recorded here.
 - Removed a meaningless accuracy baseline from the feedback metrics and report (found while documenting, Issue #175).
 - Recorded Phase 8 completion (Issue #176).
 - Phase 9 (Issue #189): typed frontend API client with response shape checks, timeout and error mapping, dev proxy for the API paths.
+- Phase 9 (Issue #190): decision selector page (application id, then its decisions) and a shared loading and error hook.
