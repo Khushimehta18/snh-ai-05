@@ -1,4 +1,5 @@
 """Concurrent writers to the audit chain (Issue #205). Found in Phase 9: two audit reads at once gave a 500."""
+import functools
 import tempfile
 import threading
 import unittest
@@ -38,7 +39,7 @@ class ConcurrentAppendTests(unittest.TestCase):
                     barrier.wait()
                     for i in range(EACH):
                         event = NewAuditEvent(stage=Stage.READ, payload={"thread": n, "i": i})
-                        _run(db, lambda e=event: append_event(db, e))
+                        _run(db, functools.partial(append_event, db, event))
             except Exception as exc:  # noqa: BLE001 - the test reports any failure
                 errors.append(exc)
 
