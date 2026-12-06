@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0 to 8 complete (setup, research, feasibility, foundation, evidence engine, decision engine, conflict detection and confidence, audit trail); Phase 8 (outcome feedback and error attribution) is complete. Evidence handling, a rule-based decision engine (APPROVE, REJECT or REFER), deterministic conflict, stale and duplicate detection, and evidence and decision confidence exist and are tested on synthetic data. All thresholds, penalties and calibrator settings are proposals pending the contributor's review, and no confidence has been calibrated on real outcomes (none exist). Each decision leaves a hash-chained audit trail (tamper evidence only), and simulated outcomes recalibrate confidence and attribute wrong decisions to a cause. Sections marked pending are filled in as phases complete.
+> Status: Phases 0 to 9 complete (setup, research, feasibility, foundation, evidence engine, decision engine, conflict detection and confidence, audit trail, outcome feedback, frontend); Phase 9 (a React view of one decision's audit record) is complete. Evidence handling, a rule-based decision engine (APPROVE, REJECT or REFER), deterministic conflict, stale and duplicate detection, and evidence and decision confidence exist and are tested on synthetic data. All thresholds, penalties and calibrator settings are proposals pending the contributor's review, and no confidence has been calibrated on real outcomes (none exist). Each decision leaves a hash-chained audit trail (tamper evidence only), and simulated outcomes recalibrate confidence and attribute wrong decisions to a cause. Sections marked pending are filled in as phases complete.
 
 ## Overview
 
@@ -42,7 +42,9 @@ Implemented (Phase 7, synthetic data only):
 Implemented (Phase 8, simulated outcomes only):
 - Outcomes reported later, append-only, judged right or wrong under a versioned rule; per-bucket recalibration with a new calibrator version; error attribution to one of seven causes by replaying the decision with corrected inputs; a summary that excludes pending decisions and counts them (see Outcome feedback and Error attribution).
 
-Not implemented yet: decision UI, model-judged contradictions.
+Implemented (Phase 9): a React view of one decision (decision detail, evidence graph with provenance, audit trail with chain check, outcome and attribution), checked end to end on S1 to S5 (`docs/testing/frontend-tests.md`; `python -m scripts.seed_demo URL` seeds the scenarios).
+
+Not implemented yet: model-judged contradictions, authentication, a list-applications endpoint.
 
 ## Architecture
 
