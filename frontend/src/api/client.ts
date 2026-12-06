@@ -54,8 +54,23 @@ function baseUrl(options: Options): string {
   return options.baseUrl ?? (import.meta.env.VITE_API_BASE as string | undefined) ?? "";
 }
 
+const inFlight = new Map<string, Promise<unknown>>();
+
 /** GET a path, map failures to ApiError and reject a body that does not have the expected shape. */
-export async function getJson<T>(path: string, check: Check<T>, options: Options = {}): Promise<T> {
+export function getJson<T>(path: string, check: Check<T>, options: Options = {}): Promise<T> {
+  if (options.fetchFn) return request(path, check, options);
+  // Identical requests that are already in flight share one call. Audit reads each add an event to the chain.
+  const key = `${baseUrl(options)}${path}`;
+  const running = inFlight.get(key);
+  if (running) return (running as Promise<unknown>).then(check);
+  const promise = request(path, (v) => v, options);
+  inFlight.set(key, promise);
+  const clear = () => inFlight.delete(key);
+  promise.then(clear, clear);
+  return promise.then(check);
+}
+
+async function request<T>(path: string, check: Check<T>, options: Options): Promise<T> {
   const fetchFn = options.fetchFn ?? fetch;
   let response: Response;
   try {

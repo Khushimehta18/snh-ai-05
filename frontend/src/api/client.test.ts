@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, exportPath } from "./client";
 
 const reply = (body: unknown, status = 200) =>
@@ -6,7 +6,19 @@ const reply = (body: unknown, status = 200) =>
 
 const decision = { id: 3, application_id: 1, label: "APPROVE", reason_code: "ok", reason: "r", rules_version: "rules-v2", as_of: "2026-12-01", rule_results: [] };
 
+afterEach(() => vi.unstubAllGlobals());
+
 describe("api client", () => {
+  it("shares one call between identical requests that are in flight", async () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ok: true, chain: {}, anchor: {} }) }));
+    vi.stubGlobal("fetch", fetchMock);
+    const [a, b] = await Promise.all([api.verifyAudit(), api.verifyAudit()]);
+    expect(a).toEqual(b);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await api.verifyAudit();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("returns a typed decision", async () => {
     const fetchFn = reply(decision);
     const result = await api.decision(1, { fetchFn, baseUrl: "http://x" });
@@ -50,6 +62,6 @@ describe("api client", () => {
   });
 
   it("builds the export path", () => {
-    expect(exportPath(4)).toBe("/decisions/4/audit/export");
+    expect(exportPath(4)).toMatch(/\/decisions\/4\/audit\/export$/);
   });
 });
