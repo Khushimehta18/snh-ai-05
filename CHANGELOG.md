@@ -104,3 +104,4 @@ All notable changes are recorded here.
 - Phase 10 (Issue #206): `scripts/scan_secrets.py` (files and history, run in CI), tests that a configured API key never reaches logs, responses, the settings text or audit events, `docs/security/secrets.md`.
 - Phase 10 (Issue #205): audit chain appends take the write lock first, so parallel audit reads no longer fail with a 500; threaded tests.
 - Phase 10 (Issue #208): optional `API_TOKEN` bearer token for every route except /health, constant-time comparison, dev proxy and seed script send it server-side (docs/security/authorization.md).
+- Phase 10 (Issue #209): in-process fixed-window rate limiting per client address (`RATE_LIMIT_PER_MINUTE`, off by default), 429 with Retry-After (docs/security/rate-limiting.md).
