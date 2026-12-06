@@ -98,3 +98,4 @@ All notable changes are recorded here.
 - Phase 9 (Issue #192): evidence graph view with provenance and edges; evidence text is rendered as plain text (tested with injected markup).
 - Phase 9 (Issue #193): audit trail view with ordered events, chain verification result and JSON export link.
 - Phase 9 (Issue #194): outcome, attribution and feedback summary panel (pending state, simulated label).
+- Phase 9 (Issue #195): scripts/seed_demo.py seeds S1 to S5 through the API; an e2e test renders every view for each scenario against a real server; audit reads are issued one at a time and identical in-flight GETs are shared.
