@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.app.api.params import MAX_ID, PathId, check_depth
 from backend.app.db.connection import DatabaseError, session
 from backend.app.errors import AppError
 from backend.app.evidence import repository as repo
@@ -35,6 +36,13 @@ class DocumentIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     doc_type: str = Field(min_length=1, max_length=100)
     content: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("content")
+    @classmethod
+    def _shallow(cls, v: dict[str, Any]) -> dict[str, Any]:
+        check_depth(v)
+        return v
+
     free_text: str = Field(default="", max_length=20000)
     source_timestamp: str
     source: SourceIn
@@ -52,8 +60,8 @@ class DocumentIn(BaseModel):
 class ApplicationIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     external_ref: str | None = Field(default=None, max_length=200)
-    stated_income: float = Field(gt=0)
-    requested_amount: float = Field(gt=0)
+    stated_income: float = Field(gt=0, strict=True)  # strict: no numeric strings, no true or false
+    requested_amount: float = Field(gt=0, strict=True)
     documents: list[DocumentIn] = Field(min_length=1, max_length=20)
 
 
@@ -118,7 +126,7 @@ class VerificationOut(BaseModel):
 
 
 @router.post("/{application_id}/verify")
-def verify(application_id: int, request: Request) -> list[VerificationOut]:
+def verify(application_id: PathId, request: Request) -> list[VerificationOut]:
     """Run the deterministic checks on every raw item; items already decided are reported unchanged."""
     with session(_db_path(request)) as db:
         if repo.get_application(db, application_id) is None:
@@ -134,7 +142,7 @@ def verify(application_id: int, request: Request) -> list[VerificationOut]:
 
 
 @router.get("/{application_id}")
-def read_application(application_id: int, request: Request) -> ApplicationOut:
+def read_application(application_id: PathId, request: Request) -> ApplicationOut:
     with session(_db_path(request)) as db:
         app = repo.get_application(db, application_id)
         if app is None:
@@ -144,7 +152,7 @@ def read_application(application_id: int, request: Request) -> ApplicationOut:
 
 
 @router.get("/{application_id}/evidence")
-def read_evidence(application_id: int, request: Request) -> list[EvidenceRecord]:
+def read_evidence(application_id: PathId, request: Request) -> list[EvidenceRecord]:
     with session(_db_path(request)) as db:
         if repo.get_application(db, application_id) is None:
             raise AppError("not_found", f"application {application_id} not found", 404)
@@ -153,8 +161,8 @@ def read_evidence(application_id: int, request: Request) -> list[EvidenceRecord]
 
 class EdgeIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    from_evidence_id: int
-    to_evidence_id: int
+    from_evidence_id: int = Field(ge=1, le=MAX_ID)
+    to_evidence_id: int = Field(ge=1, le=MAX_ID)
     relation: Relation
     created_by: str = Field(min_length=1, max_length=100)
 
@@ -167,7 +175,7 @@ class EdgeIn(BaseModel):
 
 
 @router.post("/{application_id}/edges", status_code=201)
-def add_edge(application_id: int, body: EdgeIn, request: Request) -> EdgeRecord:
+def add_edge(application_id: PathId, body: EdgeIn, request: Request) -> EdgeRecord:
     """Store an edge between two evidence items of this application. Later phases decide which edges exist."""
     with session(_db_path(request)) as db:
         if repo.get_application(db, application_id) is None:
@@ -198,7 +206,7 @@ class GraphOut(BaseModel):
 
 
 @router.get("/{application_id}/graph")
-def graph(application_id: int, request: Request) -> GraphOut:
+def graph(application_id: PathId, request: Request) -> GraphOut:
     """The evidence graph of an application: evidence with status, reliability and interpretations, and its edges."""
     with session(_db_path(request)) as db:
         app = repo.get_application(db, application_id)

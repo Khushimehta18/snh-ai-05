@@ -13,6 +13,7 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
+from backend.app.api.params import PathId
 from backend.app.audit.anchor import AnchorResult, refresh_after_commit, verify_with_anchor
 from backend.app.audit.chain import ChainResult, append_event, head, list_events, verify_chain
 from backend.app.audit.models import AuditEvent, NewAuditEvent, Stage
@@ -93,7 +94,7 @@ def _decision(request: Request, db: sqlite3.Connection, decision_id: int, kind: 
 
 
 @router.get("/decisions/{decision_id}/audit")
-def read_trace(decision_id: int, request: Request) -> AuditTrail:
+def read_trace(decision_id: PathId, request: Request) -> AuditTrail:
     with session(_db_path(request)) as db:
         decision = _decision(request, db, decision_id, "trace")
         return AuditTrail(
@@ -103,7 +104,7 @@ def read_trace(decision_id: int, request: Request) -> AuditTrail:
 
 
 @router.get("/decisions/{decision_id}/audit/export")
-def export_trace(decision_id: int, request: Request) -> AuditExport:
+def export_trace(decision_id: PathId, request: Request) -> AuditExport:
     with session(_db_path(request)) as db:
         decision = _decision(request, db, decision_id, "export")
         sequence, head_hash = head(db)

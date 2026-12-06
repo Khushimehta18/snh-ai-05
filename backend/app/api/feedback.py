@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from backend.app.api.params import PathId
 from backend.app.db.connection import session
 from backend.app.decision import repository as decisions
 from backend.app.errors import AppError
@@ -72,7 +73,7 @@ def _anchor(request: Request) -> Path | None:
 
 
 @router.post("/decisions/{decision_id}/outcome", status_code=201)
-def report_outcome(decision_id: int, body: OutcomeIn, request: Request) -> OutcomeOut:
+def report_outcome(decision_id: PathId, body: OutcomeIn, request: Request) -> OutcomeOut:
     new = NewOutcome(
         decision_id=decision_id, observed=body.observed, reported_by=body.reported_by, simulated=body.simulated,
         source_note=body.source_note, reported_at=body.reported_at or now(),
@@ -92,7 +93,7 @@ def report_outcome(decision_id: int, body: OutcomeIn, request: Request) -> Outco
 
 
 @router.get("/decisions/{decision_id}/outcome")
-def read_outcome(decision_id: int, request: Request) -> OutcomeOut:
+def read_outcome(decision_id: PathId, request: Request) -> OutcomeOut:
     with session(_db_path(request)) as db:
         decision = decisions.get_decision(db, decision_id)
         if decision is None:
@@ -118,7 +119,7 @@ def pending(request: Request) -> Pending:
 
 
 @router.get("/decisions/{decision_id}/attribution")
-def read_attribution(decision_id: int, request: Request) -> AttributionRecord:
+def read_attribution(decision_id: PathId, request: Request) -> AttributionRecord:
     """The attribution of the decision's newest outcome. 404 when the decision is pending or was right."""
     with session(_db_path(request)) as db:
         if decisions.get_decision(db, decision_id) is None:

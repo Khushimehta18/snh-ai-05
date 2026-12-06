@@ -8,6 +8,7 @@ from backend.app.api.applications import router as applications_router
 from backend.app.api.audit import router as audit_router
 from backend.app.api.decisions import router as decisions_router
 from backend.app.api.feedback import router as feedback_router
+from backend.app.api.params import BodyLimitMiddleware
 from backend.app.audit.anchor import default_anchor_path
 from backend.app.confidence.config import (
     DEFAULT_CALIBRATOR_PATH,
@@ -50,6 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.outcome_rules = load_outcome_rules()
     app.state.anchor_path = default_anchor_path(settings.database_path, settings.audit_head_path)
     register_error_handlers(app)
+    app.add_middleware(BodyLimitMiddleware)
     app.include_router(applications_router)
     app.include_router(decisions_router)
     app.include_router(audit_router)
