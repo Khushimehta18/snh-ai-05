@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict
 
+from backend.app.api.params import PathId
 from backend.app.confidence.models import ConfidenceRecord
 from backend.app.confidence.repository import get_confidence
 from backend.app.db.connection import DatabaseError, session
@@ -40,7 +41,7 @@ def _require_application(db: sqlite3.Connection, application_id: int) -> None:
 
 
 @router.post("/{application_id}/decision", status_code=201)
-def make_decision(application_id: int, request: Request, body: DecisionIn | None = None) -> DecisionOut:
+def make_decision(application_id: PathId, request: Request, body: DecisionIn | None = None) -> DecisionOut:
     state = request.app.state
     as_of = (body.as_of if body else None) or datetime.now(UTC).date()
     version = (body.rules_version if body else None) or state.default_rules_version
@@ -63,7 +64,7 @@ def make_decision(application_id: int, request: Request, body: DecisionIn | None
 
 
 @router.get("/{application_id}/decision")
-def read_decision(application_id: int, request: Request) -> DecisionOut:
+def read_decision(application_id: PathId, request: Request) -> DecisionOut:
     with session(_db_path(request)) as db:
         _require_application(db, application_id)
         latest = decisions.latest_decision(db, application_id)
@@ -73,14 +74,14 @@ def read_decision(application_id: int, request: Request) -> DecisionOut:
 
 
 @router.get("/{application_id}/findings")
-def read_findings(application_id: int, request: Request) -> list[FindingRecord]:
+def read_findings(application_id: PathId, request: Request) -> list[FindingRecord]:
     with session(_db_path(request)) as db:
         _require_application(db, application_id)
         return list_findings(db, application_id)
 
 
 @router.get("/{application_id}/decisions")
-def read_decisions(application_id: int, request: Request) -> list[DecisionRecord]:
+def read_decisions(application_id: PathId, request: Request) -> list[DecisionRecord]:
     with session(_db_path(request)) as db:
         _require_application(db, application_id)
         return decisions.list_decisions(db, application_id)

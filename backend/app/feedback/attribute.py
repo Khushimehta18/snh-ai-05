@@ -21,7 +21,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.audit.chain import payload_hash
 from backend.app.confidence.config import CalibratorConfig
@@ -57,7 +57,7 @@ class TrueDocument(_Frozen):
 class Corrections(_Frozen):
     """What was really true (simulated ground truth). Every field is optional."""
 
-    true_income: float | None = None
+    true_income: float | None = Field(default=None, gt=0)
     true_documents: tuple[TrueDocument, ...] = ()  # real documents, including ones missing from the evidence
     outcome_unreliable: bool = False  # manual flag: the outcome label itself is doubtful
 
