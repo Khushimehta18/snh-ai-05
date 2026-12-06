@@ -139,7 +139,16 @@
         8
       ],
       "milestone": 10,
-      "required_issues": [],
+      "required_issues": [
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196
+      ],
       "completion_record": null
     },
     "10": {
