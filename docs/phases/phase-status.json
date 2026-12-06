@@ -124,13 +124,13 @@
     },
     "8": {
       "name": "Feedback",
-      "status": "in_progress",
+      "status": "complete",
       "depends_on": [
         7
       ],
       "milestone": 9,
       "required_issues": [165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176],
-      "completion_record": null
+      "completion_record": "docs/phases/phase-8-completion.md"
     },
     "9": {
       "name": "Frontend",
