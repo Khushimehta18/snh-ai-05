@@ -4,6 +4,7 @@ import { fetchHealth, type Health } from "./health";
 import DecisionDetail from "./pages/DecisionDetail";
 import EvidenceGraph from "./pages/EvidenceGraph";
 import AuditTrail from "./pages/AuditTrail";
+import OutcomePanel from "./pages/OutcomePanel";
 import DecisionSelector from "./pages/DecisionSelector";
 
 type State = { kind: "loading" } | { kind: "ok"; health: Health } | { kind: "error"; message: string };
@@ -38,6 +39,7 @@ export default function App() {
           <DecisionDetail decision={selected} />
           <EvidenceGraph applicationId={selected.application_id} />
           <AuditTrail decisionId={selected.id} />
+          <OutcomePanel decisionId={selected.id} />
         </>
       )}
     </main>

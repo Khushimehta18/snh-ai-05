@@ -97,3 +97,4 @@ All notable changes are recorded here.
 - Phase 9 (Issue #191): decision detail view with confidence components, policy results, missing information and findings.
 - Phase 9 (Issue #192): evidence graph view with provenance and edges; evidence text is rendered as plain text (tested with injected markup).
 - Phase 9 (Issue #193): audit trail view with ordered events, chain verification result and JSON export link.
+- Phase 9 (Issue #194): outcome, attribution and feedback summary panel (pending state, simulated label).
