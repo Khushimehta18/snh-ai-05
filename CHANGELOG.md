@@ -92,3 +92,4 @@ All notable changes are recorded here.
 - Documented outcome feedback and error attribution in the README and added the feedback test summary (Issue #175).
 - Removed a meaningless accuracy baseline from the feedback metrics and report (found while documenting, Issue #175).
 - Recorded Phase 8 completion (Issue #176).
+- Phase 9 (Issue #189): typed frontend API client with response shape checks, timeout and error mapping, dev proxy for the API paths.

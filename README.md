@@ -300,7 +300,7 @@ Frontend, in a second terminal:
 cd frontend && npm run dev
 ```
 
-The frontend dev server proxies `/health` to the backend on port 8000 and shows its status.
+The frontend dev server proxies `/health`, `/applications`, `/decisions`, `/audit` and `/feedback` to the backend on port 8000 and shows its status. The typed API client is in `frontend/src/api/`; set `VITE_API_BASE` to call a backend at another origin (default: same origin, through the proxy).
 
 ## API overview
 
