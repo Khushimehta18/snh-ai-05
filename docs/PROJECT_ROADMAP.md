@@ -16,7 +16,7 @@ Current phase: 9 (frontend) is complete; Phase 10 (validation) is next and has n
 | 7 Audit Trail | #8 | complete (verified 2026-12-06) | #143 to #153 | #154 to #163 and this PR | Phase 6 |
 | 8 Feedback | #9 | complete (verified 2026-12-06) | #165 to #176 | #177 to #187 and this PR | Phase 7 |
 | 9 Frontend | #10 | complete (verified 2026-12-06) | #189 to #196 | #197 to #203 and this PR | Phase 8 |
-| 10 Validation | #11 | not started | none yet | | Phase 9 |
+| 10 Validation | #11 | in progress | #205 to #214 | | Phase 9 |
 | 11 Submission | #12 | not started | none yet | | Phase 10 |
 
 ## Test results

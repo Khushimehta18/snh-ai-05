@@ -73,7 +73,14 @@ def head(db: sqlite3.Connection) -> tuple[int, str]:
 
 
 def append_event(db: sqlite3.Connection, event: NewAuditEvent) -> AuditEvent:
-    """Add the next event to the chain inside the caller's transaction."""
+    """Add the next event to the chain inside the caller's transaction.
+
+    The write lock is taken before the head is read. Otherwise two connections can read the same head and the second
+    insert fails on the unique constraint (a 500 for the client). A transaction the caller already opened with a write
+    holds that lock; a transaction that has only read is not opened by Python's sqlite3, so none is open here then.
+    """
+    if not db.in_transaction:
+        db.execute("BEGIN IMMEDIATE")
     last_sequence, previous = head(db)
     sequence = last_sequence + 1
     digest = payload_hash(event.payload)
