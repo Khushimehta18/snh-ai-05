@@ -193,7 +193,7 @@ Example, run on a real server with a temporary database (S2: payslip income 6000
 
 Replay (`backend/app/audit/replay.py`) rebuilds a stored decision from the stored evidence, the recorded as-of date and rules version, and reports `match` or names the differences. Measured on two synthetic seeds (`docs/testing/audit-evaluation.md`, rerun identical apart from timings): edits, deletions, reorders and overwritten hashes were detected in 305 of 305 traces per seed by the chain alone; removal of the newest events in 0 of 305 by the chain alone and 305 of 305 with the anchor; replay matched 305 of 305 per seed; no false alarms. Details: `docs/audit/` (data model, hash chain and anchor, stages, replay, API, safeguards). Tests: `docs/testing/audit-trail-tests.md`.
 
-Not covered: concurrent writers, a crash between commit and anchor write, page-level file edits, authentication of the audit endpoints, and large databases (verification walks the whole chain). Outcomes and error attribution are Phase 8.
+Concurrent audit writers are serialized by the write lock (`test_audit_concurrency.py`). Not covered: a crash between commit and anchor write, page-level file edits, authentication of the audit endpoints, and large databases (verification walks the whole chain). Outcomes and error attribution are Phase 8.
 
 ## Outcome feedback
 
