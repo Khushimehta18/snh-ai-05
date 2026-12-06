@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PY=.venv/bin/python
+echo "== secrets scan"; python3 -I scripts/scan_secrets.py --history
 echo "== phase manifest"; python3 -c "import json;json.load(open('docs/phases/phase-status.json'))"
 echo "== gate script tests"; python3 -I -m unittest discover -s tests
 echo "== backend lint"; .venv/bin/ruff check --config backend/pyproject.toml backend

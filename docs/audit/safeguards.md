@@ -29,5 +29,5 @@ A test scans `docs/audit/*.md` and the README lines about the audit trail for ov
 ## Limits of the tests
 - The tampering is done with SQL on a copy of the database, not on a raw file; page-level edits are not exercised.
 - Thirty traces per kind, one seed; the full two-seed rates are Issue #151.
-- Concurrent writers, a crash between commit and anchor write beyond `anchor_behind`, and a read-only file system are not tested.
+- A crash between commit and anchor write beyond `anchor_behind`, and a read-only file system are not tested.
 - Whole-chain-plus-anchor rewrite is not detectable by design; deleting the anchor starts a new one.
