@@ -105,3 +105,4 @@ All notable changes are recorded here.
 - Phase 10 (Issue #205): audit chain appends take the write lock first, so parallel audit reads no longer fail with a 500; threaded tests.
 - Phase 10 (Issue #208): optional `API_TOKEN` bearer token for every route except /health, constant-time comparison, dev proxy and seed script send it server-side (docs/security/authorization.md).
 - Phase 10 (Issue #210): prompt-injection regression suite (16 attacks x 3 placements x 3 bases, clean-twin comparison, audit and extraction checks) and results table (docs/security/injection-regression.md).
+- Phase 10 (Issue #209): in-process fixed-window rate limiting per client address (`RATE_LIMIT_PER_MINUTE`, off by default), 429 with Retry-After (docs/security/rate-limiting.md).

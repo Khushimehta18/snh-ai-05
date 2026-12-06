@@ -10,6 +10,7 @@ from backend.app.api.auth import require_token
 from backend.app.api.decisions import router as decisions_router
 from backend.app.api.feedback import router as feedback_router
 from backend.app.api.params import BodyLimitMiddleware
+from backend.app.api.ratelimit import RateLimitMiddleware
 from backend.app.audit.anchor import default_anchor_path
 from backend.app.confidence.config import (
     DEFAULT_CALIBRATOR_PATH,
@@ -53,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.anchor_path = default_anchor_path(settings.database_path, settings.audit_head_path)
     register_error_handlers(app)
     app.add_middleware(BodyLimitMiddleware)
+    app.add_middleware(RateLimitMiddleware, limit=settings.rate_limit_per_minute)  # added last, so it runs first
     app.include_router(applications_router, dependencies=[Depends(require_token)])
     app.include_router(decisions_router, dependencies=[Depends(require_token)])
     app.include_router(audit_router, dependencies=[Depends(require_token)])

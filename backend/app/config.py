@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 
     gemini_api_key: SecretStr | None = None
     api_token: SecretStr | None = Field(default=None, min_length=16)  # empty or unset means the API is open
+    rate_limit_per_minute: int = Field(default=0, ge=0, le=1_000_000)  # requests per client per minute; 0 means off
     llm_provider: Literal["recorded", "gemini"] = "recorded"
     llm_model: str = "gemini-3.5-flash-lite"
     database_path: str = "trustchain.db"
