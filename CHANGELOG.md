@@ -107,3 +107,4 @@ All notable changes are recorded here.
 - Phase 10 (Issue #211): content security policy for the built page, a test that src has no raw HTML or dynamic code, npm and pip audit results recorded (docs/security/dependencies.md).
 - Phase 10 (Issue #210): prompt-injection regression suite (16 attacks x 3 placements x 3 bases, clean-twin comparison, audit and extraction checks) and results table (docs/security/injection-regression.md).
 - Phase 10 (Issue #209): in-process fixed-window rate limiting per client address (`RATE_LIMIT_PER_MINUTE`, off by default), 429 with Retry-After (docs/security/rate-limiting.md).
+- Phase 10 (Issue #212): requirements traceability table, S1 to S5 integration test through the API, and measured latency (docs/testing/traceability.md, scripts/measure_latency.py).
