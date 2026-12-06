@@ -24,7 +24,7 @@ class SecretHandlingTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.path = str(Path(tmp.name) / "s.db")
-        self.settings = Settings(_env_file=None, database_path=self.path, gemini_api_key=KEY, log_level="DEBUG")  # type: ignore[arg-type]
+        self.settings = Settings(_env_file=None, database_path=self.path, gemini_api_key=KEY, log_level="DEBUG")
         self.stream = io.StringIO()
 
     def test_key_is_not_in_the_settings_text(self) -> None:
