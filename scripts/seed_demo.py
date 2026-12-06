@@ -6,6 +6,7 @@ the bank statement, and S1 and S5 get simulated outcomes (S5 with the true incom
 Needs the repository root on the path, so run it as `python -m scripts.seed_demo URL` from the root if the import fails.
 """
 import json
+import os
 import sys
 from typing import Any
 
@@ -32,7 +33,9 @@ def body(app: g.SyntheticApplication) -> dict[str, Any]:
 
 def main(base: str) -> int:
     out: dict[str, Any] = {}
-    with httpx.Client(base_url=base, timeout=30) as c:
+    token = os.environ.get("API_TOKEN", "")  # sent as a bearer token when the backend requires one
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    with httpx.Client(base_url=base, timeout=30, headers=headers) as c:
         def ok(r: httpx.Response) -> Any:
             r.raise_for_status()
             return r.json()
