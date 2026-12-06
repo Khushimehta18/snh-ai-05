@@ -2,7 +2,7 @@
 
 Documented state. GitHub is authoritative (`gh issue list`, milestones, `docs/phases/phase-status.json`). Last updated 2026-12-06.
 
-Current phase: 8 (feedback), in progress. Phases 0 to 7 are complete. Its Issues are #165 to #176.
+Current phase: 9 (frontend) is complete; Phase 10 (validation) is next and has not started. Phases 0 to 9 are complete. Phase 9 Issues are #189 to #196.
 
 | Phase | Milestone | Status | Issues | PRs | Blocked by |
 |---|---|---|---|---|---|
@@ -15,7 +15,7 @@ Current phase: 8 (feedback), in progress. Phases 0 to 7 are complete. Its Issues
 | 6 Confidence | #7 | complete (verified 2026-12-06) | #119 to #130 | #131 to #141 and this PR | Phase 5 |
 | 7 Audit Trail | #8 | complete (verified 2026-12-06) | #143 to #153 | #154 to #163 and this PR | Phase 6 |
 | 8 Feedback | #9 | complete (verified 2026-12-06) | #165 to #176 | #177 to #187 and this PR | Phase 7 |
-| 9 Frontend | #10 | not started | none yet | | Phase 8 |
+| 9 Frontend | #10 | complete (verified 2026-12-06) | #189 to #196 | #197 to #203 and this PR | Phase 8 |
 | 10 Validation | #11 | not started | none yet | | Phase 9 |
 | 11 Submission | #12 | not started | none yet | | Phase 10 |
 
