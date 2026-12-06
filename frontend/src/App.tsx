@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Decision } from "./api/types";
 import { fetchHealth, type Health } from "./health";
 import DecisionDetail from "./pages/DecisionDetail";
+import EvidenceGraph from "./pages/EvidenceGraph";
 import DecisionSelector from "./pages/DecisionSelector";
 
 type State = { kind: "loading" } | { kind: "ok"; health: Health } | { kind: "error"; message: string };
@@ -31,7 +32,12 @@ export default function App() {
       )}
       {state.kind === "error" && <p role="alert">Backend not reachable: {state.message}</p>}
       <DecisionSelector onSelect={(_, decision) => setSelected(decision)} />
-      {selected && <DecisionDetail decision={selected} />}
+      {selected && (
+        <>
+          <DecisionDetail decision={selected} />
+          <EvidenceGraph applicationId={selected.application_id} />
+        </>
+      )}
     </main>
   );
 }

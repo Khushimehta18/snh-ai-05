@@ -95,3 +95,4 @@ All notable changes are recorded here.
 - Phase 9 (Issue #189): typed frontend API client with response shape checks, timeout and error mapping, dev proxy for the API paths.
 - Phase 9 (Issue #190): decision selector page (application id, then its decisions) and a shared loading and error hook.
 - Phase 9 (Issue #191): decision detail view with confidence components, policy results, missing information and findings.
+- Phase 9 (Issue #192): evidence graph view with provenance and edges; evidence text is rendered as plain text (tested with injected markup).
