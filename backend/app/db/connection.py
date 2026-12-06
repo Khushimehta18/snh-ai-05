@@ -4,6 +4,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
+BUSY_TIMEOUT_SECONDS = 30.0  # wait this long for another writer instead of failing at once
+
 
 class DatabaseError(Exception):
     """Raised for database setup problems with a clear message."""
@@ -12,7 +14,7 @@ class DatabaseError(Exception):
 def connect(path: str) -> sqlite3.Connection:
     """Open a database. ':memory:' is allowed for tests."""
     try:
-        db = sqlite3.connect(path)
+        db = sqlite3.connect(path, timeout=BUSY_TIMEOUT_SECONDS)
     except sqlite3.Error as exc:
         raise DatabaseError(f"cannot open database {path!r}: {exc}") from exc
     db.execute("PRAGMA foreign_keys = ON")
