@@ -110,3 +110,5 @@ All notable changes are recorded here.
 - Phase 10 (Issue #212): requirements traceability table, S1 to S5 integration test through the API, and measured latency (docs/testing/traceability.md, scripts/measure_latency.py).
 - Phase 10 (Issue #213): security review with threat table, evidence, residual risks and what is not covered (docs/security/security-review.md).
 - Phase 10 completion record (Issue #214): `docs/phases/phase-10-completion.md`, manifest and roadmap marked complete.
+- Frontend visual redesign ("case file"): verdict stamp, evidence graph picture, confidence bars, audit chain timeline, self-hosted OFL fonts; content security policy now allows same-origin fonts.
+- Fixed: `GET /applications/{id}/decisions` now includes each decision's confidence record, so the frontend shows confidence.

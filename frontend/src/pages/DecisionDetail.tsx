@@ -13,13 +13,15 @@ export default function DecisionDetail({ decision }: { decision: Decision }) {
 
   return (
     <section aria-label="Decision detail">
-      <h2>
+      <h2 className="verdict">
         Decision {decision.id}: <span data-label={decision.label}>{decision.label}</span>
       </h2>
       <p>
         {decision.reason} <small>({decision.reason_code}; {decision.rules_version}; as of {decision.as_of})</small>
       </p>
 
+      <div className="columns">
+      <div>
       <h3>Confidence</h3>
       {c ? (
         <>
@@ -32,6 +34,9 @@ export default function DecisionDetail({ decision }: { decision: Decision }) {
             {Object.entries(c.components).map(([name, value]) => (
               <li key={name}>
                 {name}: {pct(value)}
+                <svg className="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+                  <rect width={value * 100} height="8" />
+                </svg>
               </li>
             ))}
           </ul>
@@ -40,10 +45,12 @@ export default function DecisionDetail({ decision }: { decision: Decision }) {
         <p>No confidence record (decision made before Phase 6).</p>
       )}
 
+      </div>
+      <div>
       <h3>Policy results</h3>
       <ul aria-label="Policy results">
         {decision.rule_results.map((r) => (
-          <li key={r.rule_id}>
+          <li key={r.rule_id} data-outcome={r.outcome}>
             <strong>{r.rule_id}</strong> {r.outcome}: {r.explanation}
           </li>
         ))}
@@ -66,7 +73,7 @@ export default function DecisionDetail({ decision }: { decision: Decision }) {
           list.length ? (
             <ul aria-label="Findings">
               {list.map((f) => (
-                <li key={f.id}>
+                <li key={f.id} data-severity={f.severity}>
                   {f.kind} ({f.severity}) on evidence {f.evidence_ids.join(", ")}: {JSON.stringify(f.details)}
                 </li>
               ))}
@@ -76,6 +83,8 @@ export default function DecisionDetail({ decision }: { decision: Decision }) {
           )
         }
       </Loaded>
+      </div>
+      </div>
     </section>
   );
 }

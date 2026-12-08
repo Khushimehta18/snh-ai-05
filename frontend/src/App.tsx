@@ -24,8 +24,9 @@ export default function App() {
   }, []);
 
   return (
-    <main>
-      <h1>TrustChain AI</h1>
+    <main data-open={selected !== null}>
+      <header className="masthead">
+        <h1>TrustChain AI</h1>
       {state.kind === "loading" && <p>Checking backend...</p>}
       {state.kind === "ok" && (
         <p>
@@ -33,10 +34,15 @@ export default function App() {
         </p>
       )}
       {state.kind === "error" && <p role="alert">Backend not reachable: {state.message}</p>}
+      </header>
+      <div className="intro">
+        <p className="headline">Every decision keeps its receipts.</p>
+        <p>Open a credit application to see the verdict, the evidence behind it, where that evidence disagrees, the audit chain and what happened next.</p>
+      </div>
       <DecisionSelector onSelect={(_, decision) => setSelected(decision)} />
       {selected && (
         <>
-          <DecisionDetail decision={selected} />
+          <DecisionDetail key={selected.id} decision={selected} />
           <EvidenceGraph applicationId={selected.application_id} />
           <AuditTrail decisionId={selected.id} />
           <OutcomePanel decisionId={selected.id} />

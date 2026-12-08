@@ -380,7 +380,7 @@ Each command below was run against a local server (`.venv/bin/uvicorn backend.ap
 
 ## Screenshots and demo
 
-Pending. Filled in by the phase that implements it.
+The interface reads as a case file: the verdict, its confidence parts and policy results, the evidence with a picture of how documents support or contradict each other, the audit chain, and the observed outcome. To try it, run the backend and frontend, seed the demo data with `python -m scripts.seed_demo http://127.0.0.1:8000`, and enter an application id. Fonts (Bricolage Grotesque, IBM Plex Sans) are bundled under the SIL Open Font License in `frontend/src/assets/fonts/`. Screenshots and a demo video are not in the repository yet.
 
 ## Directory structure
 

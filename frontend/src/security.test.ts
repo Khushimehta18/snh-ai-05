@@ -39,6 +39,7 @@ describe("frontend security", () => {
     const policy = contentSecurityPolicy();
     expect(policy).toContain("default-src 'none'");
     expect(policy).toContain("script-src 'self'");
+    expect(policy).toContain("font-src 'self';");
     expect(policy).not.toMatch(/unsafe-inline|unsafe-eval|\*/);
     expect(policy).not.toContain("frame-ancestors"); // meta tags cannot carry it; documented as a header
     expect(policy).toContain("connect-src 'self'");

@@ -14,6 +14,7 @@ export function contentSecurityPolicy(apiBase: string = ""): string {
     "script-src 'self'",
     "style-src 'self'",
     "img-src 'self' data:",
+    "font-src 'self'",
     `connect-src ${connect.join(" ")}`,
     "base-uri 'none'",
     "form-action 'self'",

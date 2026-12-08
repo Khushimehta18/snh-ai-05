@@ -1,0 +1,99 @@
+/* Case file: an evidence dossier. Fonts are self-hosted (OFL) so the content security policy stays same-origin. */
+@font-face { font-family: Bricolage; src: url("./assets/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Plex; src: url("./assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Plex; src: url("./assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --paper: #e9ede8; --sheet: #fbfcfa; --ink: #17202b; --muted: #505b67; --rule: #c5cdc6;
+  --cobalt: #2447c5; --good: #1f6b45; --warn: #8a5a00; --bad: #a3262b;
+  --display: Bricolage, system-ui, sans-serif;
+  color: var(--ink); background: var(--paper);
+  font: 400 1rem/1.55 Plex, system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; overflow-wrap: anywhere; }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.05; margin: 0 0 1rem; text-wrap: balance; }
+h1 { font-size: 1.25rem; font-weight: 800; margin: 0; }
+h3 { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; letter-spacing: -0.02em; }
+h4 { font-size: 1.125rem; margin-top: 2rem; }
+p { max-width: 70ch; margin: 0 0 1rem; }
+small { color: var(--muted); font-size: 0.875rem; }
+ul, ol { list-style: none; margin: 0 0 1rem; padding: 0; }
+:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+a { color: var(--cobalt); text-underline-offset: 0.2em; }
+
+main { max-width: 76rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem; }
+.masthead { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; align-items: baseline; padding: 1.25rem 0; border-bottom: 2px solid var(--ink); }
+.masthead p { margin: 0; font-size: 0.875rem; color: var(--muted); }
+
+.intro { padding: clamp(2rem, 7vw, 5rem) 0 2rem; }
+.headline { font: 800 clamp(2.5rem, 8vw, 6rem)/0.95 var(--display); letter-spacing: -0.04em; max-width: 12ch; margin-bottom: 1.5rem; }
+.intro p:not(.headline) { font-size: 1.125rem; color: var(--muted); }
+[data-open="true"] .intro { display: none; }
+[data-open="true"] > section[aria-label="Select a decision"] { padding-top: 1.5rem; }
+
+form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+label { display: grid; gap: 0.25rem; font-weight: 600; }
+input, button { font: inherit; min-height: 2.75rem; border-radius: 2px; }
+input { border: 1px solid var(--ink); background: var(--sheet); padding: 0 0.75rem; width: min(16rem, 100%); }
+button { border: 1px solid var(--cobalt); background: var(--cobalt); color: #fff; font-weight: 600; padding: 0.5rem 1.25rem; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
+button:disabled { background: transparent; color: var(--muted); border-color: var(--rule); cursor: not-allowed; }
+ul[aria-label="Decisions"] { display: grid; gap: 0.5rem; margin-top: 1rem; }
+ul[aria-label="Decisions"] button { width: 100%; text-align: left; background: var(--sheet); color: var(--ink); border-color: var(--rule); }
+ul[aria-label="Decisions"] button:hover { color: #fff; }
+
+section[aria-label="Decision detail"], section[aria-label="Evidence graph"], section[aria-label="Audit trail"], section[aria-label="Outcome and attribution"] {
+  background: var(--sheet); border: 1px solid var(--rule); padding: clamp(1.25rem, 4vw, 3rem); margin-top: 1.5rem;
+}
+
+/* The verdict stamp: the one loud element. */
+.verdict { font-size: 1.25rem; font-weight: 600; }
+.verdict [data-label] {
+  display: block; width: fit-content; margin: 1rem 0 0.5rem; padding: 0.1em 0.25em;
+  font-size: clamp(3.5rem, 15vw, 10rem); font-weight: 800; letter-spacing: -0.03em; line-height: 0.9;
+  border: 0.06em solid; outline: 2px solid; outline-offset: 4px; transform: rotate(-2deg);
+  animation: stamp 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+[data-label="APPROVE"] { color: var(--good); }
+[data-label="REFER"] { color: var(--warn); }
+[data-label="REJECT"] { color: var(--bad); }
+@keyframes stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.35); } }
+
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 1rem 3rem; margin-top: 2rem; border-top: 1px solid var(--rule); padding-top: 2rem; }
+.columns h3 { font-size: 1.5rem; }
+ul[aria-label="Confidence components"] li { margin-bottom: 0.75rem; }
+.bar { display: block; width: 100%; height: 0.5rem; margin-top: 0.25rem; fill: var(--cobalt); background: var(--paper); }
+ul[aria-label="Policy results"] li, ul[aria-label="Findings"] li, ul[aria-label="Missing information"] li { border-left: 4px solid var(--rule); padding: 0.25rem 0 0.25rem 0.75rem; margin-bottom: 0.75rem; }
+li[data-outcome="pass"] { border-left-color: var(--good) !important; }
+li[data-outcome="fail"], li[data-severity="high"] { border-left-color: var(--bad) !important; }
+li[data-severity="low"], ul[aria-label="Missing information"] li { border-left-color: var(--warn) !important; }
+
+.evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 2rem; align-items: start; }
+.graph { width: 100%; max-width: 26rem; height: auto; }
+.graph rect { fill: var(--sheet); stroke: var(--ink); }
+.graph rect[data-flagged="true"] { stroke: var(--bad); stroke-width: 3; }
+.graph text { fill: var(--ink); font-size: 12px; }
+.graph path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.graph [data-relation="contradicts"] path { stroke: var(--bad); stroke-dasharray: 6 4; stroke-width: 2.5; }
+.graph [data-relation="contradicts"] text { fill: var(--bad); font-weight: 600; }
+ul[aria-label="Evidence"] > li { border-top: 2px solid var(--ink); padding-top: 0.75rem; margin-bottom: 2rem; }
+[role="note"] { display: block; color: var(--bad); margin-bottom: 0.75rem; }
+pre { margin: 0 0 1rem; padding: 0.75rem; background: var(--paper); font-size: 0.8125rem; line-height: 1.5; white-space: pre-wrap; max-height: 18rem; overflow: auto; }
+blockquote { margin: 0 0 1rem; padding-left: 1rem; border-left: 4px solid var(--rule); }
+li[data-relation="contradicts"] { color: var(--bad); font-weight: 600; }
+
+/* The hash chain: each event is a link joined to the next. */
+ol[aria-label="Audit events"] li { position: relative; padding: 0 0 1.5rem 2.5rem; }
+ol[aria-label="Audit events"] li::before { content: ""; position: absolute; left: 0; top: 0.2rem; width: 0.875rem; height: 0.875rem; border: 3px solid var(--cobalt); border-radius: 50%; background: var(--sheet); }
+ol[aria-label="Audit events"] li:not(:last-child)::after { content: ""; position: absolute; left: calc(0.4375rem - 1px); top: 1.075rem; bottom: -0.2rem; width: 2px; background: var(--cobalt); }
+ol[aria-label="Audit events"] time, ol[aria-label="Audit events"] small { display: inline-block; margin-left: 0.75rem; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+summary { cursor: pointer; color: var(--cobalt); width: fit-content; padding: 0.25rem 0; }
+
+[role="status"], [role="alert"] { border: 2px solid var(--good); padding: 0.75rem 1rem; background: var(--sheet); }
+[role="alert"] { border-color: var(--bad); color: var(--bad); }
+.masthead [role="alert"] { padding: 0.25rem 0.75rem; }
+.loading { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -52,7 +52,10 @@ export default function AuditTrail({ decisionId }: { decisionId: number }) {
                         {e.sequence}. {e.stage}
                       </strong>{" "}
                       <time>{e.created_at}</time> <small>hash {e.record_hash.slice(0, 12)}</small>
-                      <pre>{JSON.stringify(e.payload, null, 2)}</pre>
+                      <details>
+                        <summary>Show payload</summary>
+                        <pre>{JSON.stringify(e.payload, null, 2)}</pre>
+                      </details>
                     </li>
                   ))}
               </ol>

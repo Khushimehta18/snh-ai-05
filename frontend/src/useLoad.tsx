@@ -21,7 +21,7 @@ export function useLoad<T>(load: () => Promise<T>, key: string): Load<T> {
 
 /** Renders loading and error states, and `children(data)` when loaded. */
 export function Loaded<T>({ state, what, children }: { state: Load<T>; what: string; children: (data: T) => React.ReactNode }) {
-  if (state.kind === "loading") return <p>Loading {what}...</p>;
+  if (state.kind === "loading") return <p className="loading">Loading {what}...</p>;
   if (state.kind === "error") return <p role="alert">Could not load {what}: {state.error.message}</p>;
   return <>{children(state.data)}</>;
 }
