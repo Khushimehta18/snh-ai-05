@@ -112,3 +112,4 @@ All notable changes are recorded here.
 - Phase 10 completion record (Issue #214): `docs/phases/phase-10-completion.md`, manifest and roadmap marked complete.
 - Frontend visual redesign ("case file"): verdict stamp, evidence graph picture, confidence bars, audit chain timeline, self-hosted OFL fonts; content security policy now allows same-origin fonts.
 - Fixed: `GET /applications/{id}/decisions` now includes each decision's confidence record, so the frontend shows confidence.
+- Fixed: audit chain connector alignment in the frontend. Hackathon deadline recorded as 2026-12-08.

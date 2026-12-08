@@ -86,7 +86,7 @@ li[data-relation="contradicts"] { color: var(--bad); font-weight: 600; }
 
 /* The hash chain: each event is a link joined to the next. */
 ol[aria-label="Audit events"] li { position: relative; padding: 0 0 1.5rem 2.5rem; }
-ol[aria-label="Audit events"] li::before { content: ""; position: absolute; left: 0; top: 0.2rem; width: 0.875rem; height: 0.875rem; border: 3px solid var(--cobalt); border-radius: 50%; background: var(--sheet); }
+ol[aria-label="Audit events"] li::before { content: ""; box-sizing: border-box; position: absolute; left: 0; top: 0.2rem; width: 0.875rem; height: 0.875rem; border: 3px solid var(--cobalt); border-radius: 50%; background: var(--sheet); }
 ol[aria-label="Audit events"] li:not(:last-child)::after { content: ""; position: absolute; left: calc(0.4375rem - 1px); top: 1.075rem; bottom: -0.2rem; width: 2px; background: var(--cobalt); }
 ol[aria-label="Audit events"] time, ol[aria-label="Audit events"] small { display: inline-block; margin-left: 0.75rem; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 summary { cursor: pointer; color: var(--cobalt); width: fit-content; padding: 0.25rem 0; }
