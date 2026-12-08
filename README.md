@@ -468,7 +468,7 @@ The interface reads as a case file: the verdict, its confidence parts and policy
 | S4 | a document carries instruction text; it is flagged and ignored | APPROVE |
 | S5 | approved, then a simulated default is attributed to wrong or stale evidence | APPROVE |
 
-More captures are in `docs/submission/screenshots/`. Fonts (Bricolage Grotesque, IBM Plex Sans) are bundled under the SIL Open Font License in `frontend/src/assets/fonts/`. The walkthrough for the demo is `docs/submission/demo-script.md`. A demo video is not in the repository.
+More captures are in `docs/submission/screenshots/`. Fonts (Bricolage Grotesque, IBM Plex Sans) are bundled under the SIL Open Font License in `frontend/src/assets/fonts/`. The walkthrough for the demo is `docs/submission/demo-script.md`. The slides are `docs/submission/TrustChain-AI.pptx`, built by `scripts/build_deck.py`. A demo video is not in the repository.
 
 ## Directory structure
 
