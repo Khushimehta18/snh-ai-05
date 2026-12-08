@@ -196,7 +196,7 @@ def build() -> None:
 
     s = new_slide(prs, "Evidence keeps its source, and disagreement is visible",
                   "Scenario S2: payslip says 60000, bank statement says 38000. The detector drew the edge.")
-    shot(s, "S2-evidence.png", 0.6, 1.65, w=5.8, crop=(30, 20, 920, 720),
+    shot(s, "S2-evidence.png", 0.6, 1.65, w=5.8, crop=(30, 20, 920, 740),
          alt="Evidence list and graph where the payslip contradicts the bank statement")
     points(s, 6.7, 1.8, 6.0, [
         ("Provenance", "Source, reliability and its stated basis, dates and a content hash", BLUE),
