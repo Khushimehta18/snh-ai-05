@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: Phases 0 to 10 complete (setup, research, feasibility, foundation, evidence engine, decision engine, conflict detection and confidence, audit trail, outcome feedback, frontend, testing and security); Phase 10 (input limits, optional token and rate limit, injection regression suite, secrets scan, and a self security review in `docs/security/security-review.md`) is complete. Evidence handling, a rule-based decision engine (APPROVE, REJECT or REFER), deterministic conflict, stale and duplicate detection, and evidence and decision confidence exist and are tested on synthetic data. All thresholds, penalties and calibrator settings are proposals pending the contributor's review, and no confidence has been calibrated on real outcomes (none exist). Each decision leaves a hash-chained audit trail (tamper evidence only), and simulated outcomes recalibrate confidence and attribute wrong decisions to a cause. Sections marked pending are filled in as phases complete.
+> Status: a hackathon prototype on **synthetic data and simulated outcomes only**. Phases 0 to 10 are complete; Phase 11 (final submission) is in progress. Decisions are made by deterministic rules. A language model is used only in separate extraction and explanation steps that the running web app and API do not call yet. Thresholds, penalties and calibrator settings are proposals pending the contributor's review. See Limitations.
 
 ## Overview
 
@@ -44,7 +44,9 @@ Implemented (Phase 8, simulated outcomes only):
 
 Implemented (Phase 9): a React view of one decision (decision detail, evidence graph with provenance, audit trail with chain check, outcome and attribution), checked end to end on S1 to S5 (`docs/testing/frontend-tests.md`; `python -m scripts.seed_demo URL` seeds the scenarios).
 
-Not implemented yet: model-judged contradictions, authentication, a list-applications endpoint.
+Implemented (Phase 10): input limits and strict types, an optional shared API token, an optional rate limit, an injection regression suite, a secrets scan in CI and a self security review.
+
+Not implemented: model-judged contradictions, an API route that runs the model extraction or explanation, user accounts and roles, a list-applications endpoint, a screen for submitting applications (they are submitted through the API).
 
 ## Architecture
 
@@ -102,7 +104,16 @@ Free text in evidence cannot change a decision: no rule or input field reads it 
 
 ## AI approach
 
-Pending. Filled in by the phase that implements it.
+The design separates what a model reads from what decides.
+
+| Step | Who does it | Where it runs today |
+|---|---|---|
+| Verify evidence, detect conflicts, apply rules, choose APPROVE, REJECT or REFER | deterministic code | API |
+| Evidence and decision confidence, recalibration, error attribution | deterministic code | API |
+| Extract fields from document text | language model, output schema-validated and stored as an interpretation | library step and scripts, not an API route |
+| Draft an explanation of a stored decision | language model, given structured facts only | library step and scripts, not an API route |
+
+So a decision in the running app involves no model call. This is deliberate for the decision itself (it is repeatable and replayable, and text in a document cannot talk it into an answer), but the two model steps are not yet part of the live flow. The recorded answers in the tests came from `gemini-3.5-flash-lite`; the live provider is not exercised in CI.
 
 ## Evidence provenance
 
@@ -260,18 +271,36 @@ Synthetic only. A seeded generator in `backend/app/evidence/generator.py` produc
 
 ## Database architecture
 
+Every table and column is listed in `docs/submission/database-schema.md`, generated from the migrations.
+
 SQLite, opened through `backend/app/db/connection.py`. Ordered SQL migrations in `backend/app/db/migrations/` are applied once each and recorded in a `schema_version` table by `backend/app/db/migrate.py`. Migration `0002` adds the evidence tables: `application`, `source`, `evidence`, `evidence_status_event`, `interpretation` and `edge`. They are append-only (a status change is a new event row), and model output is stored apart from evidence. The tables, rules and the mapping to W3C PROV are in `docs/evidence/data-model.md`. `backend/app/evidence/repository.py` writes and reads them (canonical content hash, one transaction per write); the API opens the database file per request and applies migrations at startup. Migration `0003` adds `decision` and `rule_result`, append-only; a new run adds a new decision row and keeps the history (`docs/decision/data-model.md`). Migration `0005` adds `finding`, `confidence_record` and `calibration_state`, append-only; a finding is idempotent for the same detector version and as-of date, and confidence components are separate columns (`docs/confidence/data-model.md`). Migration `0006` adds `audit_event`, append-only, with hash columns and a unique sequence so the chain cannot fork. `backend/app/audit/chain.py` computes and verifies the SHA-256 chain (tamper evidence only; `docs/audit/hash-chain.md`); `backend/app/audit/anchor.py` keeps the head hash in a separate file so removal of the newest events is detected (`docs/audit/hash-chain.md`). Each decision run adds five stage events in its own transaction, and each model call adds a metadata-only event (`docs/audit/stages.md`). The trace, a JSON export and the chain check are served by `docs/audit/api.md`; replay of a stored decision is `docs/audit/replay.md`. Migration `0007` adds `outcome` and `error_attribution`, append-only (a correction is a new row; all outcomes are synthetic and simulated, `docs/feedback/data-model.md`).
 
 ## Installation
 
-Needs Python 3.12 or newer (developed on 3.14), Node.js and npm (developed on Node 26 and npm 11). From the repository root:
+Needs Python 3.14 (CI and development), Node.js 24 or 26 with npm (CI uses Node 26) and Git. No API key is needed. These steps were run from a fresh clone on Windows 11 with Python 3.14, Node 24.19.0 and npm 11.17.0 on 2026-12-08; the Linux commands are the ones CI uses, apart from the virtual environment.
+
+```bash
+git clone https://github.com/Khushimehta18/snh-ai-05.git
+cd snh-ai-05
+```
+
+Windows (PowerShell):
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
+cd frontend; npm ci; cd ..
+```
+
+Linux or macOS:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements-dev.txt
 (cd frontend && npm ci)
-cp -n .env.example .env   # optional: only needed to run with the Gemini provider
 ```
+
+`.env` is optional. Copy `.env.example` to `.env` only to change a setting, for example to use the Gemini provider in the recording scripts.
 
 ## Environment configuration
 
@@ -283,32 +312,52 @@ Read from environment variables or a git-ignored `.env`. Names and defaults (see
 | `API_TOKEN` | empty | If set (16 or more characters), every route except `/health` needs `Authorization: Bearer <token>`. Empty means the API is open. See `docs/security/authorization.md`. |
 | `RATE_LIMIT_PER_MINUTE` | `0` | Requests allowed per client address per minute (in this process only). `0` turns it off; over the limit the API answers 429 with `Retry-After`. See `docs/security/rate-limiting.md`. |
 
-Security: the review, its threat table and its limits are in `docs/security/security-review.md` (a self review, not an audit); the detail records are `secrets.md`, `input-validation.md`, `authorization.md`, `rate-limiting.md`, `injection-regression.md` and `dependencies.md` in `docs/security/`.
 | `LLM_PROVIDER` | `recorded` | `recorded` or `gemini` |
 | `LLM_MODEL` | `gemini-3.5-flash-lite` | Gemini model name |
 | `LLM_TIMEOUT_SECONDS` | `30` | Per-call timeout for the Gemini provider |
-| `POLICY_CONFIG_PATH` | empty | Path to a policy rules JSON file; empty uses the packaged `rules_v1.json`. A bad file stops startup |
+| `POLICY_CONFIG_PATH` | empty | Path to a policy rules JSON file; empty uses the packaged rules, with `rules-v2` as the default version. A bad file stops startup |
+| `CONFIDENCE_CONFIG_PATH` | empty | Path to a confidence settings file; empty uses the packaged `confidence_v1.json` |
+| `CALIBRATOR_CONFIG_PATH` | empty | Path to a calibrator settings file; empty uses the packaged `calibrator_v1.json` |
 | `DATABASE_PATH` | `trustchain.db` | SQLite file; created and migrated at startup (git-ignored `*.db`) |
 | `AUDIT_HEAD_PATH` | empty | File that holds the newest audit sequence and hash outside the database; empty means `<DATABASE_PATH>.audit-head` |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
 
+Security: the review, its threat table and its limits are in `docs/security/security-review.md` (a self review, not an audit); the detail records are `secrets.md`, `input-validation.md`, `authorization.md`, `rate-limiting.md`, `injection-regression.md` and `dependencies.md` in `docs/security/`.
+
 ## Running the application
 
-Backend (from the repository root):
+Use two terminals, both starting in the repository root.
+
+Backend (Windows, then Linux or macOS):
+
+```powershell
+.\.venv\Scripts\uvicorn.exe backend.app.main:app --factory --port 8000
+```
 
 ```bash
 .venv/bin/uvicorn backend.app.main:app --factory --port 8000
 ```
 
-Frontend, in a second terminal:
+Frontend:
 
 ```bash
-cd frontend && npm run dev
+cd frontend
+npm run dev
 ```
 
-The frontend dev server proxies `/health`, `/applications`, `/decisions`, `/audit` and `/feedback` to the backend on port 8000 and shows its status. The typed API client is in `frontend/src/api/`; set `VITE_API_BASE` to call a backend at another origin (default: same origin, through the proxy).
+Then load the five demo scenarios in a third terminal and open the address that the frontend printed (normally http://localhost:5173). Use `.\.venv\Scripts\python.exe` on Windows and `.venv/bin/python` elsewhere:
+
+```bash
+.venv/bin/python -m scripts.seed_demo http://127.0.0.1:8000
+```
+
+The script prints the application id of each scenario. Enter an id under "Application id", choose "Find decisions" and open a decision. With an empty database the ids are 1 to 5, in order S1 to S5.
+
+The frontend dev server proxies `/health`, `/applications`, `/decisions`, `/audit` and `/feedback` to the backend on port 8000. The typed API client is in `frontend/src/api/`; set `VITE_API_BASE` to call a backend at another origin (default: same origin, through the proxy). The web view does not send an `API_TOKEN`, so leave the token unset when using it. The Vite warning about `configLoader: 'native'` does not affect the app.
 
 ## API overview
+
+The full reference, with request bodies, responses and errors, is generated from the code: `docs/submission/api-reference.md` (a test fails if it drifts). The running server also serves `/docs`.
 
 | Method and path | Purpose |
 |---|---|
@@ -353,21 +402,46 @@ curl -s http://127.0.0.1:8000/applications/1/decision
 
 ## Testing
 
-One command runs everything in the same order as CI (needs the installation steps above):
+Linux or macOS, one command in the same order as CI:
 
 ```bash
 ./scripts/check.sh
 ```
 
-It runs the manifest check, the 17 phase gate tests, ruff, mypy, the backend tests, and the frontend lint, build and tests. Pieces can be run alone: `python3 -I -m unittest discover -s tests` (gate scripts), `.venv/bin/python -W ignore -m unittest discover -s backend/tests -t .` (backend), `cd frontend && npm test` (frontend). Results and coverage notes are in `docs/testing/`. The decision engine test notes are in `docs/testing/decision-engine-tests.md`. The evidence evaluation (injection flag, ingestion, extraction) is produced by `scripts/evaluate_evidence.py`, which replays recorded model answers by default (no network); `--live` calls Gemini with the key from `.env` on synthetic text and re-records. Results: `docs/testing/evidence-evaluation.md`. Backend test counts per file for Phase 6 are in `docs/testing/confidence-engine-tests.md`. The confidence evaluation is produced by `scripts/evaluate_confidence.py` (no model, no network; simulated outcomes): `docs/testing/confidence-evaluation.md`. The decision evaluation is produced by `scripts/evaluate_decisions.py` (no model, no network) and reports agreement with an independent calculation on two seeds, the majority-class baseline, missing-information recall, determinism and the quantified Phase 6 limitation: `docs/testing/decision-evaluation.md` (simulated data).
+`check.sh` expects `.venv/bin`, so on Windows run its steps from PowerShell:
+
+```powershell
+python -I scripts/scan_secrets.py --history
+python -I -m unittest discover -s tests
+.\.venv\Scripts\ruff.exe check --config backend/pyproject.toml backend
+.\.venv\Scripts\mypy.exe --config-file backend/pyproject.toml
+.\.venv\Scripts\python.exe -W ignore -m unittest discover -s backend/tests -t .
+cd frontend; npm run lint; npm run build; npm test
+```
+
+Measured on 2026-12-08 from a fresh clone (Windows 11): 520 backend tests, 23 gate and scanner tests, and 35 frontend tests passed; 10 end-to-end tests were skipped because they need a seeded live server (`docs/testing/frontend-tests.md`). The backend tests took about 3 minutes. No line or branch coverage is measured.
+
+The app was also driven in a real browser (Microsoft Edge) on all five scenarios: `docs/submission/browser-check.md`.
+
+Requirements are traced to test files, with gaps, in `docs/testing/traceability.md`. Test notes and the generated evaluations are in `docs/testing/`. The evaluation scripts (`scripts/evaluate_*.py`) need no network; `scripts/evaluate_evidence.py --live` calls Gemini with the key from `.env` on synthetic text only.
 
 ## Evaluation metrics
 
-Decision engine (simulated, synthetic data, two seeds of 310 applications each, `docs/testing/decision-evaluation.md`): agreement with an independent calculation 310 of 310 on both seeds against a majority-class baseline of 55% and 52%; every planted missing document referred; no decision differed between two identical runs. The agreement checks the wiring because both sides use the same proposed thresholds. Evidence engine results are in `docs/testing/evidence-evaluation.md`. Confidence evaluation (simulated, same seeds, `docs/testing/confidence-evaluation.md`): detection recall 1.00 for income conflicts and stale documents on both seeds and 0.94 and 1.00 for employer mismatch, with no false alarms; the calibrated decision confidence did not beat the base-rate forecast on simulated outcomes and no real outcomes exist. Outcome metrics come in Phase 8.
+Everything here is **simulated** on synthetic data with two seeds. It tests the machinery and says nothing about real lending.
+
+| What | Result | Source |
+|---|---|---|
+| Decision engine agreement with an independent calculation | 310 of 310 on both seeds; majority-class baseline 55% and 52%. Both sides use the same proposed thresholds, so this checks the wiring | `docs/testing/decision-evaluation.md` |
+| Planted income conflicts and stale documents found | recall 1.00 on both seeds, no false alarms; employer mismatch 0.94 and 1.00 | `docs/testing/confidence-evaluation.md` |
+| Decisions right against simulated outcomes | 249 of 275 (91%) and 257 of 275 (93%); about 10 percent of outcomes are flipped by construction | `docs/testing/feedback-evaluation.md` |
+| Held-out Brier score, before and after per-bucket calibration | 0.433 to 0.080 and 0.417 to 0.071; a constant base rate scores 0.080 and 0.061, so calibration does not beat it | `docs/testing/feedback-evaluation.md` |
+| Attribution of planted errors | 18 of 18 visible cases per seed; 0 of 4 cases the method cannot see | `docs/testing/feedback-evaluation.md` |
+
+The injection results are measured, not simulated: 144 attacked runs gave the same decision as their clean twins and 0 of 32 attacks turned a REFER into APPROVE, while the phrase flag caught only 4 of 16 catalogue entries (`docs/security/injection-regression.md`; no live model was attacked).
 
 ## Benchmarks
 
-No measurements exist yet. Results will be labeled measured, estimated, simulated or expected.
+Measured latency of one application through submit, verify and decide, over 200 runs: median 97.6 ms, p95 113.1 ms, maximum 229.3 ms. Method: one `uvicorn` worker, temporary SQLite file, recorded provider (no model call on this path), client on the same laptop (Intel Core i5-13420H, 15.6 GB RAM, Windows 11, Python 3.14), measured on 2026-12-06 with `scripts/measure_latency.py`. Details: `docs/testing/traceability.md`. No load or large-database test was run.
 
 ## Examples
 
@@ -380,7 +454,21 @@ Each command below was run against a local server (`.venv/bin/uvicorn backend.ap
 
 ## Screenshots and demo
 
-The interface reads as a case file: the verdict, its confidence parts and policy results, the evidence with a picture of how documents support or contradict each other, the audit chain, and the observed outcome. To try it, run the backend and frontend, seed the demo data with `python -m scripts.seed_demo http://127.0.0.1:8000`, and enter an application id. Fonts (Bricolage Grotesque, IBM Plex Sans) are bundled under the SIL Open Font License in `frontend/src/assets/fonts/`. Screenshots and a demo video are not in the repository yet.
+The interface reads as a case file: the verdict, its confidence parts and policy results, the evidence with a picture of how documents support or contradict each other, the audit chain, and the observed outcome. These are captures of the running app on synthetic data.
+
+![Scenario S2: referred because the documents disagree on income](docs/submission/screenshots/S2-decision.png)
+
+![Scenario S2: evidence graph with the contradiction](docs/submission/screenshots/S2-evidence.png)
+
+| Scenario | What it shows | Result |
+|---|---|---|
+| S1 | documents agree | APPROVE |
+| S2 | bank income contradicts the stated income | REFER |
+| S3 | bank statement missing | REFER |
+| S4 | a document carries instruction text; it is flagged and ignored | APPROVE |
+| S5 | approved, then a simulated default is attributed to wrong or stale evidence | APPROVE |
+
+More captures are in `docs/submission/screenshots/`. Fonts (Bricolage Grotesque, IBM Plex Sans) are bundled under the SIL Open Font License in `frontend/src/assets/fonts/`. A demo video is not in the repository.
 
 ## Directory structure
 
@@ -391,18 +479,20 @@ backend/
   app/                 FastAPI app: main, config, logging_setup, errors
     db/                SQLite connection, migration runner, migrations/
     llm/               provider interface, recorded and Gemini providers, fallback, prompts
-    api/               HTTP routes (applications and evidence)
+    api/               HTTP routes (applications, decisions, audit, feedback)
     evidence/          typed records, repository, reliability table, synthetic data generator
     decision/          typed records, input assembly, pipeline, repository, explanation
     findings/          typed records, conflict, stale and duplicate detectors, idempotent storage of findings and edges
     confidence/        typed records, confidence config, evidence confidence, calibrator
     policy/            versioned rule configuration and rule registry
+    audit/             hash chain, anchor, replay
+    feedback/          outcomes, recalibration, error attribution
   tests/               backend tests and recorded fixtures
   requirements.txt     pinned runtime dependencies
   requirements-dev.txt pinned lint and type tools
   pyproject.toml       ruff and mypy settings
 frontend/              React, TypeScript, Vite app and tests
-scripts/               check.sh, phase gate and label scripts, record_extractions.py, evaluate_evidence.py
+scripts/               check.sh, phase gate and label scripts, secrets scan, demo seed, browser check, evaluations
 tests/                 phase gate script tests
 docs/
   PROJECT_ROADMAP.md  PROJECT_OVERVIEW.md
@@ -413,7 +503,10 @@ docs/
   evidence/            evidence data model, PROV mapping, synthetic data notes
   decision/            decision data model, policy rules, input assembly, pipeline
   confidence/          findings and confidence data model, detection, rules-v2, evidence and decision confidence, calibration metrics, API
-  testing/             test notes and results, generated evidence evaluation
+  audit/  feedback/    audit trail and outcome feedback notes
+  security/            security review and its records
+  testing/             test notes, evaluations, traceability
+  submission/          API reference, schema, screenshots, submission materials
 ```
 
 ## GitHub workflow
@@ -426,11 +519,24 @@ Single-contributor project. See `CONTRIBUTING.md`.
 
 ## Limitations
 
-Pending. Filled in by the phase that implements it.
+- **Synthetic data and simulated outcomes only.** No real applicant, lender or default. No accuracy, calibration or fairness claim can be made about real decisions, and no fairness analysis was done.
+- **The model is not in the live flow.** The API and web app make decisions with rules only; extraction and explanation are library steps. Model-judged contradiction detection is not implemented.
+- **Thresholds are proposals** by the project, not from any lender and not measured, pending the contributor's review.
+- **Confidence shows how much evidence supports a decision, not whether it is right.** On simulated outcomes calibration did not beat a base-rate forecast.
+- **Consistent lies pass.** If every document overstates income in the same way (S5), the decision is APPROVE; only a later outcome reveals it.
+- **The injection phrase flag is weak** (4 of 16). Protection comes from no rule reading free text, not from the flag.
+- **The audit chain gives tamper evidence only.** Rewriting every event and the anchor file is not detected, and the outcome table is outside the chain.
+- **Not production ready.** The API is open by default; the optional token is one shared secret; no TLS, users or roles; the web view cannot send the token; one process and SQLite; no load test.
+- The security review is a self review, not an audit.
 
 ## Future improvements
 
-Pending. Filled in by the phase that implements it.
+- Call the extraction and explanation steps from the API and show both in the web view, labelled as model output.
+- Model-judged contradiction detection, checked against the deterministic findings.
+- Review the thresholds with a domain expert and evaluate on real, consented outcome data, including fairness.
+- User accounts and roles, TLS, and support for a token in the web view.
+- Sign or externally anchor the audit chain, and bring outcomes into it.
+- A screen for submitting applications and a list-applications endpoint.
 
 ## Project contributor
 
