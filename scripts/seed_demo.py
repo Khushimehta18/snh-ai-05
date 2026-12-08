@@ -1,8 +1,8 @@
 """Seed the demo scenarios S1 to S5 into a running backend through its HTTP API and print the ids as JSON.
 
 Usage: python -I scripts/seed_demo.py http://127.0.0.1:8769 > seed.json
-The data is synthetic (backend/app/evidence/generator.py). S2 also gets a `contradicts` edge between the payslip and
-the bank statement, and S1 and S5 get simulated outcomes (S5 with the true income, so it is attributed).
+The data is synthetic (backend/app/evidence/generator.py). Findings and graph edges are left to the decision run.
+S1 and S5 get simulated outcomes (S5 with the true income, so it is attributed).
 Needs the repository root on the path, so run it as `python -m scripts.seed_demo URL` from the root if the import fails.
 """
 import json
@@ -44,12 +44,6 @@ def main(base: str) -> int:
             submitted = ok(c.post("/applications", json=body(app)))
             app_id = submitted["application_id"]
             ok(c.post(f"/applications/{app_id}/verify"))
-            if app.key == "S2":
-                ids = {e["doc_type"]: e["evidence_id"] for e in submitted["evidence"]}
-                ok(c.post(f"/applications/{app_id}/edges", json={
-                    "from_evidence_id": ids["payslip"], "to_evidence_id": ids["bank_statement"],
-                    "relation": "contradicts", "created_by": "seed_demo",
-                }))
             decision = ok(c.post(f"/applications/{app_id}/decision", json={"as_of": AS_OF}))
             out[app.key] = {"application_id": app_id, "decision_id": decision["id"], "label": decision["label"]}
             if app.key == "S1":

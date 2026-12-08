@@ -113,3 +113,4 @@ All notable changes are recorded here.
 - Frontend visual redesign ("case file"): verdict stamp, evidence graph picture, confidence bars, audit chain timeline, self-hosted OFL fonts; content security policy now allows same-origin fonts.
 - Fixed: `GET /applications/{id}/decisions` now includes each decision's confidence record, so the frontend shows confidence.
 - Fixed: audit chain connector alignment in the frontend. Hackathon deadline recorded as 2026-12-08.
+- Phase 11 (Issue #225): real browser check of S1 to S5 in Edge with screenshots (docs/submission/browser-check.md); seed_demo no longer adds S2's contradicts edge by hand.
