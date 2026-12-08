@@ -179,7 +179,15 @@
         10
       ],
       "milestone": 12,
-      "required_issues": [],
+      "required_issues": [
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231
+      ],
       "completion_record": null
     }
   }
