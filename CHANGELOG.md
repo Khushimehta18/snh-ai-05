@@ -114,3 +114,4 @@ All notable changes are recorded here.
 - Fixed: `GET /applications/{id}/decisions` now includes each decision's confidence record, so the frontend shows confidence.
 - Fixed: audit chain connector alignment in the frontend. Hackathon deadline recorded as 2026-12-08.
 - Phase 11 (Issue #225): real browser check of S1 to S5 in Edge with screenshots (docs/submission/browser-check.md); seed_demo no longer adds S2's contradicts edge by hand.
+- Phase 11 (Issue #226): API reference and database schema generated from the code, with a test that fails when they drift (docs/submission/).
