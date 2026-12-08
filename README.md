@@ -2,7 +2,7 @@
 
 Self-auditing AI decision engine. Problem statement SNH-AI-05.
 
-> Status: a hackathon prototype on **synthetic data and simulated outcomes only**. Phases 0 to 10 are complete; Phase 11 (final submission) is in progress. Decisions are made by deterministic rules. A language model is used only in separate extraction and explanation steps that the running web app and API do not call yet. Thresholds, penalties and calibrator settings are proposals pending the contributor's review. See Limitations.
+> Status: a hackathon prototype on **synthetic data and simulated outcomes only**. Phases 0 to 11 are complete: the submission materials are in `docs/submission/`. Decisions are made by deterministic rules. A language model is used only in separate extraction and explanation steps that the running web app and API do not call yet. Thresholds, penalties and calibrator settings are proposals pending the contributor's review. See Limitations.
 
 ## Overview
 
@@ -419,7 +419,7 @@ python -I -m unittest discover -s tests
 cd frontend; npm run lint; npm run build; npm test
 ```
 
-Measured on 2026-12-08 from a fresh clone (Windows 11): 520 backend tests, 23 gate and scanner tests, and 35 frontend tests passed; 10 end-to-end tests were skipped because they need a seeded live server (`docs/testing/frontend-tests.md`). The backend tests took about 3 minutes. No line or branch coverage is measured.
+Measured on 2026-12-08 from a fresh clone (Windows 11): 521 backend tests, 23 gate and scanner tests, and 35 frontend tests passed; 10 end-to-end tests were skipped because they need a seeded live server (`docs/testing/frontend-tests.md`). The backend tests took about 3 minutes. No line or branch coverage is measured.
 
 The app was also driven in a real browser (Microsoft Edge) on all five scenarios: `docs/submission/browser-check.md`.
 

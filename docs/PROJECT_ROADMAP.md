@@ -1,8 +1,8 @@
 # Project Roadmap
 
-Documented state. GitHub is authoritative (`gh issue list`, milestones, `docs/phases/phase-status.json`). Last updated 2026-12-06.
+Documented state. GitHub is authoritative (`gh issue list`, milestones, `docs/phases/phase-status.json`). Last updated 2026-12-08.
 
-Current phase: 10 (testing and security) is complete; Phase 11 (submission) is next and has not started. Phases 0 to 10 are complete. Phase 10 Issues are #205 to #214.
+Phases 0 to 11 are complete. Phase 11 Issues are #225 to #231 and #238. Still to be done by the contributor: record the demo video and submit the form (`docs/submission/submission-details.md`).
 
 | Phase | Milestone | Status | Issues | PRs | Blocked by |
 |---|---|---|---|---|---|
@@ -17,13 +17,13 @@ Current phase: 10 (testing and security) is complete; Phase 11 (submission) is n
 | 8 Feedback | #9 | complete (verified 2026-12-06) | #165 to #176 | #177 to #187 and this PR | Phase 7 |
 | 9 Frontend | #10 | complete (verified 2026-12-06) | #189 to #196 | #197 to #203 and this PR | Phase 8 |
 | 10 Validation | #11 | complete (verified 2026-12-06) | #205 to #214 | #215 to #223 and this PR | Phase 9 |
-| 11 Submission | #12 | in progress | #225 to #231 | | Phase 10 |
+| 11 Submission | #12 | complete (verified 2026-12-08) | #225 to #231, #238 | #232 to #237, #239 and this PR | Phase 10 |
 
 ## Test results
-17 unit tests for the gate and label scripts pass locally (`docs/testing/phase-gate-tests.md`). Gate verified live on #15.
+521 backend tests, 23 gate and scanner tests and 35 frontend tests pass, and 10 end-to-end tests pass against a live server (2026-12-08, `docs/phases/phase-11-completion.md`). Gate verified live on #15.
 
 ## Documentation status
-AGENTS.md, README, project-management docs, manifest and Phase 0 audit exist. Research docs exist under docs/research/. Feasibility docs exist under docs/feasibility/. Architecture docs are pending.
+AGENTS.md, README, project-management docs, manifest and Phase 0 audit exist. Research, feasibility, component, security, testing and submission docs exist under `docs/`.
 
 ## Risks and outstanding work
-See `docs/phases/phase-0-audit.md`. Outstanding: Phase 3 foundation and the open items in `docs/phases/phase-2-completion.md`.
+See the open items in `docs/phases/phase-11-completion.md`.
