@@ -3,6 +3,7 @@
 All notable changes are recorded here.
 
 ## Unreleased
+- Demo script for a walkthrough of at most five minutes (`docs/submission/demo-script.md`).
 - Final README and install guide, verified from a fresh clone; project overview brought up to date.
 - Repository bootstrap, project instructions, documentation structure, phase manifest.
 - Phase gate and issue labeling scripts, tests and workflows.
