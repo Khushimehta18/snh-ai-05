@@ -249,7 +249,7 @@ def build() -> None:
             ("Same, constant base-rate forecast", "0.080 and 0.061: calibration did not beat it", "Simulated"),
             ("Attribution of planted, visible errors", "18 of 18 per seed", "Simulated"),
             ("Submit, verify and decide, 200 runs", "median 97.6 ms, p95 113.1 ms, one laptop", "Measured"),
-            ("Automated tests, fresh clone", "520 backend, 23 gate, 35 frontend passed", "Measured")]
+            ("Automated tests, fresh clone", "521 backend, 23 gate, 35 frontend passed", "Measured")]
     table = s.shapes.add_table(len(rows), 3, Inches(0.6), Inches(1.65), Inches(12.1), Inches(4.8)).table
     for i, width in enumerate((4.8, 5.7, 1.6)):
         table.columns[i].width = Inches(width)

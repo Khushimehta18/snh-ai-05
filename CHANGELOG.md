@@ -3,6 +3,7 @@
 All notable changes are recorded here.
 
 ## Unreleased
+- Phase 11 completion record.
 - Fixed: parallel requests could lose an audit anchor update, so an untouched chain failed verification.
 - Submission details and checklist; fixed a clipped line on the evidence slide.
 - Presentation (`docs/submission/TrustChain-AI.pptx`) with its build script.
