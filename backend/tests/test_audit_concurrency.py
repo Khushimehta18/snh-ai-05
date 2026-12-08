@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from backend.app.audit.anchor import verify_with_anchor
+from backend.app.audit.anchor import refresh_after_commit, verify_with_anchor
 from backend.app.audit.chain import append_event, list_events, verify_chain
 from backend.app.audit.models import NewAuditEvent, Stage
 from backend.app.config import Settings
@@ -54,6 +54,31 @@ class ConcurrentAppendTests(unittest.TestCase):
             result = verify_chain(db)
         self.assertTrue(result.ok)
         self.assertEqual(result.checked, THREADS * EACH)
+
+    def test_threads_refreshing_the_anchor_at_once_leave_it_at_the_head(self) -> None:
+        """Found in Phase 11: concurrent refreshes lost updates, so an untouched chain failed verification."""
+        anchor = Path(self.path + ".audit-head")
+        failed: list[bool] = []
+        barrier = threading.Barrier(THREADS)
+
+        def work(n: int) -> None:
+            with session(self.path) as db:
+                barrier.wait()
+                for i in range(EACH):
+                    event = NewAuditEvent(stage=Stage.READ, payload={"thread": n, "i": i})
+                    _run(db, functools.partial(append_event, db, event))
+                    if not refresh_after_commit(db, anchor):
+                        failed.append(True)
+
+        threads = [threading.Thread(target=work, args=(n,)) for n in range(THREADS)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(len(failed), 0)
+        with session(self.path) as db:
+            result = verify_with_anchor(db, anchor)
+        self.assertEqual((result.status, result.anchor_sequence), ("ok", THREADS * EACH))
 
     def test_parallel_audit_reads_through_the_api_do_not_fail(self) -> None:
         settings = Settings(_env_file=None, database_path=self.path)
