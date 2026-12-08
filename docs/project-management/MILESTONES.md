@@ -1,6 +1,6 @@
 # Milestones
 
-One milestone per phase, all due 2026-12-06 (the hackathon deadline; no intermediate deadlines are set). Full objective, scope, completion conditions and dependencies are in each milestone's description on GitHub.
+One milestone per phase. Phases 0 to 10 were due 2026-12-06 (the original hackathon deadline) and Phase 11 is due 2026-12-08 (the extended deadline); no intermediate deadlines are set. Full objective, scope, completion conditions and dependencies are in each milestone's description on GitHub.
 
 | # | Milestone |
 |---|---|

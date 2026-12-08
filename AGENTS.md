@@ -3,7 +3,7 @@
 Persistent instructions for AI-assisted development. README explains what the project is; this file explains how work is done. Read it before starting any session.
 
 ## Project overview
-TrustChain AI is a self-auditing AI decision engine (problem statement SNH-AI-05, SNH hackathon, AI track, deadline 6 December 2026). It does not only output `APPROVE`; it produces an audit trail: evidence used, provenance, conflicts, uncertainty, missing information, policy constraints, decision and later the actual outcome.
+TrustChain AI is a self-auditing AI decision engine (problem statement SNH-AI-05, SNH hackathon, AI track, deadline 8 December 2026, extended from 6 December). It does not only output `APPROVE`; it produces an audit trail: evidence used, provenance, conflicts, uncertainty, missing information, policy constraints, decision and later the actual outcome.
 
 Mandatory components: Decision Engine, Evidence Graph, Confidence Mechanism, Audit Trail, Outcome Feedback, Error Attribution. Every feature must map to at least one.
 
