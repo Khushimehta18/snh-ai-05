@@ -81,7 +81,10 @@ def read_findings(application_id: PathId, request: Request) -> list[FindingRecor
 
 
 @router.get("/{application_id}/decisions")
-def read_decisions(application_id: PathId, request: Request) -> list[DecisionRecord]:
+def read_decisions(application_id: PathId, request: Request) -> list[DecisionOut]:
     with session(_db_path(request)) as db:
         _require_application(db, application_id)
-        return decisions.list_decisions(db, application_id)
+        return [
+            DecisionOut(**d.model_dump(), confidence=get_confidence(db, d.id))
+            for d in decisions.list_decisions(db, application_id)
+        ]

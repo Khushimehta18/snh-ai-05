@@ -8,7 +8,7 @@ Order of use: `POST /applications` (submit), `POST /applications/{id}/verify`, t
 |---|---|
 | `POST /applications/{id}/decision` | Assembles the input, runs the pipeline and stores the decision and every rule result in one transaction. Optional body `{"as_of": "2026-12-05"}`; the default is today (UTC). Returns 201 with the stored decision. |
 | `GET /applications/{id}/decision` | The latest decision. 404 `not_found` if none. |
-| `GET /applications/{id}/decisions` | All decisions, oldest first. |
+| `GET /applications/{id}/decisions` | All decisions, oldest first, each with its confidence record. |
 
 A decision holds the label, `reason_code`, `reason`, `rules_version`, `as_of`, the `snapshot` (evidence used, excluded and missing) and `rule_results`. Running it again adds a new decision; earlier ones stay (decisions are append-only), and the latest is the current one. An unknown application is 404; a bad date or an unknown body field is 422.
 

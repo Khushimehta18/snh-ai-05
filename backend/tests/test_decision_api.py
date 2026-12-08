@@ -87,6 +87,7 @@ class DecisionApiTests(unittest.TestCase):
         self.assertNotEqual(first["id"], second["id"])
         self.assertEqual(self.client.get(f"/applications/{app_id}/decision").json()["id"], second["id"])
         history = self.client.get(f"/applications/{app_id}/decisions").json()
+        self.assertTrue(all(d["confidence"]["decision_id"] == d["id"] for d in history))  # the UI reads this list
         self.assertEqual([h["label"] for h in history], ["REFER", "APPROVE"])
 
     def test_same_input_gives_the_same_decision(self) -> None:
