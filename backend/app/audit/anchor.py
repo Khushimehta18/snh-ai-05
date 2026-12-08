@@ -7,12 +7,17 @@ atomically, so a crash leaves the old or the new value, never half of one.
 Limits: someone who can rewrite both the database and this file is not detected, and a file on the same disk is only as
 safe as that disk. Keep a copy elsewhere (the JSON export prints the head) when that matters. A missing or unreadable
 anchor is reported as unverified, never as ok.
+
+Request threads of one process share a lock around reading and replacing the file. Without it an older head could
+overwrite a newer one, and on Windows replacing a file another thread has open fails, so the update was lost and an
+untouched chain stopped verifying. The lock does not cover several processes.
 """
 import json
 import logging
 import os
 import sqlite3
 import tempfile
+import threading
 from pathlib import Path
 from typing import Literal
 
@@ -23,6 +28,7 @@ from backend.app.audit.models import GENESIS_HASH
 from backend.app.evidence.repository import _rows
 
 log = logging.getLogger(__name__)
+_LOCK = threading.Lock()
 Status = Literal["ok", "anchor_missing", "anchor_unreadable", "tail_truncated", "head_mismatch", "anchor_behind"]
 
 
@@ -93,6 +99,11 @@ def refresh_anchor(db: sqlite3.Connection, path: Path | None) -> Anchor | None:
     """
     if path is None:
         return None
+    with _LOCK:  # the head must be read inside the lock, so that a later writer never holds an older head
+        return _advance(db, path)
+
+
+def _advance(db: sqlite3.Connection, path: Path) -> Anchor:
     sequence, head_hash = head(db)
     try:
         existing = read_anchor(path)
@@ -115,6 +126,11 @@ def refresh_anchor(db: sqlite3.Connection, path: Path | None) -> Anchor | None:
 
 
 def verify_with_anchor(db: sqlite3.Connection, path: Path | None) -> AnchorResult:
+    with _LOCK:  # so the anchor cannot move past the head read here, which would look like removed events
+        return _compare(db, path)
+
+
+def _compare(db: sqlite3.Connection, path: Path | None) -> AnchorResult:
     sequence, head_hash = head(db)
     if path is None:
         return AnchorResult(ok=False, status="anchor_missing", database_sequence=sequence)
